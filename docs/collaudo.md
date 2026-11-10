@@ -48,7 +48,7 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-14 | da fare | Campo PIAO | configurabile e mostrato dove previsto |
 | TRASP-15 | da fare | Si carica un PDF che sembra una scansione | avviso al redattore, dichiarato come indizio |
 | TRASP-16 | fatto | Flusso di pubblicazione senza la conferma sui dati personali (righe T-159..T-160) | non si conclude |
-| TRASP-17 | in corso | Collaudo congiunto con l'albo (righe T-148..T-151, T-168..T-169); lo stesso documento in tutte e due le sezioni senza duplicare il file resta da costruire nel componente comune | politiche invertite entrambe corrette |
+| TRASP-17 | fatto | Collaudo congiunto con l'albo (righe T-148..T-151); lo stesso documento caricato una volta per sezione, con l'atto tolto dall'albo, scaduto o oscurato (righe T-168..T-169) | politiche invertite entrambe corrette; ogni copia con la sua vita, la copia della trasparenza invariata |
 | TRASP-18 | da fare | Sottosezione "Altri contenuti - Accessibilità" | presente con dichiarazione e obiettivi |
 | TRASP-19 | in corso | Pubblicazione e rimozione di una voce (righe T-51, T-62, T-67, T-68, T-95, T-101, T-106, T-109, T-144; mancano i passaggi fra gli stati editoriali, TRASP-28) | voci nel registro di core |
 | TRASP-21 | da fare | Nome del file generato per una sottosezione | contiene anno, due date, codice sottosezione e versione, confrontato con i template ufficiali |

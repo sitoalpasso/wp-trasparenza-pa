@@ -111,7 +111,8 @@ identificazione (TRASP-02). Nessun noindex, nessun blocco nel robots, pagine in 
 I documenti pubblicati seguono i requisiti di accessibilità, con l'avviso euristico sui
 PDF sospetti (TRASP-15). La sezione convive con l'albo pretorio: cicli di vita
 indipendenti, configurazioni di indicizzazione opposte, stesso documento pubblicabile in
-entrambe senza duplicare il file (TRASP-17). Esiste la sottosezione "Altri contenuti -
+entrambe con una copia per sezione, ciascuna con la sua vita: quando l'atto lascia l'albo o
+la sua copia viene oscurata, la copia della trasparenza resta com'è (TRASP-17). Esiste la sottosezione "Altri contenuti -
 Accessibilità" con obiettivi annuali e dichiarazione (TRASP-18).
 
 ## Cosa resta all'ente
@@ -153,7 +154,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-14 | da fare | PIAO al posto del vecchio piano autonomo | d.l. 80/2021 art. 6 |
 | TRASP-15 | da fare | Documenti accessibili | l. 4/2004 |
 | TRASP-16 | fatto | Minimizzazione dei dati personali | GDPR art. 5 |
-| TRASP-17 | in corso | Separazione dall'albo, politiche opposte | d.lgs. 33/2013 |
+| TRASP-17 | fatto | Separazione dall'albo, politiche opposte, una copia del documento per sezione | d.lgs. 33/2013 |
 | TRASP-18 | da fare | Sottosezione accessibilità | d.lgs. 179/2016 art. 9 |
 | TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
 | TRASP-20 | da fare | Formato aperto, niente PDF da scansione | specifiche tecniche ANAC |

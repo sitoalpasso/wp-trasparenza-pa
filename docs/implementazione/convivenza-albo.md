@@ -1,8 +1,8 @@
 # Scheda di implementazione: convivenza con l'albo pretorio
 
-Scheda scritta prima delle prove e completata a lavoro finito. Serve TRASP-17 per la parte che
-riguarda le politiche opposte e i cicli di vita indipendenti; la parte sullo stesso documento
-pubblicato in tutte e due le sezioni resta fuori (vedi sezione 7).
+Scheda scritta prima delle prove e completata a lavoro finito. Serve TRASP-17: politiche opposte e
+cicli di vita indipendenti (sezioni 1-6) e lo stesso documento caricato una volta per sezione
+(sezione 8).
 
 ## In parole semplici
 
@@ -105,10 +105,10 @@ funzione nuova e la decide l'utente.
 
 ## 7. Cosa deliberatamente non fa
 
-- **Lo stesso documento in tutte e due le sezioni senza duplicare il file** (seconda parte di
-  TRASP-17). Oggi il componente comune lega ogni file depositato a un solo contenuto e lo sposta
-  nella cartella protetta: per condividerlo serve un meccanismo nuovo nel componente comune.
-  TRASP-17 resta quindi "in corso".
+- **Un file solo condiviso fra le due sezioni.** Il componente comune lega ogni file depositato a
+  un solo contenuto. Il 31 ottobre 2026 la scelta è stata una copia per sezione (ALBO-15
+  dell'albo), provata in sezione 8 con T-168..T-169: TRASP-17 è chiuso con quella lettura, e il
+  file condiviso non si costruisce.
 - Non prova l'albo con la trasparenza accesa: è il lavoro del repository dell'albo.
 - Non cambia nessun comportamento dei due plugin.
 
