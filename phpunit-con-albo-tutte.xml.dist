@@ -23,6 +23,7 @@
 			-->
 			<exclude>./tests/AvvioTest.php</exclude>
 			<exclude>./tests/ConAlboTest.php</exclude>
+			<exclude>./tests/ConAlboDocumentiTest.php</exclude>
 			<exclude>./tests/SenzaCoreTest.php</exclude>
 			<exclude>./tests/CoreIncompatibileTest.php</exclude>
 		</testsuite>

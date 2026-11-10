@@ -48,7 +48,7 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-14 | da fare | Campo PIAO | configurabile e mostrato dove previsto |
 | TRASP-15 | da fare | Si carica un PDF che sembra una scansione | avviso al redattore, dichiarato come indizio |
 | TRASP-16 | fatto | Flusso di pubblicazione senza la conferma sui dati personali (righe T-159..T-160) | non si conclude |
-| TRASP-17 | in corso | Collaudo congiunto con l'albo (righe T-148..T-151); lo stesso documento in tutte e due le sezioni senza duplicare il file resta da costruire nel componente comune | politiche invertite entrambe corrette |
+| TRASP-17 | in corso | Collaudo congiunto con l'albo (righe T-148..T-151, T-168..T-169); lo stesso documento in tutte e due le sezioni senza duplicare il file resta da costruire nel componente comune | politiche invertite entrambe corrette |
 | TRASP-18 | da fare | Sottosezione "Altri contenuti - Accessibilità" | presente con dichiarazione e obiettivi |
 | TRASP-19 | da fare | Pubblicazione e rimozione di una voce | voci nel registro di core |
 | TRASP-21 | da fare | Nome del file generato per una sottosezione | contiene anno, due date, codice sottosezione e versione, confrontato con i template ufficiali |
@@ -390,7 +390,7 @@ nuovo: proteggono TRASP-09 e TRASP-19 durante il passaggio. Scheda:
 | T-146 | fatto | Il rinvio arriva prima delle ipotesi di WordPress sugli indirizzi sbagliati | aggancio su `template_redirect` con priorità minore di quella di `redirect_canonical` |
 | T-147 | fatto | Schermata: modulo dei vecchi indirizzi, scelta della pagina della sezione fra quelle con il codice breve, caselle, indirizzi già registrati con "togli", pagina della sezione non valida; pagina d'ingresso non scelta o ritirata; esito; chi non può creare contenuti; [guasto] lettura fallita delle pagine con il codice breve; [attacco] titoli e indirizzi con codice | modulo per POST con nonce; senza pagina d'ingresso valida il modulo resta, con i già registrati e la scelta della sezione; con la lettura fallita un avviso d'errore e non l'invito a creare la pagina; ogni valore con escaping; senza permesso di creare contenuti nessun modulo |
 
-## Collaudo congiunto con l'albo pretorio (righe T-148..T-151)
+## Collaudo congiunto con l'albo pretorio (righe T-148..T-151, T-168..T-169)
 
 Con entrambi i plugin attivi: le pagine della trasparenza sono indicizzabili e in
 sitemap, quelle dell'albo hanno noindex e sono fuori. È il controllo dell'errore
@@ -404,6 +404,8 @@ procurato da `bin/installa-albo.sh` a una revisione fissata. Scheda:
 | T-149 | fatto | Pagina dell'albo; pagina della sezione, anche aperta su una voce; pagina con tutti e due i codici brevi | albo: `noindex` nel sorgente e `X-Robots-Tag` nell'intestazione; sezione: nessun divieto né nel sorgente né nell'intestazione; pagina con tutti e due: divieto (vince l'albo, dubbio annotato nella scheda) |
 | T-150 | fatto | Mappa del sito delle pagine | la pagina della sezione c'è, quella dell'albo no |
 | T-151 | fatto | Con l'albo registrato accanto: contenuto della trasparenza con fine della pubblicazione futura, poi ieri | prima compare negli elenchi, poi è scaduto e sparisce; la politica resta quella della trasparenza. In più, in un avvio a parte, tutte le prove della suite normale con il codice dell'albo caricato (escluse quelle dell'avvio): controllo largo, senza le registrazioni dell'albo dopo che una prova le azzera |
+| T-168 | fatto | Lo stesso file caricato due volte, come documento di un atto dell'albo pubblicato e come documento di un contenuto della trasparenza mostrato in una voce; poi l'atto tolto dall'albo; poi un secondo atto lasciato scadere con il compito pianificato mai eseguito (ALBO-15 dell'albo, prima riga) | due documenti e due file distinti; prima tutti e due si scaricano da anonimo, con l'impronta calcolata dalla prova; dopo, nello stesso istante, la copia dell'albo non esce dal punto pubblico e la pagina dell'albo non la elenca, la copia della trasparenza si scarica ed è identica |
+| T-169 | fatto | Con le due copie, la copia dell'albo sostituita per oscuramento (ALBO-15 dell'albo, seconda riga) | l'albo consegna la versione oscurata e non quella uscente; nello stesso istante la copia della trasparenza si scarica, identica a prima, con il file sul disco invariato e lo stesso documento sotto il contenuto |
 
 ## Voci della sezione visibili ai motori di ricerca (righe T-152..T-153)
 

@@ -49,9 +49,11 @@ Nessun file in `src/`.
 
 ## 3. La revisione dell'albo
 
-L'albo si prende dal repository pubblico, alla revisione `74e9b8f` di `main` (versione
-0.8.0-alpha, interfaccia del componente comune richiesta 1.11.0, la stessa che la trasparenza
-prova con `bin/installa-core.sh`). Una revisione fissa, e non un ramo, per la stessa ragione del
+L'albo si prende dal repository pubblico, alla revisione `97e566b` di `main` (versione
+0.8.0-alpha, interfaccia del componente comune richiesta 1.14.0, la stessa che la trasparenza
+prova con `bin/installa-core.sh`). La prima versione di questa scheda fissava `74e9b8f`
+(interfaccia 1.11.0); l'aggiornamento porta nelle prove i lucchetti comuni, la defissione,
+l'oscuramento e lo storico pubblico dell'albo. Una revisione fissa, e non un ramo, per la stessa ragione del
 componente comune: un cambiamento dell'albo entra in queste prove con una modifica leggibile di
 `bin/installa-albo.sh`, non da solo fra due esecuzioni.
 
@@ -110,6 +112,80 @@ funzione nuova e la decide l'utente.
 - Non prova l'albo con la trasparenza accesa: è il lavoro del repository dell'albo.
 - Non cambia nessun comportamento dei due plugin.
 
+## 8. Lo stesso documento in tutte e due le sezioni: una copia per sezione (T-168, T-169)
+
+Parte aggiunta dopo la prima unità, scritta prima delle prove.
+
+**In parole semplici.** Capita che lo stesso documento debba stare sia all'albo (per il tempo
+della pubblicità legale) sia in "Amministrazione trasparente" (per gli anni che chiede il d.lgs.
+33/2013). La scelta fatta per l'albo il 31 ottobre 2026 (riga ALBO-15 del suo collaudo) è di
+caricarlo **due volte, una copia per sezione**, ciascuna con la sua vita: quando l'atto lascia
+l'albo la sua copia non si scarica più, mentre quella della trasparenza resta; se si oscura la
+copia dell'albo, quella della trasparenza non cambia. Il prezzo è dichiarato: per oscurare il
+documento ovunque si oscurano tutte e due le copie.
+
+Le due righe dell'albo si provano qui, nella suite della convivenza, d'accordo con il
+repository dell'albo, che le segna come provate da queste righe e non le scrive una seconda
+volta.
+
+**Cosa si prova.**
+
+- **T-168.** Lo stesso contenuto di file si carica come documento principale di un atto
+  dell'albo, pubblicato con il passaggio vero, e come documento di un contenuto della
+  trasparenza mostrato in una voce. Sono due documenti distinti, con file distinti sul disco.
+  Prima, tutti e due si scaricano da un visitatore anonimo, e il file è quello caricato
+  (impronta calcolata dalla prova, non dal componente). Poi l'atto si toglie dall'albo
+  (defissione): nello stesso istante la copia dell'albo non esce più dal punto pubblico di
+  consegna, la pagina dell'albo non la elenca, e la copia della trasparenza si scarica ancora,
+  identica. Lo stesso con un secondo atto lasciato scadere, con l'orologio oltre la fine e il
+  compito pianificato mai eseguito.
+- **T-169.** Con le due copie, si oscura quella dell'albo con la sostituzione per oscuramento:
+  l'albo consegna la versione oscurata e non più quella uscente; nello stesso istante la copia
+  della trasparenza si scarica ancora ed è identica a prima, il suo file sul disco non è
+  cambiato e il contenuto della trasparenza ha ancora lo stesso documento.
+
+**Le strade dell'albo.** Che un atto fermo o scaduto non si raggiunga da nessuna strada
+dell'albo lo provano una per una le prove dell'albo nel suo repository. Qui si guarda il punto
+pubblico di consegna, che è la strada da cui un file esce davvero, e la pagina dell'albo, per
+tutte e due le copie nello stesso istante: è la parte che solo una prova con i due plugin
+accesi insieme può vedere.
+
+**Come si costruisce l'atto.** Con le funzioni pubbliche dell'albo (durata del tipo, anno del
+repertorio, scelta sui festivi, pubblicazione, defissione, oscuramento), senza i suoi aiuti di
+prova: quelli azzerano le registrazioni del componente comune, compresa la sezione della
+trasparenza. Le prove stanno in un file loro, `tests/ConAlboDocumentiTest.php`, nello stesso
+avvio di T-148..T-151 e dopo di loro.
+
+**Rotture previste.** L'albo che consegna ancora i documenti di un atto defisso; il componente
+comune che non guarda la fine di un atto scaduto; il componente comune che applica a ogni
+documento la regola della sezione dell'albo; l'oscuramento che riscrive anche le altre copie
+dello stesso file; la prova che carica un solo documento per tutte e due le sezioni.
+
+**Com'è andata.** Le prove sono verdi alla prima esecuzione: i due plugin tengono già separate
+le due copie, e questa parte non cambia niente in `src/`. Suite della convivenza: 7 prove
+(T-148..T-151 più tre per T-168..T-169), controllo largo 379 prove; suite normale 392 prove;
+PHPCS e T-32 puliti.
+
+Rotture volute, una per volta, nelle copie di albo e componente comune dell'ambiente di prova
+(mai nei loro repository) o nella prova stessa. Tutte rosse, sull'asserzione attesa.
+
+| Rottura | Dove | Prova rossa |
+|---|---|---|
+| Documenti di un atto defisso consegnati: tolti insieme il controllo dello stato e quello della fine nel componente comune e quello dello stato nell'albo | componente comune e albo | T-168, defissione |
+| Fine dell'atto non guardata alla consegna | componente comune | T-168, scadenza |
+| Condizione dei documenti dell'albo applicata a ogni documento | componente comune | T-168 e T-169, "prima" della copia della trasparenza |
+| Versione uscente ancora consegnata dopo l'oscuramento | albo | T-169 |
+| Oscuramento che riscrive anche il file della copia della trasparenza | prova | T-169 |
+| Un solo documento per le due sezioni | prova | T-168 e T-169 |
+
+**Equivalenza dichiarata.** Togliere uno solo dei tre controlli sull'atto defisso lascia la prova
+verde: la defissione cambia lo stato e porta la fine al giorno prima, e il componente comune e
+l'albo guardano tutti e due lo stato, quindi ogni controllo da solo basta a fermare la copia. La
+rottura che conta li toglie insieme.
+
+**Non provato qui.** Le altre strade dell'albo (elenco, storico pubblico, consultazione riservata
+degli scaduti) per un atto fermo o scaduto: le provano le prove dell'albo nel suo repository.
+
 ## Com'è andata
 
 Le prove della convivenza sono verdi alla prima esecuzione: oggi i due plugin convivono come
@@ -152,4 +228,5 @@ comune nella copia dell'ambiente di prova, mai nei loro repository). Tutte rosse
 |---|---|---|
 | La sezione si lascia indicizzare | d.lgs. 33/2013, art. 9 (TRASP-03) | `docs/requisiti.md` di questo repository |
 | Albo e trasparenza convivono con politiche opposte | d.lgs. 33/2013 (TRASP-17) | `docs/requisiti.md` |
+| Lo stesso documento si carica una volta per sezione, ciascuna copia con la sua vita | finalità e durate diverse fra pubblicità legale e trasparenza (ALBO-15 dell'albo, TRASP-17) | `docs/collaudo.md` del repository dell'albo, due righe di ALBO-15 rilette per questa unità; la scelta della copia per sezione è del 31 ottobre 2026 |
 | L'albo vieta l'indicizzazione | indicazioni del Garante, che raccomanda i metatag (ALBO-06 dell'albo) | `docs/requisiti.md` del repository dell'albo, riga ALBO-06, riletta per questa unità; il provvedimento del Garante non è riletto |

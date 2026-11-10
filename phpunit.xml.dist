@@ -19,6 +19,7 @@
 			<exclude>./tests/SenzaCoreTest.php</exclude>
 			<exclude>./tests/CoreIncompatibileTest.php</exclude>
 			<exclude>./tests/ConAlboTest.php</exclude>
+			<exclude>./tests/ConAlboDocumentiTest.php</exclude>
 		</testsuite>
 	</testsuites>
 </phpunit>

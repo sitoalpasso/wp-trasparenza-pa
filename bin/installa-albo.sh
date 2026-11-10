@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-ALBO_REVISIONE="${ALBO_REVISIONE:-74e9b8f9f3014cdab66f28029c1bf971a03a1822}"
+ALBO_REVISIONE="${ALBO_REVISIONE:-97e566bebf2c8f9d76c3c0baa01f05f64efbc53a}"
 ALBO_ORIGINE="${ALBO_ORIGINE:-https://github.com/sitoalpasso/wp-albo-pretorio.git}"
 WP_CORE_DIR="${WP_CORE_DIR:-/tmp/wordpress}"
 DESTINAZIONE="${WP_CORE_DIR}/wp-content/plugins/albo-pretorio-pa"

@@ -10,12 +10,13 @@
 	>
 	<testsuites>
 		<!--
-			Righe T-148..T-151, in un avvio loro: nessuna prova prima di queste
+			Righe T-148..T-151 e T-168..T-169, in un avvio loro: nessuna prova prima di queste
 			azzera le sezioni registrate da albo e trasparenza. Il controllo
 			largo e in phpunit-con-albo-tutte.xml.dist.
 		-->
 		<testsuite name="trasparenza-pa-con-albo">
 			<file>./tests/ConAlboTest.php</file>
+			<file>./tests/ConAlboDocumentiTest.php</file>
 		</testsuite>
 	</testsuites>
 </phpunit>
