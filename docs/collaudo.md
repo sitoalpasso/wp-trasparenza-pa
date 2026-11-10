@@ -309,7 +309,8 @@ contenuto scaduto solo a chi consulta gli scaduti (TRASP-09). Scheda:
 
 Provano l'adempimento per collegamento a una banca dati nazionale: l'elenco nel file
 dell'albero, la dichiarazione dell'ente e la pagina pubblica, secondo l'art. 9-bis e
-l'Allegato B del d.lgs. 33/2013 e il d.l. 19/2026, art. 8, cc. 2 e 3 (TRASP-11, TRASP-25,
+l'Allegato B del d.lgs. 33/2013 e il d.l. 19/2026, convertito dalla l. 50/2026, art. 8, cc. 2
+e 3 (TRASP-11, TRASP-25,
 TRASP-29). Scheda: `docs/implementazione/rinvii-banche-dati.md`.
 
 | # | Stato | Il test, in parole | Esito atteso |

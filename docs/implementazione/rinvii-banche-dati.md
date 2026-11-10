@@ -9,7 +9,8 @@ TRASP-29 e TRASP-11: un obbligo che si assolve con il collegamento a una banca d
 che ha già mandato a una banca dati nazionale: basta mettere nella sezione il collegamento a
 quella banca dati (art. 9-bis, c. 2, del d.lgs. 33/2013). Le banche dati sono dieci, elencate
 nell'Allegato B del decreto con l'amministrazione che le tiene e gli articoli che coprono. Il
-d.l. 19/2026, art. 8, c. 3, lo ripete per gli artt. 15, 16, 17, 18, 19, 21, 22, 28, 29 e 30, e
+d.l. 19 febbraio 2026, n. 19, convertito con modificazioni dalla l. 20 aprile 2026, n. 50
+(art. 8, c. 3, nel testo coordinato), lo ripete per gli artt. 15, 16, 17, 18, 19, 21, 22, 28, 29 e 30, e
 al c. 2 aggiunge il sito "Soldi pubblici" per i pagamenti dell'art. 4-bis. Chi rinvia sposta
 anche la risposta all'accesso civico: se il dato comunicato non compare nella banca dati, la
 richiesta va al responsabile della trasparenza dell'amministrazione che la tiene (c. 3), salvo
