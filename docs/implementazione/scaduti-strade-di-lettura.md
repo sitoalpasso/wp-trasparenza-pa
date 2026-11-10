@@ -110,5 +110,5 @@ Equivalenze, rotture rimaste verdi per una ragione detta:
 
 | Regola | Norma | Fonte, e se è verificata |
 |---|---|---|
-| Alla scadenza i dati escono dalla sezione e restano ottenibili con l'accesso civico | d.lgs. 33/2013, art. 8, c. 3 (TRASP-09) | `docs/requisiti.md`; testo dell'articolo citato a memoria |
+| Alla scadenza i dati escono dalla sezione e restano ottenibili con l'accesso civico | d.lgs. 33/2013, art. 8, c. 3 (TRASP-09) | `docs/requisiti.md`; testo dell'articolo verificato su Normattiva il 9 novembre 2026 |
 | Elenco delle strade di lettura | righe C-10..C-21 del componente comune | scheda del motore di scadenza del componente comune, letta |

@@ -138,6 +138,6 @@ due erano all'inizio verdi e hanno portato la prova dei collegamenti rimasti.
 
 | Regola | Fonte |
 |---|---|
-| Rinvio con verifica automatica periodica; rinvio rotto come obbligo non assolto | TRASP-25 in `docs/requisiti.md`: d.lgs. 33/2013 art. 9-bis e d.l. 19/2026 art. 8, citati a memoria |
+| Rinvio con verifica automatica periodica; rinvio rotto come obbligo non assolto | TRASP-25 in `docs/requisiti.md`: d.lgs. 33/2013 art. 9-bis, c. 2, e d.l. 19 febbraio 2026, n. 19, art. 8, cc. 2 e 3, testi verificati su Normattiva il 9 novembre 2026. Il testo chiede il collegamento alla banca dati; che un collegamento che non risponde non assolva l'obbligo è la lettura prudente di questo componente, non parola della norma |
 | Contratto del verificatore, chiave, intervallo, `in_ritardo` | scheda del verificatore nel componente comune, letta nel codice |
 | Lettura fallita che non vale come vuoto | AGENTS.md, punto 7 |

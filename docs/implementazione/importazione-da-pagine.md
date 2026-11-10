@@ -70,7 +70,7 @@ protetti sono TRASP-09 e TRASP-19, e TRASP-04 per la corrispondenza con l'albero
 | Regola del rapporto | Norma | Da dove viene, e se è verificata |
 |---|---|---|
 | Fine della pubblicazione al 31 dicembre dell'anno di decorrenza più la durata | d.lgs. 33/2013, art. 8, c. 3 | Dal file dell'albero in vigore, che porta la durata con la sua fonte (`fonte_durata`), già usata per TRASP-08 nella scheda `fine-pubblicazione.md`. Il testo della norma non è stato riletto per questo passo |
-| Gli atti che producono ancora effetti restano oltre i cinque anni ("e comunque fino a che gli atti pubblicati producono i loro effetti"), salvi i termini degli artt. 14, c. 2, e 15, c. 4 | d.lgs. 33/2013, art. 8, c. 3 | Il caso è già trattato nelle schede `effetti-oltre-cinque-anni.md` e `cessazione-per-voce.md`. Le parole citate fra virgolette vengono dalla revisione della PR, a memoria, **non verificate su Normattiva** e non rilette per questo passo. Per questo il rapporto non dice mai "finita": dice "oltre il termine ordinario", da verificare |
+| Gli atti che producono ancora effetti restano oltre i cinque anni ("e comunque fino a che gli atti pubblicati producono i loro effetti"), salvi i termini degli artt. 14, c. 2, e 15, c. 4 | d.lgs. 33/2013, art. 8, c. 3 | Il caso è già trattato nelle schede `effetti-oltre-cinque-anni.md` e `cessazione-per-voce.md`. Le parole citate fra virgolette sono state verificate su Normattiva il 9 novembre 2026 (testo vigente dell'art. 8, c. 3). Per questo il rapporto non dice mai "finita": dice "oltre il termine ordinario", da verificare |
 | Un documento scaduto non torna nella sezione | d.lgs. 33/2013, art. 8 (TRASP-09) | `docs/requisiti.md` di questo repository |
 | Minimizzazione dei dati personali nel passaggio | Regolamento (UE) 2016/679, art. 5 (TRASP-16) | `docs/requisiti.md` di questo repository. Il principio guida la scelta prudente sulla data, non c'è un obbligo che la prescriva così |
 | Ogni cosa portata dentro lascia traccia (passo 2) | d.lgs. 33/2013, art. 6 (TRASP-19) | `docs/requisiti.md` di questo repository |
@@ -334,7 +334,7 @@ file, che il deposito controlla.
 | Regola | Norma | Fonte, e se è verificata |
 |---|---|---|
 | Ogni file copiato ha la sua riga di registro, con pagina d'origine e impronta | d.lgs. 33/2013, art. 6 (TRASP-19) | `docs/requisiti.md` di questo repository |
-| Un file oltre il termine ordinario non si copia senza conferma | d.lgs. 33/2013, art. 8, c. 3 (TRASP-08, TRASP-09) | `docs/requisiti.md` e §2-bis di questa scheda; le parole sugli effetti restano citate a memoria, non verificate su Normattiva |
+| Un file oltre il termine ordinario non si copia senza conferma | d.lgs. 33/2013, art. 8, c. 3 (TRASP-08, TRASP-09) | `docs/requisiti.md` e §2-bis di questa scheda; parole sugli effetti verificate su Normattiva il 9 novembre 2026 |
 | Un file senza data trattato come oltre il termine | Regolamento (UE) 2016/679, art. 5 (TRASP-16) | `docs/requisiti.md`. Scelta prudente, non prescritta così dalla norma |
 | File serviti solo dalla cartella protetta del componente comune | regola di costruzione del progetto (consegna degli allegati) | istruzioni di sviluppo del repository; nessuna norma la prescrive in questa forma |
 | Nessun file aggiunto da qui a un contenuto pubblicato | nessuna norma: scelta di costruzione, prudente verso TRASP-09 | `docs/requisiti.md` |

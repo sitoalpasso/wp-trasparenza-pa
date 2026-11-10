@@ -133,9 +133,9 @@ si pubblicano (T-40). Quando le voci si apriranno, la conferma andrà nel loro p
 
 | Regola | Norma | Fonte, e se è verificata |
 |---|---|---|
-| Dati personali adeguati, pertinenti e limitati a quanto necessario | Regolamento (UE) 2016/679 (GDPR), art. 5, par. 1, lett. c | `docs/requisiti.md`; testo citato a memoria |
-| Non intelligibili i dati personali non pertinenti o eccedenti | d.lgs. 33/2013, art. 7-bis, c. 4 | citato a memoria |
-| Niente dati da cui ricavare salute o disagio economico e sociale dei destinatari di contributi | d.lgs. 33/2013, art. 26, c. 4 | citato a memoria |
-| I dati relativi alla salute non si diffondono | d.lgs. 196/2003, art. 2-septies, c. 8 | citato a memoria |
-| Casi tipici del riquadro | linee guida del Garante in materia di trasparenza (provvedimento del 15 maggio 2014) | citate a memoria, non verificate: elenco orientativo, la valutazione resta dell'ente |
+| Dati personali adeguati, pertinenti e limitati a quanto necessario | Regolamento (UE) 2016/679 (GDPR), art. 5, par. 1, lett. c | `docs/requisiti.md`; testo verificato su EUR-Lex il 9 novembre 2026 ("minimizzazione dei dati") |
+| Non intelligibili i dati personali non pertinenti o eccedenti | d.lgs. 33/2013, art. 7-bis, c. 4 | verificato su Normattiva il 9 novembre 2026: "non pertinenti o, se sensibili o giudiziari, non indispensabili" |
+| Niente dati da cui ricavare salute o disagio economico e sociale dei destinatari di contributi | d.lgs. 33/2013, art. 26, c. 4 | verificato su Normattiva il 9 novembre 2026 |
+| I dati relativi alla salute non si diffondono | d.lgs. 196/2003, art. 2-septies, c. 8 | verificato su Normattiva il 9 novembre 2026: i dati genetici, biometrici e relativi alla salute non possono essere diffusi |
+| Casi tipici del riquadro | linee guida del Garante in materia di trasparenza (provvedimento n. 243 del 15 maggio 2014) | rilette il 9 novembre 2026 sul sito del Garante: recapiti personali e codice fiscale nei curricula (par. 9.a), coniuge e parenti senza consenso (par. 9.b), salute e disagio dei beneficiari, punteggi legati alle condizioni del beneficiario, coordinate bancarie, codice fiscale e residenza (par. 9.e e 9.c). Firma e fotografia nei curricula non sono nominate dalle linee guida: sono un'aggiunta prudente di questo componente. Elenco orientativo, la valutazione resta dell'ente |
 | Agganci di scrittura e di cambio di stato | funzioni `wp_insert_post()`, `wp_publish_post()`, `wp_transition_post_status()` di WordPress | lette nel codice dell'ambiente di prova |

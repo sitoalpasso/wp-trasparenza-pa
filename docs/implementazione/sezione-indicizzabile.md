@@ -116,5 +116,5 @@ Equivalenze:
 
 | Regola | Norma | Fonte, e se è verificata |
 |---|---|---|
-| Nessuna soluzione tecnica che impedisca di indicizzare la sezione | d.lgs. 33/2013, art. 9, c. 1 (TRASP-03) | `docs/requisiti.md`; testo dell'articolo citato a memoria |
+| Nessuna soluzione tecnica che impedisca di indicizzare la sezione | d.lgs. 33/2013, art. 9, c. 1 (TRASP-03) | `docs/requisiti.md`; testo dell'articolo verificato su Normattiva il 9 novembre 2026 |
 | Il canonico verso un'altra pagina fa trattare la voce come copia | nessuna norma: comportamento documentato dei motori di ricerca | citato a memoria |

@@ -154,5 +154,5 @@ aperta.
 
 | Regola | Norma | Fonte, e se è verificata |
 |---|---|---|
-| Alla scadenza i dati escono dalla sezione e restano ottenibili con l'accesso civico, quindi si conservano | d.lgs. 33/2013, art. 8, c. 3, e art. 5 (TRASP-09) | `docs/requisiti.md`; testo citato a memoria |
+| Alla scadenza i dati escono dalla sezione e restano ottenibili con l'accesso civico, quindi si conservano | d.lgs. 33/2013, art. 8, c. 3, e art. 5 (TRASP-09) | `docs/requisiti.md`; testo verificato su Normattiva il 9 novembre 2026: decorsi i termini, i dati sono accessibili ai sensi dell'art. 5 |
 | Agganci di cestino e cancellazione | funzioni `wp_trash_post()`, `wp_delete_post()`, `wp_delete_attachment()` di WordPress | lette nel codice dell'ambiente di prova |

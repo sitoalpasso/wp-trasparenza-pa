@@ -137,6 +137,6 @@ T-32 puliti. GitHub Actions è fermo per la fatturazione, quindi la verifica in 
 
 | Regola | Norma | Fonte, e se è verificata |
 |---|---|---|
-| Nessuna soluzione tecnica che impedisca di indicizzare la sezione | d.lgs. 33/2013, art. 9, c. 1 (TRASP-03) | `docs/requisiti.md`; testo dell'articolo citato a memoria |
-| Come si leggono le righe del file robots.txt | RFC 9309 (Robots Exclusion Protocol), sezione 2.2 | citato a memoria, non riletto |
+| Nessuna soluzione tecnica che impedisca di indicizzare la sezione | d.lgs. 33/2013, art. 9, c. 1 (TRASP-03) | `docs/requisiti.md`; testo dell'articolo verificato su Normattiva il 9 novembre 2026 |
+| Come si leggono le righe del file robots.txt | RFC 9309 (Robots Exclusion Protocol), sezione 2.2 | riletto il 9 novembre 2026 sul sito dell'RFC Editor, sezioni 2.2.1 (gruppi e nomi senza distinzione fra maiuscole e minuscole), 2.2.2 (confronto dall'inizio del percorso, vince la corrispondenza più lunga, a parità `Allow`, codifica percentuale) e 2.2.3 (`#`, `$`, `*`) |
 | Come WordPress costruisce il file virtuale | funzione `do_robots()` di WordPress | letta nel codice di WordPress dell'ambiente di prova |
