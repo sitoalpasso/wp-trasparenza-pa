@@ -303,7 +303,7 @@ final class SchermataAccessoCivico {
 		$albero = PaginaPubblica::albero();
 		$voce   = null === $albero ? null : $albero->collocazione( AccessoCivico::DATO );
 
-		echo '<p>' . esc_html__( 'La richiesta di accesso civico generalizzato si presenta all\'ufficio che l\'ente indica nella sezione (art. 5, c. 3, del d.lgs. 33/2013); chi non riceve risposta nei termini si rivolge al titolare del potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990). La delibera ANAC 1310/2016 chiede di pubblicare per entrambi telefono ed email: tutto è obbligatorio, salvo l\'indirizzo del modulo che l\'ente mette a disposizione. La richiesta semplice va al responsabile della trasparenza, che si indica nella sua schermata.', 'trasparenza-pa' ) . '</p>';
+		echo '<p>' . esc_html__( 'La richiesta di accesso civico generalizzato si presenta all\'ufficio che l\'ente indica nella sezione (art. 5, c. 3, del d.lgs. 33/2013); contro il rifiuto o la mancata risposta si chiede il riesame al responsabile della trasparenza (art. 5, c. 7). Il titolare del potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990) è quello a cui si rivolge chi non riceve risposta a una richiesta di accesso semplice. La delibera ANAC 1310/2016, Allegato 1, chiede di pubblicare per l\'ufficio e per il titolare telefono ed email: tutto è obbligatorio, salvo l\'indirizzo del modulo che l\'ente mette a disposizione. La richiesta semplice va al responsabile della trasparenza, che si indica nella sua schermata.', 'trasparenza-pa' ) . '</p>';
 
 		if ( null !== $voce ) {
 			echo '<p>' . esc_html(

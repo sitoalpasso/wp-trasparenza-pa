@@ -20,8 +20,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * L'art. 5, c. 3, del d.lgs. 33/2013 manda la richiesta generalizzata a un
  * ufficio che l'ente puo indicare nella sezione; l'art. 2, c. 9-bis, della l.
- * 241/1990 da a chi non riceve risposta il titolare del potere sostitutivo.
- * L'Allegato 1 della delibera ANAC 1310/2016 chiede di pubblicarli con
+ * 241/1990 da a chi non riceve risposta il titolare del potere sostitutivo, che
+ * l'Allegato 1 della delibera ANAC 1310/2016 colloca nell'accesso semplice.
+ * Lo stesso Allegato 1 della delibera ANAC 1310/2016 chiede di pubblicarli con
  * telefono ed email. Li dichiara l'ente; nessun valore predefinito: dati non
  * indicati restano non indicati, e chi amministra la sezione lo vede.
  */
@@ -176,12 +177,10 @@ final class AccessoCivico {
 			$html .= '<p><a href="' . esc_url( $dati['modulo'] ) . '">' . esc_html__( 'Modulo per la richiesta', 'trasparenza-pa' ) . '</a></p>';
 		}
 
-		$html .= '<h4>' . esc_html__( 'Se la risposta non arriva', 'trasparenza-pa' ) . '</h4>';
-		$html .= '<p>' . esc_html__( 'Nei casi di ritardo o mancata risposta ci si può rivolgere al titolare del potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990):', 'trasparenza-pa' ) . '</p>';
+		$html .= '<h4>' . esc_html__( 'Se la risposta non arriva o è un rifiuto', 'trasparenza-pa' ) . '</h4>';
+		$html .= '<p>' . esc_html__( 'Contro il rifiuto, totale o parziale, o la mancata risposta entro trenta giorni si può chiedere il riesame al responsabile della prevenzione della corruzione e della trasparenza, che decide entro venti giorni (art. 5, cc. 6 e 7, del d.lgs. 33/2013).', 'trasparenza-pa' ) . '</p>';
+		$html .= '<p>' . esc_html__( 'Per l\'accesso civico semplice, nei casi di ritardo o mancata risposta ci si può rivolgere anche al titolare del potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990; delibera ANAC 1310/2016, Allegato 1):', 'trasparenza-pa' ) . '</p>';
 		$html .= self::recapiti( $dati['sostituto'], $dati['sostituto_email'], $dati['sostituto_telefono'] );
-
-		$html .= '<h4>' . esc_html__( 'Contro il rifiuto', 'trasparenza-pa' ) . '</h4>';
-		$html .= '<p>' . esc_html__( 'Contro il rifiuto, totale o parziale, o la mancata risposta a una richiesta generalizzata si può chiedere il riesame al responsabile della prevenzione della corruzione e della trasparenza (art. 5, c. 7, del d.lgs. 33/2013).', 'trasparenza-pa' ) . '</p>';
 
 		return $html . '</div>';
 	}

@@ -93,7 +93,7 @@ class AccessoCivicoPubblicoTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * T-103: con il responsabile indicato, il riquadro dice a chi si scrive per ciascun accesso, il sostituto e il riesame.
+	 * T-103: con il responsabile indicato, il riquadro dice a chi si scrive per ciascun accesso, il riesame e, per l'accesso semplice, il sostituto.
 	 */
 	public function test_t103_riquadro_completo(): void {
 		update_option( AccessoCivico::OPZIONE, $this->validi() );
@@ -111,10 +111,9 @@ class AccessoCivicoPubblicoTest extends WP_UnitTestCase {
 			'Chiunque può chiedere dati e documenti ulteriori che l&#039;ente detiene, nei limiti dell&#039;art. 5-bis (art. 5, c. 2, del d.lgs. 33/2013). La richiesta va a:</p><ul><li>Ufficio relazioni con il pubblico</li><li>Email: <a href="mailto:urp@example.org">urp@example.org</a></li><li>Telefono: +39 06 1234567</li></ul>',
 			'La richiesta non va motivata ed è gratuita, salvo il rimborso del costo di riproduzione su supporti materiali (art. 5, cc. 3 e 4, del d.lgs. 33/2013).',
 			'<a href="https://example.org/moduli/accesso-civico.pdf?formato=pdf&#038;lingua=it">Modulo per la richiesta</a>',
-			'<h4>Se la risposta non arriva</h4>',
-			'Nei casi di ritardo o mancata risposta ci si può rivolgere al titolare del potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990):</p><ul><li>Paolo Verdi, segretario generale</li><li>Email: <a href="mailto:sostituto@example.org">sostituto@example.org</a></li><li>Telefono: 06 7654321</li></ul>',
-			'<h4>Contro il rifiuto</h4>',
-			'Contro il rifiuto, totale o parziale, o la mancata risposta a una richiesta generalizzata si può chiedere il riesame al responsabile della prevenzione della corruzione e della trasparenza (art. 5, c. 7, del d.lgs. 33/2013).',
+			'<h4>Se la risposta non arriva o è un rifiuto</h4>',
+			'Contro il rifiuto, totale o parziale, o la mancata risposta entro trenta giorni si può chiedere il riesame al responsabile della prevenzione della corruzione e della trasparenza, che decide entro venti giorni (art. 5, cc. 6 e 7, del d.lgs. 33/2013).',
+			'Per l&#039;accesso civico semplice, nei casi di ritardo o mancata risposta ci si può rivolgere anche al titolare del potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990; delibera ANAC 1310/2016, Allegato 1):</p><ul><li>Paolo Verdi, segretario generale</li><li>Email: <a href="mailto:sostituto@example.org">sostituto@example.org</a></li><li>Telefono: 06 7654321</li></ul>',
 		);
 
 		$posizione = 0;

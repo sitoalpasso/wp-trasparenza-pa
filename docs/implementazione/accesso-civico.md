@@ -12,9 +12,11 @@ dell'art. 5-bis, qualunque altro dato o documento che l'ente detiene (accesso ci
 "generalizzato", art. 5, c. 2). La richiesta semplice va al responsabile della prevenzione della
 corruzione e della trasparenza; quella generalizzata all'ufficio che detiene i dati,
 all'ufficio relazioni con il pubblico o a un altro ufficio che l'ente indica nella sezione
-(art. 5, c. 3). Se la risposta non arriva nei termini si può chiedere al titolare del potere
-sostitutivo (art. 2, c. 9-bis, della l. 241/1990), e contro un rifiuto si può chiedere il
-riesame al responsabile della trasparenza (art. 5, c. 7). L'Allegato 1 della delibera ANAC
+(art. 5, c. 3). Contro il rifiuto, totale o parziale, o la mancata risposta entro trenta giorni
+si può chiedere il riesame al responsabile della trasparenza (art. 5, cc. 6 e 7). Per l'accesso
+semplice, nei casi di ritardo o mancata risposta, ci si può rivolgere anche al titolare del
+potere sostitutivo (art. 2, c. 9-bis, della l. 241/1990): l'Allegato 1 della delibera ANAC
+1310/2016 lo mette nella riga dell'accesso semplice, non in quella del generalizzato. L'Allegato 1 della delibera ANAC
 1310/2016, alla voce "Accesso civico", chiede di pubblicare per l'accesso semplice il nome del
 responsabile e del titolare del potere sostitutivo, e per quello generalizzato gli uffici a cui
 si presenta la richiesta, in tutti e due i casi con telefono ed email istituzionale e con le
@@ -139,8 +141,7 @@ sezione vede già l'avviso.
 | Accesso civico semplice | chiunque può chiedere i dati che la sezione dovrebbe pubblicare e non pubblica (art. 5, c. 1); la richiesta va al responsabile della prevenzione della corruzione e della trasparenza, con nome, email e, se indicato, telefono, presi dalla schermata "Responsabile"; se il responsabile non è indicato, la frase resta senza nome e recapiti |
 | Accesso civico generalizzato | chiunque può chiedere dati e documenti ulteriori che l'ente detiene, nei limiti dell'art. 5-bis (art. 5, c. 2); la richiesta va all'ufficio indicato, con email e telefono |
 | Per tutte e due | la richiesta non va motivata ed è gratuita, salvo il rimborso del costo di riproduzione su supporti materiali (art. 5, cc. 3 e 4); il collegamento al modulo dell'ente, se indicato |
-| Se la risposta non arriva | il titolare del potere sostitutivo, con email e telefono (art. 2, c. 9-bis, l. 241/1990) |
-| Contro il rifiuto | il riesame al responsabile della prevenzione della corruzione e della trasparenza (art. 5, c. 7) |
+| Se la risposta non arriva o è un rifiuto | il riesame al responsabile della prevenzione della corruzione e della trasparenza, contro il rifiuto o la mancata risposta entro trenta giorni (art. 5, cc. 6 e 7); poi, per l'accesso semplice, il titolare del potere sostitutivo, con email e telefono (art. 2, c. 9-bis, l. 241/1990; delibera ANAC 1310/2016, Allegato 1) |
 
 Le email sono collegamenti `mailto:`; i telefoni testo, come nel riquadro del responsabile.
 
@@ -160,6 +161,11 @@ accessi", chiede l'elenco delle richieste di accesso, agli atti, civico e genera
 l'oggetto e la data della richiesta e l'esito con la data della decisione, aggiornato ogni sei
 mesi. Le linee guida ANAC sull'accesso generalizzato (delibera 1309/2016, § 9) raccomandano di
 tenerlo e pubblicarlo senza dati personali.
+
+**Riscontro.** Le righe "Accesso civico" e "Registro degli accessi" dell'Allegato 1 della
+delibera 1310/2016 sono state rilette sul testo dell'allegato il 10 novembre 2026. Il § 9 della
+delibera 1309/2016 non è ancora stato riletto in sessione. L'art. 5, cc. 6 e 7, del d.lgs.
+33/2013 è stato verificato su Normattiva il 10 novembre 2026.
 
 **La schermata.** "Amministrazione trasparente > Registro degli accessi", aperta a chi
 amministra la sezione. In alto il modulo per aggiungere una richiesta; sotto, l'elenco delle
