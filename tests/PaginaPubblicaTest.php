@@ -225,6 +225,13 @@ class PaginaPubblicaTest extends WP_UnitTestCase {
 
 		$this->assertStringNotContainsString( 'noindex', $meta );
 
+		// L'intestazione si guarda per valore: un aggancio senza nome sfugge al controllo dei nomi qui sotto.
+		foreach ( (array) apply_filters( 'wp_headers', array(), $GLOBALS['wp'] ) as $nome => $valore ) {
+			if ( is_string( $nome ) && 0 === strcasecmp( $nome, 'X-Robots-Tag' ) ) {
+				$this->assertStringNotContainsString( 'noindex', strtolower( (string) $valore ), 'Nessun divieto nell\'intestazione.' );
+			}
+		}
+
 		global $wp_filter;
 
 		foreach ( array( 'wp_robots', 'wp_headers', 'send_headers' ) as $aggancio ) {

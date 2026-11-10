@@ -35,28 +35,28 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-02 | in corso | Si visita ogni pagina della sezione da utente anonimo (righe T-71, T-79 per i contenuti delle voci e i loro documenti) | tutto accessibile senza autenticazione |
 | TRASP-03 | in corso | Si ispezionano meta robots, robots.txt e sitemap della sezione (righe T-18, T-152..T-155) | nessun noindex, nessun blocco, URL in sitemap |
 | TRASP-04 | fatto | Si confronta l'alberatura generata con l'Allegato A, voce per voce (righe T-20..T-25) | ogni nodo previsto esiste, denominazione conforme; esiste "Controlli sulle attività economiche" e non esiste "Controlli sulle imprese" |
-| TRASP-05 | da fare | Si compilano i tre obblighi; si caricano le fixture ufficiali ANAC, integre e corrotte | solo campi strutturati; il dato valida; le fixture integre passano, le corrotte no con errore sul campo |
-| TRASP-06 | da fare | Si aggiunge uno schema come solo file di definizione | funziona senza modifiche al PHP |
-| TRASP-06 | da fare | [attacco, statico] si cercano i nomi dei campi degli schemi nei sorgenti PHP | assenti |
+| TRASP-05 | in corso | Si compilano i tre obblighi; si caricano le fixture ufficiali ANAC, integre e corrotte (righe T-34..T-36, T-38, T-41, T-42; manca la pubblicazione del dato, chiusa fino a TRASP-28, riga T-40) | solo campi strutturati; il dato valida; le fixture integre passano, le corrotte no con errore sul campo |
+| TRASP-06 | in corso | Si aggiunge uno schema come solo file di definizione (righe T-33, T-41; il dato non si pubblica fino a TRASP-28) | funziona senza modifiche al PHP |
+| TRASP-06 | fatto | [attacco, statico] si cercano i nomi dei campi degli schemi nei sorgenti PHP (riga T-32) | assenti |
 | TRASP-07/20 | da fare | Si esporta uno schema popolato | formato aperto, condizioni di riutilizzo come parametro, nessun PDF da scansione |
 | TRASP-08 | in corso | Dato con obbligo decorrente nell'anno X (righe T-63..T-66 per i contenuti delle voci); atto che produce effetti oltre (righe T-81..T-83); dati di titolari e consulenti (righe T-84..T-89) | scadenza al 31 dicembre di X+5; casi a cavallo d'anno inclusi; oltre, fino all'ultimo giorno degli effetti, mai prima di quella di legge; per titolari e consulenti, tre anni dopo la cessazione; per i dati patrimoniali, il giorno della cessazione |
 | TRASP-09 | in corso | Dato scaduto, cron fermo, tutti i percorsi C-10..C-21 (riga T-156); cestino, cancellazione e cambio di stato (righe T-157..T-158) | fuori dalla sezione, non cancellato, in archivio controllato |
 | TRASP-10 | in corso | Ogni sottosezione e ogni voce (righe T-71..T-74 per i contenuti delle voci, T-119 e T-120 per il registro degli accessi) | data di ultimo aggiornamento esposta |
 | TRASP-11 | da fare | Voce assolta per collegamento | il link porta al dato reale, non a una pagina vuota |
-| TRASP-12 | da fare | Si invia una richiesta di accesso civico di prova | modulo raggiungibile, destinatari indicati, richiesta nel registro |
+| TRASP-12 | fatto | Dati dell'accesso civico e registro degli accessi (righe T-99..T-120) | a chi si chiede, con recapiti, e a chi ci si rivolge se la risposta non arriva o se è un rifiuto; registro degli accessi pubblicato senza dati personali. Nessun modulo di invio nel componente: la richiesta arriva per i canali dell'ente, il collegamento al suo modulo è facoltativo |
 | TRASP-13 | fatto | Responsabile della trasparenza (righe T-54..T-58) | indicato da chi ha il permesso della sezione, con nome e recapiti controllati; mostrato nella voce prevista dall'Allegato 1 della delibera ANAC 1310/2016; se manca, chi può rimediare lo vede |
 | TRASP-14 | da fare | Campo PIAO | configurabile e mostrato dove previsto |
 | TRASP-15 | da fare | Si carica un PDF che sembra una scansione | avviso al redattore, dichiarato come indizio |
 | TRASP-16 | fatto | Flusso di pubblicazione senza la conferma sui dati personali (righe T-159..T-160) | non si conclude |
 | TRASP-17 | in corso | Collaudo congiunto con l'albo (righe T-148..T-151, T-168..T-169); lo stesso documento in tutte e due le sezioni senza duplicare il file resta da costruire nel componente comune | politiche invertite entrambe corrette |
 | TRASP-18 | da fare | Sottosezione "Altri contenuti - Accessibilità" | presente con dichiarazione e obiettivi |
-| TRASP-19 | da fare | Pubblicazione e rimozione di una voce | voci nel registro di core |
+| TRASP-19 | in corso | Pubblicazione e rimozione di una voce (righe T-51, T-62, T-67, T-68, T-95, T-101, T-106, T-109, T-144; mancano i passaggi fra gli stati editoriali, TRASP-28) | voci nel registro di core |
 | TRASP-21 | da fare | Nome del file generato per una sottosezione | contiene anno, due date, codice sottosezione e versione, confrontato con i template ufficiali |
 | TRASP-22 | da fare | Si genera l'at_map | valida contro lo schema ufficiale; ogni URL dichiarato risponde. Il nodo dell'art. 23-bis non compare finché lo schema ufficiale non lo prevede, perché lo schema non ammette chiavi in più |
 | TRASP-23 | da fare | Riga ATmap nel robots | prodotta solo se attivata, e la documentazione la chiama raccomandazione |
 | TRASP-24 | da fare | Richiesta anonima esterna su ogni URL dell'at_map | HTTPS, risposta piena, nessun filtro |
 | TRASP-25 | fatto | Voce-rinvio con collegamento rotto (righe T-163..T-166) | esito negativo registrato con data, voce segnalata |
-| TRASP-26 | da fare | Dato pubblicato con schema v1.0, arrivo di una v1.1 | la v1.1 si affianca, il dato v1.0 resta valido e leggibile |
+| TRASP-26 | in corso | Dato pubblicato con schema v1.0, arrivo di una v1.1 (righe T-31, T-34, T-37, T-42, T-44; la versione come data più impronta resta da fare) | la v1.1 si affianca, il dato v1.0 resta valido e leggibile |
 | TRASP-27 | fatto | Sottosezione dichiarata non applicabile (righe T-13..T-15, T-48) | stampa carattere per carattere la dicitura obbligata; lo stato sospeso esiste; la sottosezione vuota senza stato è segnalata |
 | TRASP-28 | da fare | Passaggi fra i quattro stati editoriali | tracciati; nei due stati di difformità la segnalazione al RPCT è registrata |
 | TRASP-29 | fatto | Voce-rinvio verso una banca dati nazionale (righe T-92..T-98) | espone amministrazione titolare e destinatario dell'accesso civico; il caso senza banca dati non è configurabile come rinvio |
@@ -78,7 +78,7 @@ processo dove il meccanismo comune e caricato e compatibile.
 | T-04 | fatto | Criterio di compatibilita sui tre casi | inferiore con stesso maggiore: no; maggiore diverso: no; superiore: si |
 | T-05 | fatto | Versione di interfaccia incompatibile, in un processo separato | componente disattivato, nessuna sezione, avviso con versione richiesta e trovata |
 | T-06 | fatto | Avvio con versione compatibile | attivo, sezione registrata, nessun avviso |
-| T-07 | fatto | Politiche rilette dal meccanismo comune | indicizzazione consentita, scadenza archivio |
+| T-07 | fatto | Politiche rilette dal meccanismo comune | indicizzazione consentita, scadenza archivio. Non vacuità: con `vietata` o `irraggiungibile` nel codice la prova diventa rossa, perché i valori attesi sono scritti nella prova e non presi dalle costanti |
 | T-08 | fatto | Avvio invocato due volte nella stessa richiesta | nessuna seconda registrazione, nessun avviso |
 | T-09 | fatto | Sezione gia registrata da altri, con politiche diverse e identiche | conflitto in entrambi i casi, componente inerte, politiche altrui intatte, avviso riservato |
 | T-10 | fatto | Filtro di scadenza del meccanismo comune non avviato | errore dedicato restituito, nessuna sezione, avviso presente |
@@ -98,7 +98,7 @@ arriva come file di dati versionato e ha prove sue.
 | T-15 | fatto | Voce "non applicabile" | la pagina stampa carattere per carattere "L'obbligo di pubblicazione non è applicabile all'amministrazione", con il testo atteso scritto nella prova e non letto dal file (TRASP-27) |
 | T-16 | fatto | Pagina con il codice breve, visitatore anonimo | 200; la voce chiesta mostra nome, percorso e figli con i loro indirizzi stabili; senza parametro mostra la radice (TRASP-02) |
 | T-17 | fatto | Parametro con una voce che non esiste | risposta 404, non la radice |
-| T-18 | fatto | Pagina della sezione | nessun `noindex` nel metatag e nell'intestazione (TRASP-03); il componente non aggancia `wp_robots` e non aggiunge intestazioni; con il sito impostato a non farsi indicizzare compare un avviso per chi amministra. La politica del meccanismo comune non c'entra: la pagina e una pagina ordinaria |
+| T-18 | fatto | Pagina della sezione | nessun `noindex` nel metatag e nell'intestazione (TRASP-03); il componente non aggancia `wp_robots` e non aggiunge intestazioni; con il sito impostato a non farsi indicizzare compare un avviso per chi amministra. La politica del meccanismo comune non c'entra: la pagina e una pagina ordinaria. Non vacuità: un `noindex` aggiunto dal componente, nel metatag o nell'intestazione `X-Robots-Tag`, anche con una funzione senza nome, rende rossa la prova |
 | T-19 | fatto | Albero non disponibile all'avvio | avviso riservato a chi attiva i componenti; il codice breve non disegna un albero vuoto o parziale |
 
 ## Albero normativo (righe T-20..T-25)
