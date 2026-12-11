@@ -316,6 +316,36 @@ class ImportazioneFileTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * T-172. I file di una pagina collegata con un altro indirizzo dello stesso sito si copiano.
+	 */
+	public function test_t172_file_di_una_pagina_collegata() {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		$locale    = (string) wp_parse_url( wp_upload_dir( null, false )['baseurl'], PHP_URL_PATH );
+		$collegata = $this->pagina( 'Bandi di concorso collegati', 0, '<a href="https://vecchio.example' . $locale . '/' . $this->percorsi['entro'] . '">entro</a>' );
+		wp_update_post(
+			array(
+				'ID'           => $this->radice,
+				'post_content' => '<a href="https://vecchio.example/' . get_post_field( 'post_name', $collegata ) . '/">Bandi</a>',
+			)
+		);
+
+		$domini = array( SchermataImportazione::CAMPO_DOMINI => 'vecchio.example' );
+		$righe  = ImportazionePagine::porta( $this->radice, array( $collegata => 'bandi' ), PaginaPubblica::albero(), RegistroAccessi::oggi(), array( 'vecchio.example' ) );
+		$this->assertSame( 'portata', $righe[0]['esito'] );
+
+		$scelta = array( $collegata => array( $this->percorsi['entro'] ) );
+
+		$esito = SchermataImportazione::salva_file( $this->richiesta( $scelta ) );
+		$this->assertSame( 'scartato', $esito['righe'][0]['esito'], 'Senza gli altri indirizzi la pagina non è del rapporto.' );
+		$this->assertSame( 'domini', SchermataImportazione::salva_file( array_merge( $this->richiesta( $scelta ), array( SchermataImportazione::CAMPO_DOMINI => 'vecchio.example/' ) ) )['codice'] );
+
+		$esito = SchermataImportazione::salva_file( array_merge( $this->richiesta( $scelta ), $domini ) );
+		$this->assertSame( 'copiato', $esito['righe'][0]['esito'] );
+		$this->assertCount( 1, $this->documenti( (int) $righe[0]['contenuto'] ) );
+	}
+
+	/**
 	 * T-135. Chi copia i file e cosa accetta.
 	 */
 	public function test_t135_permessi_nonce_e_righe_non_valide() {

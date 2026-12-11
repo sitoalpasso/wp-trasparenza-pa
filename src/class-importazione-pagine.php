@@ -20,7 +20,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Non scrive niente. Legge i file solo dal disco e solo dentro la cartella dei
  * caricamenti: un indirizzo scritto in una pagina non fa mai chiamare un altro
- * server. Scheda: `docs/implementazione/importazione-da-pagine.md`.
+ * server. Le pagine si seguono nella banca dati, sia sotto la pagina d'ingresso
+ * sia attraverso i collegamenti del testo verso altre pagine dello stesso sito. Scheda: `docs/implementazione/importazione-da-pagine.md`.
  */
 final class ImportazionePagine {
 
@@ -33,6 +34,11 @@ final class ImportazionePagine {
 	 * Nome dell'operazione nel registro delle modifiche.
 	 */
 	const AZIONE_REGISTRO = 'importazione_pagina';
+
+	/**
+	 * Quanti altri indirizzi dello stesso sito si possono indicare.
+	 */
+	const MASSIMO_DOMINI = 5;
 
 	/**
 	 * La funzione del componente comune che dice dov'e la sua cartella protetta.
@@ -53,15 +59,62 @@ final class ImportazionePagine {
 	}
 
 	/**
+	 * Gli altri indirizzi dello stesso sito, dal testo del modulo.
+	 *
+	 * Un sito traslocato o copiato tiene spesso nel testo delle pagine
+	 * collegamenti scritti con il dominio di prima. Chi prepara il passaggio lo
+	 * indica qui, e quei collegamenti valgono come del sito: le pagine si
+	 * seguono e i file si cercano nella cartella dei caricamenti. Solo nomi di
+	 * dominio, con la porta se serve; il "www." davanti non conta.
+	 *
+	 * @param string $testo Domini separati da spazi o virgole.
+	 * @return array<int, string>|WP_Error
+	 */
+	public static function domini( string $testo ) {
+		$errore = new WP_Error( 'trasparenza_importazione_domini', __( 'Gli altri indirizzi del sito si scrivono come nomi di dominio, per esempio vecchio-sito.it, separati da spazi, fino a cinque: senza https://, senza barre e senza percorsi.', 'trasparenza-pa' ) );
+
+		if ( strlen( $testo ) > 2000 ) {
+			return $errore;
+		}
+
+		$domini = array();
+
+		foreach ( (array) preg_split( '/[\s,;]+/', strtolower( trim( $testo ) ), -1, PREG_SPLIT_NO_EMPTY ) as $voce ) {
+			$voce = (string) $voce;
+
+			if ( strlen( $voce ) > 259 || 1 !== preg_match( '/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?::[1-9][0-9]{0,4})?\z/', $voce ) ) {
+				return $errore;
+			}
+
+			$voce = self::senza_www( $voce );
+
+			if ( ! in_array( $voce, $domini, true ) ) {
+				$domini[] = $voce;
+			}
+		}
+
+		return count( $domini ) > self::MASSIMO_DOMINI ? $errore : $domini;
+	}
+
+	/**
 	 * Il rapporto.
 	 *
-	 * @param int        $radice Pagina d'ingresso.
-	 * @param Alberatura $albero Albero in vigore.
-	 * @param string     $oggi   Oggi, AAAA-MM-GG nel fuso del sito.
-	 * @return array{radice: int, durata: int|null, pagine: array<int, array<string, mixed>>, non_lette: int, voci_senza_pagina: array<int, string>}|WP_Error
-	 *         Ogni pagina porta anche `portata`: il contenuto che l'ha gia portata, o nullo.
+	 * Si legge la pagina d'ingresso, poi, in profondita, le pagine pubblicate che
+	 * stanno sotto e quelle che il testo collega, dello stesso sito: ciascuna una
+	 * volta sola, anche quando due pagine si collegano a vicenda. Una pagina
+	 * raggiunta per collegamento si legge, ma apre figlie e collegamenti solo se
+	 * il titolo corrisponde a una voce; la pagina iniziale del sito e quella
+	 * degli articoli non si seguono mai.
+	 *
+	 * @param int                $radice Pagina d'ingresso.
+	 * @param Alberatura         $albero Albero in vigore.
+	 * @param string             $oggi   Oggi, AAAA-MM-GG nel fuso del sito.
+	 * @param array<int, string> $domini Altri indirizzi dello stesso sito, gia controllati da domini().
+	 * @return array{radice: int, domini: array<int, string>, durata: int|null, pagine: array<int, array<string, mixed>>, non_lette: int, voci_senza_pagina: array<int, string>}|WP_Error
+	 *         Ogni pagina porta anche `portata`, il contenuto che l'ha gia portata o nullo, e `via`:
+	 *         `ingresso`, `sotto` o `collegamento`.
 	 */
-	public static function rapporto( int $radice, Alberatura $albero, string $oggi ) {
+	public static function rapporto( int $radice, Alberatura $albero, string $oggi, array $domini = array() ) {
 		$pagine = self::pagine();
 
 		if ( is_wp_error( $pagine ) ) {
@@ -98,9 +151,11 @@ final class ImportazionePagine {
 
 		$figli_nascosti = array();
 
-		foreach ( $nascoste as $id => $padre ) {
-			$figli_nascosti[ $padre ][] = $id;
+		foreach ( $nascoste as $id => $nascosta ) {
+			$figli_nascosti[ $nascosta['padre'] ][] = $id;
 		}
+
+		$percorsi = self::percorsi( $pagine + $nascoste );
 
 		$per_percorso = array();
 		$per_padre    = array();
@@ -110,18 +165,41 @@ final class ImportazionePagine {
 			$per_padre[ $allegato['padre'] ][]       = $allegato;
 		}
 
-		$nomi = self::nomi( $albero );
-		$base = self::base();
+		$nomi           = self::nomi( $albero );
+		$base           = self::base();
+		$base['domini'] = $domini;
 
-		$durata     = $albero->durata_anni();
-		$righe      = array();
-		$visti      = array();
-		$proposte   = array();
-		$da_fare    = array( array( $radice, 0 ) );
+		$durata   = $albero->durata_anni();
+		$righe    = array();
+		$visti    = array();
+		$proposte = array();
+		$da_fare  = array( array( $radice, 0, 'ingresso', true ) );
+
+		/*
+		 * Le pagine che stanno sotto la pagina d'ingresso si leggono al loro
+		 * posto, come figlie: un collegamento verso una di loro non le anticipa
+		 * e non le chiude.
+		 */
+		$discendenti = array( $radice => true );
+		$cerca       = $figli[ $radice ] ?? array();
+
+		while ( array() !== $cerca ) {
+			$uno = array_shift( $cerca );
+
+			if ( ! isset( $discendenti[ $uno ] ) ) {
+				$discendenti[ $uno ] = true;
+				$cerca               = array_merge( $cerca, $figli[ $uno ] ?? array() );
+			}
+		}
+
+		// I due valori restano salvati anche quando il sito torna agli ultimi articoli: contano solo se in uso.
+		$escluse    = 'page' === get_option( 'show_on_front' )
+			? array_filter( array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ) )
+			: array();
 		$da_contare = array();
 
 		while ( array() !== $da_fare ) {
-			list( $id, $profondita ) = array_shift( $da_fare );
+			list( $id, $profondita, $via, $libera ) = array_shift( $da_fare );
 
 			if ( isset( $visti[ $id ] ) ) {
 				continue;
@@ -131,7 +209,7 @@ final class ImportazionePagine {
 			$pagina       = $pagine[ $id ];
 			$voce         = self::voce( $pagina['titolo'], $nomi, $albero );
 			$file         = self::file( $pagina['testo'], $per_padre[ $id ] ?? array(), $per_percorso, $base, $durata, $oggi );
-			$esterni      = self::esterni( $pagina['testo'] );
+			$esterni      = self::esterni( $pagina['testo'], $domini );
 			$caratteri    = self::caratteri( $pagina['testo'] );
 
 			if ( 'proposta' === $voce[0] ) {
@@ -143,6 +221,7 @@ final class ImportazionePagine {
 				'titolo'     => $pagina['titolo'],
 				'indirizzo'  => (string) get_permalink( $id ),
 				'profondita' => $profondita,
+				'via'        => $via,
 				'esito_voce' => $voce[0],
 				'voce'       => $voce[1],
 				'caratteri'  => $caratteri,
@@ -152,11 +231,33 @@ final class ImportazionePagine {
 				'portata'    => $portate[ $id ] ?? null,
 			);
 
-			// In profondità: i figli subito dopo il genitore, nel loro ordine.
+			/*
+			 * Una pagina raggiunta per collegamento, o che sta sotto una di
+			 * quelle, apre le sue figlie e i suoi collegamenti solo se il
+			 * titolo corrisponde a una voce: un "torna alla pagina iniziale"
+			 * o un "Contatti" non porta dentro il resto del sito.
+			 */
+			if ( ! $libera && 'nessuna' === $voce[0] ) {
+				continue;
+			}
+
+			// In profondità: i figli subito dopo il genitore, nel loro ordine, poi le pagine collegate, nell'ordine del testo.
 			$sotto = array();
 
 			foreach ( $figli[ $id ] ?? array() as $figlio ) {
-				$sotto[] = array( $figlio, $profondita + 1 );
+				$sotto[] = array( $figlio, $profondita + 1, 'sotto', $libera );
+			}
+
+			foreach ( self::collegate( $pagina['testo'], $domini, $base, $percorsi ) as $collegata ) {
+				if ( in_array( $collegata, $escluse, true ) || isset( $discendenti[ $collegata ] ) ) {
+					continue;
+				}
+
+				if ( isset( $pagine[ $collegata ] ) ) {
+					$sotto[] = array( $collegata, $profondita + 1, 'collegamento', false );
+				} elseif ( isset( $nascoste[ $collegata ] ) ) {
+					$da_contare[] = $collegata;
+				}
 			}
 
 			$da_fare    = array_merge( $sotto, $da_fare );
@@ -166,7 +267,8 @@ final class ImportazionePagine {
 		/*
 		 * Sotto una pagina non pubblicata non si legge niente, nemmeno le
 		 * pagine pubblicate: si contano, perche chi prepara il passaggio sappia
-		 * che il rapporto non le copre.
+		 * che il rapporto non le copre. Lo stesso per le pagine non pubblicate
+		 * che il testo collega.
 		 */
 		$non_lette = 0;
 
@@ -192,6 +294,7 @@ final class ImportazionePagine {
 
 		return array(
 			'radice'            => $radice,
+			'domini'            => $domini,
 			'durata'            => $durata,
 			'pagine'            => $righe,
 			'non_lette'         => $non_lette,
@@ -233,13 +336,13 @@ final class ImportazionePagine {
 	/**
 	 * Le pagine pubblicate senza password, per identificativo, nell'ordine delle pagine.
 	 *
-	 * @return array<int, array{padre: int, titolo: string, testo: string}>|WP_Error
+	 * @return array<int, array{padre: int, nome: string, titolo: string, testo: string}>|WP_Error
 	 */
 	private static function pagine() {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- serve distinguere nessuna pagina da lettura fallita, cosa che get_pages() non dice.
-		$righe = $wpdb->get_results( $wpdb->prepare( "SELECT /* trasparenza-pa-importazione */ ID, post_parent, post_title, post_content FROM {$wpdb->posts} WHERE post_type = %s AND post_status = %s AND post_password = '' ORDER BY menu_order ASC, post_title ASC, ID ASC", 'page', 'publish' ), ARRAY_A );
+		$righe = $wpdb->get_results( $wpdb->prepare( "SELECT /* trasparenza-pa-importazione */ ID, post_parent, post_name, post_title, post_content FROM {$wpdb->posts} WHERE post_type = %s AND post_status = %s AND post_password = '' ORDER BY menu_order ASC, post_title ASC, ID ASC", 'page', 'publish' ), ARRAY_A );
 
 		if ( ! is_array( $righe ) || '' !== $wpdb->last_error ) {
 			return self::errore_lettura();
@@ -250,6 +353,7 @@ final class ImportazionePagine {
 		foreach ( $righe as $riga ) {
 			$pagine[ (int) $riga['ID'] ] = array(
 				'padre'  => (int) $riga['post_parent'],
+				'nome'   => (string) $riga['post_name'],
 				'titolo' => (string) $riga['post_title'],
 				'testo'  => (string) $riga['post_content'],
 			);
@@ -270,15 +374,16 @@ final class ImportazionePagine {
 	 * @param array<int|string, mixed> $scelte Voce scelta per pagina; vuota vuol dire non portare.
 	 * @param Alberatura               $albero Albero in vigore.
 	 * @param string                   $oggi   Oggi, AAAA-MM-GG nel fuso del sito.
+	 * @param array<int, string>       $domini Altri indirizzi dello stesso sito, gia controllati.
 	 * @return array<int, array{pagina: int, titolo: string, esito: string, contenuto: int|null, motivo: string}>|WP_Error
 	 */
-	public static function porta( int $radice, array $scelte, Alberatura $albero, string $oggi ) {
+	public static function porta( int $radice, array $scelte, Alberatura $albero, string $oggi, array $domini = array() ) {
 		if ( ! Blocco::prendi() ) {
 			return new WP_Error( 'trasparenza_importazione_occupato', __( 'Niente portato: un altro salvataggio della sezione è in corso. Riprovare fra qualche secondo.', 'trasparenza-pa' ) );
 		}
 
 		try {
-			$rapporto = self::rapporto( $radice, $albero, $oggi );
+			$rapporto = self::rapporto( $radice, $albero, $oggi, $domini );
 
 			if ( is_wp_error( $rapporto ) ) {
 				return $rapporto;
@@ -334,9 +439,10 @@ final class ImportazionePagine {
 	 * @param array<int|string, mixed> $confermati Percorsi scelti per pagina, con la conferma per quelli oltre il termine.
 	 * @param Alberatura               $albero     Albero in vigore.
 	 * @param string                   $oggi       Oggi, AAAA-MM-GG nel fuso del sito.
+	 * @param array<int, string>       $domini     Altri indirizzi dello stesso sito, gia controllati.
 	 * @return array<int, array{pagina: int, titolo: string, percorso: string, esito: string, allegato: int|null, motivo: string}>|WP_Error
 	 */
-	public static function copia( int $radice, array $normali, array $confermati, Alberatura $albero, string $oggi ) {
+	public static function copia( int $radice, array $normali, array $confermati, Alberatura $albero, string $oggi, array $domini = array() ) {
 		if ( ! Blocco::prendi() ) {
 			return new WP_Error( 'trasparenza_importazione_occupato', __( 'Niente copiato: un altro salvataggio della sezione è in corso. Riprovare fra qualche secondo.', 'trasparenza-pa' ) );
 		}
@@ -346,7 +452,7 @@ final class ImportazionePagine {
 				return new WP_Error( 'trasparenza_importazione_protetta', __( 'Il componente comune non dice dov\'è la sua cartella protetta, quindi non si sa quali file sono già protetti per altri contenuti.', 'trasparenza-pa' ) );
 			}
 
-			$rapporto = self::rapporto( $radice, $albero, $oggi );
+			$rapporto = self::rapporto( $radice, $albero, $oggi, $domini );
 
 			if ( is_wp_error( $rapporto ) ) {
 				return $rapporto;
@@ -660,13 +766,15 @@ final class ImportazionePagine {
 	 * Titolo e testo non si leggono: servono solo a contare cosa il rapporto non copre.
 	 * Una pagina protetta da password e pubblicata, ma il suo testo non e pubblico.
 	 *
-	 * @return array<int, int>|WP_Error Genitore per identificativo.
+	 * Il nome nell'indirizzo serve solo a riconoscere un collegamento verso la pagina: non si mostra.
+	 *
+	 * @return array<int, array{padre: int, nome: string}>|WP_Error Genitore e nome nell'indirizzo per identificativo.
 	 */
 	private static function non_pubblicate() {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- serve distinguere nessuna pagina da lettura fallita.
-		$righe = $wpdb->get_results( $wpdb->prepare( "SELECT /* trasparenza-pa-importazione */ ID, post_parent FROM {$wpdb->posts} WHERE post_type = %s AND post_status NOT IN (%s, %s) AND ( post_status <> %s OR post_password <> '' ) ORDER BY ID ASC", 'page', 'trash', 'auto-draft', 'publish' ), ARRAY_A );
+		$righe = $wpdb->get_results( $wpdb->prepare( "SELECT /* trasparenza-pa-importazione */ ID, post_parent, post_name FROM {$wpdb->posts} WHERE post_type = %s AND post_status NOT IN (%s, %s) AND ( post_status <> %s OR post_password <> '' ) ORDER BY ID ASC", 'page', 'trash', 'auto-draft', 'publish' ), ARRAY_A );
 
 		if ( ! is_array( $righe ) || '' !== $wpdb->last_error ) {
 			return self::errore_lettura();
@@ -675,7 +783,10 @@ final class ImportazionePagine {
 		$nascoste = array();
 
 		foreach ( $righe as $riga ) {
-			$nascoste[ (int) $riga['ID'] ] = (int) $riga['post_parent'];
+			$nascoste[ (int) $riga['ID'] ] = array(
+				'padre' => (int) $riga['post_parent'],
+				'nome'  => (string) $riga['post_name'],
+			);
 		}
 
 		return $nascoste;
@@ -799,7 +910,7 @@ final class ImportazionePagine {
 	 * @param string                              $testo        Testo della pagina.
 	 * @param array<int, array<string, mixed>>    $suoi         Allegati della pagina.
 	 * @param array<string, array<string, mixed>> $per_percorso Allegati per percorso.
-	 * @param array<string, string>               $base         Cartella dei caricamenti.
+	 * @param array<string, mixed>                $base         Cartella dei caricamenti e altri indirizzi dello stesso sito.
 	 * @param int|null                            $durata       Durata dall'albero.
 	 * @param string                              $oggi         Oggi.
 	 * @return array<int, array<string, mixed>>
@@ -813,8 +924,9 @@ final class ImportazionePagine {
 			/*
 			 * Prima l'indirizzo intero, che comincia dopo un apice, un uguale,
 			 * una parentesi, uno spazio o all'inizio del testo; poi si decide se
-			 * e un file: stesso dominio della cartella dei caricamenti, o nessun
-			 * dominio, e un percorso che comincia con quello della cartella.
+			 * e un file: stesso dominio della cartella dei caricamenti, o uno degli
+			 * altri indirizzi dello stesso sito, o nessun dominio, e un percorso
+			 * che comincia con quello della cartella.
 			 */
 			if ( preg_match_all( '#(?<![^\s"\'=\[\(>])((?:https?:)?//[^\s"\'<>\[\]]+|/[^\s"\'<>\[\]]+)#i', $testo, $trovati ) ) {
 				foreach ( $trovati[1] as $indirizzo ) {
@@ -825,7 +937,7 @@ final class ImportazionePagine {
 						$dominio = (string) wp_parse_url( ( str_starts_with( $percorso, '//' ) ? 'http:' : '' ) . $percorso, PHP_URL_HOST );
 						$porta   = wp_parse_url( ( str_starts_with( $percorso, '//' ) ? 'http:' : '' ) . $percorso, PHP_URL_PORT );
 
-						if ( strtolower( $dominio . ( null !== $porta ? ':' . $porta : '' ) ) !== $base['dominio'] ) {
+						if ( ! self::stesso_sito( $dominio . ( null !== $porta ? ':' . $porta : '' ), array_merge( array( $base['dominio'] ), $base['domini'] ?? array() ) ) ) {
 							continue;
 						}
 
@@ -960,25 +1072,177 @@ final class ImportazionePagine {
 	/**
 	 * I collegamenti verso altri domini, una volta ciascuno.
 	 *
-	 * @param string $testo Testo della pagina.
+	 * @param string             $testo  Testo della pagina.
+	 * @param array<int, string> $domini Altri indirizzi dello stesso sito.
 	 * @return array<int, string>
 	 */
-	private static function esterni( string $testo ): array {
-		$sito    = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	private static function esterni( string $testo, array $domini ): array {
+		$sito    = array_merge( array( strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ), $domini );
 		$esterni = array();
 
 		if ( preg_match_all( '#https?://[^\s"\'<>\[\]]+#i', $testo, $trovati ) ) {
 			foreach ( $trovati[0] as $indirizzo ) {
 				$indirizzo = rtrim( html_entity_decode( $indirizzo, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), '.,;:)' );
-				$dominio   = strtolower( (string) wp_parse_url( $indirizzo, PHP_URL_HOST ) );
+				$dominio   = (string) wp_parse_url( $indirizzo, PHP_URL_HOST );
+				$porta     = wp_parse_url( $indirizzo, PHP_URL_PORT );
 
-				if ( '' !== $dominio && $dominio !== $sito && ! in_array( $indirizzo, $esterni, true ) ) {
+				if ( '' !== $dominio && ! self::stesso_sito( $dominio . ( null !== $porta ? ':' . $porta : '' ), $sito ) && ! in_array( $indirizzo, $esterni, true ) ) {
 					$esterni[] = $indirizzo;
 				}
 			}
 		}
 
 		return $esterni;
+	}
+
+	/**
+	 * Il percorso di ogni pagina nell'indirizzo, dai nomi dei genitori, in minuscolo e decodificato.
+	 *
+	 * Si calcola dalle pagine gia lette, pubblicate e no: riconoscere un
+	 * collegamento non chiede altro alla banca dati.
+	 *
+	 * @param array<int, array<string, mixed>> $tutte Pagine con genitore e nome.
+	 * @return array<string, int> Pagina per percorso.
+	 */
+	private static function percorsi( array $tutte ): array {
+		$percorsi = array();
+
+		foreach ( $tutte as $id => $pagina ) {
+			$parti = array();
+			$visti = array();
+			$passo = (int) $id;
+
+			while ( isset( $tutte[ $passo ] ) && ! isset( $visti[ $passo ] ) ) {
+				$visti[ $passo ] = true;
+
+				if ( '' === (string) $tutte[ $passo ]['nome'] ) {
+					continue 2;
+				}
+
+				array_unshift( $parti, mb_strtolower( rawurldecode( (string) $tutte[ $passo ]['nome'] ) ) );
+				$passo = (int) $tutte[ $passo ]['padre'];
+			}
+
+			// Un genitore che non e una pagina, o un giro, non da un percorso sicuro.
+			if ( 0 !== $passo ) {
+				continue;
+			}
+
+			$percorsi[ implode( '/', $parti ) ] ??= (int) $id;
+		}
+
+		return $percorsi;
+	}
+
+	/**
+	 * Le pagine che il testo collega, una volta ciascuna, nell'ordine del testo.
+	 *
+	 * Valgono gli indirizzi interi con il dominio del sito o con uno degli
+	 * altri indicati, e quelli senza schema o senza dominio. L'indirizzo si
+	 * riconosce dal percorso delle pagine (`genitore/pagina/`) o da `page_id`
+	 * e `p` fra i parametri, confrontati con le pagine gia lette: nessuna
+	 * richiesta parte e la banca dati non si interroga di nuovo. Il percorso
+	 * del sito, se vive in una sottocartella, si toglie quando c'e. Un file
+	 * della cartella dei caricamenti non e una pagina.
+	 *
+	 * @param string               $testo    Testo della pagina.
+	 * @param array<int, string>   $domini   Altri indirizzi dello stesso sito.
+	 * @param array<string, mixed> $base     Cartella dei caricamenti.
+	 * @param array<string, int>   $percorsi Pagina per percorso.
+	 * @return array<int, int>
+	 */
+	private static function collegate( string $testo, array $domini, array $base, array $percorsi ): array {
+		$casa   = home_url( '/' );
+		$dove   = (string) wp_parse_url( $casa, PHP_URL_HOST );
+		$porta  = wp_parse_url( $casa, PHP_URL_PORT );
+		$dove   = null !== $porta ? $dove . ':' . $porta : $dove;
+		$sito   = array_merge( array( strtolower( $dove ) ), $domini );
+		$radice = mb_strtolower( trim( (string) wp_parse_url( $casa, PHP_URL_PATH ), '/' ) );
+		$file   = '' !== $base['percorso'] ? $base['percorso'] . '/' : null;
+		$pagine = array();
+
+		if ( ! preg_match_all( '#(?<![^\s"\'=\[\(>])((?:https?:)?//[^\s"\'<>\[\]]+|/(?!/)[^\s"\'<>\[\]]*)#i', $testo, $trovati ) ) {
+			return $pagine;
+		}
+
+		foreach ( $trovati[1] as $indirizzo ) {
+			$indirizzo = rtrim( html_entity_decode( $indirizzo, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), '.,;:)' );
+
+			if ( str_starts_with( $indirizzo, '//' ) || 1 === preg_match( '#\Ahttps?://#i', $indirizzo ) ) {
+				$intero  = str_starts_with( $indirizzo, '//' ) ? 'http:' . $indirizzo : $indirizzo;
+				$dominio = (string) wp_parse_url( $intero, PHP_URL_HOST );
+				$porta   = wp_parse_url( $intero, PHP_URL_PORT );
+
+				if ( '' === $dominio || ! self::stesso_sito( $dominio . ( null !== $porta ? ':' . $porta : '' ), $sito ) ) {
+					continue;
+				}
+
+				$indirizzo = (string) preg_replace( '#\A(?:https?:)?//[^/?\#]*#i', '', $indirizzo );
+				$indirizzo = '' === $indirizzo || '/' !== $indirizzo[0] ? '/' . $indirizzo : $indirizzo;
+			}
+
+			if ( null !== $file && str_starts_with( $indirizzo, $file ) ) {
+				continue;
+			}
+
+			$id = 0;
+
+			parse_str( (string) wp_parse_url( $indirizzo, PHP_URL_QUERY ), $parametri );
+
+			foreach ( array( 'page_id', 'p' ) as $nome ) {
+				if ( 0 === $id && isset( $parametri[ $nome ] ) && is_string( $parametri[ $nome ] ) && 1 === preg_match( '/\A[1-9][0-9]{0,18}\z/', $parametri[ $nome ] ) ) {
+					$id = (int) $parametri[ $nome ];
+				}
+			}
+
+			if ( 0 === $id ) {
+				$percorso = mb_strtolower( rawurldecode( trim( (string) wp_parse_url( $indirizzo, PHP_URL_PATH ), '/' ) ) );
+
+				if ( '' !== $radice && str_starts_with( $percorso . '/', $radice . '/' ) ) {
+					$percorso = trim( substr( $percorso, strlen( $radice ) ), '/' );
+				}
+
+				$id = $percorsi[ $percorso ] ?? 0;
+			}
+
+			if ( $id > 0 && ! in_array( $id, $pagine, true ) ) {
+				$pagine[] = $id;
+			}
+		}
+
+		return $pagine;
+	}
+
+	/**
+	 * Un dominio, con la porta se c'e, e dello stesso sito.
+	 *
+	 * @param string             $dominio Dominio, con la porta se c'e.
+	 * @param array<int, string> $sito    Domini del sito; senza porta valgono per ogni porta.
+	 * @return bool
+	 */
+	private static function stesso_sito( string $dominio, array $sito ): bool {
+		$dominio = self::senza_www( strtolower( $dominio ) );
+		$nudo    = (string) preg_replace( '/:\d+\z/', '', $dominio );
+
+		foreach ( $sito as $uno ) {
+			$uno = self::senza_www( strtolower( $uno ) );
+
+			if ( $uno === $dominio || ( ! str_contains( $uno, ':' ) && $uno === $nudo ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Un dominio senza il "www." davanti.
+	 *
+	 * @param string $dominio Dominio.
+	 * @return string
+	 */
+	private static function senza_www( string $dominio ): string {
+		return str_starts_with( $dominio, 'www.' ) ? substr( $dominio, 4 ) : $dominio;
 	}
 
 	/**

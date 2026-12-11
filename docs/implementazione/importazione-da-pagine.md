@@ -58,6 +58,10 @@ elencata in fondo a lavoro finito.
 | 3 | `src/class-schermata-importazione.php` | Il modulo "vecchi indirizzi", la risposta e l'esito |
 | 3 | `trasparenza-pa.php` | Caricamento e agganci |
 | 3 | `tests/VecchiIndirizziTest.php` | Nuovo. Righe T-143..T-147 |
+| 4 | `src/class-importazione-pagine.php` | Le pagine collegate dal testo; gli altri indirizzi dello stesso sito per pagine, file e collegamenti esterni; `porta()` e `copia()` li ricevono |
+| 4 | `src/class-vecchi-indirizzi.php` | `registra()` riceve gli altri indirizzi dello stesso sito |
+| 4 | `src/class-schermata-importazione.php` | Il campo "Altri indirizzi dello stesso sito", portato nei tre moduli e nel ritorno; le pagine collegate segnate nel rapporto |
+| 4 | `tests/ImportazioneCollegateTest.php`, `tests/ImportazioneFileTest.php` | Righe T-170..T-172 |
 | tutti | `docs/` | Collaudo, architettura, dati |
 
 ## 2. Requisiti serviti
@@ -81,7 +85,8 @@ scelta di costruzione, non viene da una norma.
 ## 3. Le regole del rapporto (passo 1)
 
 **Quali pagine.** La pagina d'ingresso, che spesso ha testo e file suoi, e le pagine pubblicate
-che ne discendono, a qualunque profondità, ordinate come nell'albero delle pagine (ordine del
+che ne discendono, a qualunque profondità (dal passo 4 anche quelle che il testo collega: vedi
+7-quinquies), ordinate come nell'albero delle pagine (ordine del
 menu, poi titolo, poi identificativo). Una pagina non pubblicata (bozza, privata, in attesa,
 programmata) o protetta da password non si legge, e sotto di lei non si legge niente, nemmeno le
 pagine pubblicate: il rapporto le **conta** ("N pagine non pubblicate o protette da password, o
@@ -442,6 +447,107 @@ pubblico: la voce di un contenuto è visibile nella pagina della sezione.
 | Il rinvio porta alla voce, mai al contenuto o ai file | d.lgs. 33/2013, art. 8 (TRASP-09) | `docs/requisiti.md` |
 | Rinvio permanente, perché gli indici dei motori di ricerca seguano la sezione | d.lgs. 33/2013, art. 9 (TRASP-03, indicizzazione della sezione) | `docs/requisiti.md`. Il legame è indiretto: la norma vieta di impedire l'indicizzazione, non prescrive i rinvii. È una scelta di costruzione |
 | Il rinvio scatta solo al posto di "pagina non trovata" | nessuna norma: scelta di costruzione, per non nascondere una pagina che l'ente tiene pubblicata | |
+
+## 7-quinquies. Pagine collegate e altri indirizzi dello stesso sito (passo 4)
+
+**Perché.** Provato su una copia di un sito vero, il rapporto ha letto una pagina sola. Le
+sottosezioni erano pagine di primo livello, che la pagina d'ingresso lega solo con collegamenti
+nel testo, e i collegamenti erano scritti con il dominio del sito vero, diverso da quello della
+copia: il rapporto li contava fra gli esterni, file compresi.
+
+**Le pagine collegate.** Per ogni pagina letta, dopo le figlie, si seguono i collegamenti del
+testo verso pagine pubblicate senza password dello stesso sito, nell'ordine del testo, e da lì
+le loro figlie e i loro collegamenti, in profondità. Ogni pagina si legge una volta sola, anche
+quando due pagine si collegano a vicenda o una pagina collega la pagina d'ingresso. Un
+collegamento verso una pagina non pubblicata o protetta da password non la fa leggere: la conta
+fra le non lette, con ciò che le sta sotto, come per le figlie. Un collegamento verso un
+articolo, un file o un altro sito non porta nessuna pagina. Il rapporto dice per ogni pagina
+come è stata raggiunta (pagina d'ingresso, sotto, collegamento) e la schermata segna le collegate.
+
+**Il confine.** Le pagine di una sezione collegano spesso la pagina iniziale del sito o pagine
+istituzionali come "Contatti": seguire tutto porterebbe nel rapporto mezzo sito. Per questo una
+pagina raggiunta per collegamento, o che sta sotto una di quelle, si legge, ma apre le sue figlie
+e i suoi collegamenti solo se il titolo corrisponde a una voce dell'albero (anche una con
+sottovoci, o il nome di più voci). La pagina iniziale del sito e quella degli articoli, se il sito
+ne indica una e le usa (impostazioni di lettura su "una pagina statica"), non si seguono mai;
+se il sito è tornato agli ultimi articoli, i valori rimasti salvati non contano. Sotto la pagina d'ingresso, per le figlie, non cambia niente
+rispetto al passo 1. Un collegamento verso una pagina che sta già sotto la pagina d'ingresso
+non la anticipa: quella pagina si legge al suo posto nell'albero, come figlia libera, e le sue
+figlie restano nel rapporto anche se una sorella la collega prima.
+Valgono gli indirizzi interi, senza schema o senza dominio, anche dentro i codici brevi. Una
+pagina si riconosce dal percorso con i nomi dei genitori (`genitore/pagina/`, senza badare a
+maiuscole e codifica) o da `page_id` e `p` fra i parametri, confrontati con le pagine già lette
+dal rapporto: nessuna richiesta parte e la banca dati non si interroga di nuovo. Così una
+lettura fallita resta una sola, quella delle pagine, che ferma il rapporto (T-126). La prima
+versione usava `url_to_postid()`, che risponde "nessuna pagina" anche quando la banca dati
+sbaglia: il rapporto sarebbe uscito riuscito ma incompleto (rilievo di Codex). Il percorso del
+sito, se vive in una sottocartella, si toglie quando c'è, così un collegamento con il dominio di
+prima senza la sottocartella si riconosce lo stesso.
+
+**Gli altri indirizzi dello stesso sito.** Un campo facoltativo della schermata, accanto alla
+pagina d'ingresso: fino a cinque nomi di dominio, con la porta se serve, separati da spazi. Il
+"www." davanti non conta. Un collegamento o un file con uno di quei domini vale come del sito:
+la pagina si segue, il file si cerca nella cartella dei caricamenti, il collegamento non è
+esterno. Un valore che non è un nome di dominio (con `https://`, con una barra o un percorso,
+con codice) si rifiuta con il motivo, e niente si legge o si scrive. Il valore va con la
+pagina d'ingresso in ogni modulo della schermata e nel ritorno dopo un modulo, perché bozze,
+copie e vecchi indirizzi rifanno il rapporto, e lo rifanno uguale.
+
+**I vecchi indirizzi.** Non cambiano: l'indirizzo registrato è quello che la pagina ha nel sito
+(`get_permalink()`), quindi una sottosezione di primo livello registra il suo, non uno sotto la
+pagina d'ingresso.
+
+**Cosa deliberatamente non fa.** Non segue collegamenti scritti in forma codificata, né quelli
+verso pagine raggiunte solo dal menu: per quelle resta da scegliere un'altra pagina d'ingresso.
+Non indovina il dominio di prima: lo scrive chi prepara il passaggio.
+Limite noto: si riconoscono i percorsi delle pagine come li scrive WordPress con gli indirizzi
+parlanti. Un sito di prima con un'altra forma di indirizzi (per esempio con la data o con un
+prefisso) non si riconosce: la pagina resta fra le voci senza pagina, non porta mai una pagina
+sbagliata, e la si può scegliere come pagina d'ingresso a parte.
+
+**Norme e fonti (passo 4).** Nessuna norma nuova: sono scelte di costruzione, che servono a
+portare dentro tutta la sezione (TRASP-04, corrispondenza con l'albero) senza far partire
+richieste. Restano valide le norme del passo 1.
+
+## Com'è andata (passo 4)
+
+Costruito come scritto sopra, con le prove scritte prima del codice. Il confine sulle pagine
+collegate è arrivato dalla revisione: senza, un "torna alla pagina iniziale" portava dentro il
+resto del sito. Le rotture volute, ciascuna
+da sola, con `ImportazioneCollegateTest` e la prova T-172 di `ImportazioneFileTest`, tutte rosse:
+
+| Rottura | Prova rossa |
+|---|---|
+| Pagine collegate non seguite | T-170 |
+| Collegata non pubblicata non contata | T-170 |
+| Collegamento con qualunque dominio seguito | T-170 |
+| Modo di raggiungimento sbagliato | T-170 |
+| Pagine collegate senza voce aperte lo stesso | T-170 |
+| Figlie di una collegata trattate come figlie della pagina d'ingresso | T-170 |
+| Collegata che apre come la pagina d'ingresso | T-170 |
+| Pagina iniziale e pagina degli articoli seguite | T-170 |
+| Pagina iniziale e degli articoli escluse anche quando non in uso | T-170 |
+| Percorso senza i genitori | T-170 |
+| Confronto del percorso con le minuscole a un byte | T-170 |
+| `p` non riconosciuto fra i parametri | T-170 |
+| Parametro accettato con lo zero davanti | T-170 |
+| Sottocartella del sito non tolta | T-170 |
+| Percorsi delle pagine non pubblicate ignorati | T-170 |
+| Confine applicato anche sotto la pagina d'ingresso | T-122, T-170 |
+| Collegamento verso una pagina che sta sotto la pagina d'ingresso seguito come collegamento | T-170 |
+| File con il dominio di prima non trovato | T-171 |
+| Collegamento con il dominio di prima ancora esterno | T-171 |
+| "www." non tolto | T-171 |
+| Più di cinque domini accettati | T-171 |
+| Domini non passati al rapporto dei file | T-171 |
+| Campo nascosto mancante nel modulo dei vecchi indirizzi | T-171 |
+| Domini non passati al passaggio in bozza, alla copia, ai vecchi indirizzi | T-172 |
+| Domini non portati nel ritorno | T-172 |
+
+Due regole senza rottura propria. Un collegamento a un file della cartella dei caricamenti non
+si confronta con le pagine: toglierla non cambia niente, perché un file non ha il percorso di una
+pagina. Con due pagine sullo stesso percorso vince la prima: WordPress non lascia due pagine
+con lo stesso percorso, quindi tenere l'ultima dà lo stesso risultato.
 
 ## Com'è andata (passo 3)
 

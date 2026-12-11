@@ -236,9 +236,10 @@ final class VecchiIndirizzi {
 	 * @param array      $togli   Contenuti da cui togliere l'indirizzo.
 	 * @param Alberatura $albero  Albero in vigore.
 	 * @param string     $oggi    Oggi, AAAA-MM-GG nel fuso del sito.
+	 * @param array      $domini  Altri indirizzi dello stesso sito, gia controllati.
 	 * @return array<int, array{pagina: int, contenuto: int, titolo: string, indirizzo: string, esito: string, motivo: string}>|WP_Error
 	 */
-	public static function registra( int $radice, int $sezione, array $pagine, array $togli, Alberatura $albero, string $oggi ) {
+	public static function registra( int $radice, int $sezione, array $pagine, array $togli, Alberatura $albero, string $oggi, array $domini = array() ) {
 		if ( ! Blocco::prendi() ) {
 			return new WP_Error( 'trasparenza_importazione_occupato', __( 'Un altro salvataggio della sezione è in corso. Riprovare fra qualche secondo.', 'trasparenza-pa' ) );
 		}
@@ -247,7 +248,7 @@ final class VecchiIndirizzi {
 			$rapporto = array( 'pagine' => array() );
 
 			if ( array() !== $pagine ) {
-				$rapporto = ImportazionePagine::rapporto( $radice, $albero, $oggi );
+				$rapporto = ImportazionePagine::rapporto( $radice, $albero, $oggi, $domini );
 
 				if ( is_wp_error( $rapporto ) ) {
 					return $rapporto;

@@ -38,6 +38,11 @@ final class SchermataImportazione {
 	const CAMPO_RADICE = 'radice';
 
 	/**
+	 * Nome del campo con gli altri indirizzi dello stesso sito.
+	 */
+	const CAMPO_DOMINI = 'altri_domini';
+
+	/**
 	 * Azione del modulo che porta le pagine in bozza, e del suo nonce.
 	 */
 	const AZIONE_BOZZE = 'trasparenza_pa_importazione_bozze';
@@ -125,21 +130,36 @@ final class SchermataImportazione {
 
 		self::conserva_esito( $esito );
 
+		wp_safe_redirect( self::ritorno( $richiesta ) );
+		exit;
+	}
+
+	/**
+	 * Dove si torna dopo un modulo: il rapporto della stessa pagina d'ingresso, con gli stessi altri indirizzi.
+	 *
+	 * @param array<string, mixed> $richiesta Campi del modulo, gia senza barre inverse.
+	 * @return string
+	 */
+	public static function ritorno( array $richiesta ): string {
 		$radice = $richiesta[ self::CAMPO_RADICE ] ?? '';
 		$indice = admin_url( 'admin.php?page=' . self::PAGINA );
 
-		if ( is_string( $radice ) && 1 === preg_match( '/\A[1-9][0-9]{0,18}\z/', $radice ) ) {
-			$indice = add_query_arg(
-				array(
-					self::CAMPO_RADICE => $radice,
-					'_wpnonce'         => wp_create_nonce( self::AZIONE ),
-				),
-				$indice
-			);
+		if ( ! is_string( $radice ) || 1 !== preg_match( '/\A[1-9][0-9]{0,18}\z/', $radice ) ) {
+			return $indice;
 		}
 
-		wp_safe_redirect( $indice );
-		exit;
+		$domini = self::domini( $richiesta );
+
+		return add_query_arg(
+			array_filter(
+				array(
+					self::CAMPO_RADICE => $radice,
+					self::CAMPO_DOMINI => is_wp_error( $domini ) ? '' : implode( ' ', $domini ),
+					'_wpnonce'         => wp_create_nonce( self::AZIONE ),
+				)
+			),
+			$indice
+		);
 	}
 
 	/**
@@ -165,6 +185,12 @@ final class SchermataImportazione {
 			return self::esito( 'radice', __( 'Niente portato: la pagina d\'ingresso indicata non è una pagina pubblicata senza password.', 'trasparenza-pa' ) );
 		}
 
+		$domini = self::domini( $richiesta );
+
+		if ( is_wp_error( $domini ) ) {
+			return self::esito( 'domini', __( 'Niente portato.', 'trasparenza-pa' ) . ' ' . $domini->get_error_message() );
+		}
+
 		$scelte = $richiesta[ self::CAMPO_VOCI ] ?? null;
 
 		if ( ! is_array( $scelte ) ) {
@@ -177,7 +203,7 @@ final class SchermataImportazione {
 			return self::esito( 'albero', __( 'Niente portato: l\'albero della sezione non è caricato.', 'trasparenza-pa' ) );
 		}
 
-		$righe = ImportazionePagine::porta( (int) $radice, $scelte, $albero, RegistroAccessi::oggi() );
+		$righe = ImportazionePagine::porta( (int) $radice, $scelte, $albero, RegistroAccessi::oggi(), $domini );
 
 		if ( is_wp_error( $righe ) ) {
 			$codici = array(
@@ -217,6 +243,12 @@ final class SchermataImportazione {
 			return self::esito( 'radice', __( 'Niente copiato: la pagina d\'ingresso indicata non è una pagina pubblicata senza password.', 'trasparenza-pa' ) );
 		}
 
+		$domini = self::domini( $richiesta );
+
+		if ( is_wp_error( $domini ) ) {
+			return self::esito( 'domini', __( 'Niente copiato.', 'trasparenza-pa' ) . ' ' . $domini->get_error_message() );
+		}
+
 		$normali    = $richiesta[ self::CAMPO_COPIA ] ?? array();
 		$confermati = $richiesta[ self::CAMPO_VERIFICATA ] ?? array();
 
@@ -230,7 +262,7 @@ final class SchermataImportazione {
 			return self::esito( 'albero', __( 'Niente copiato: l\'albero della sezione non è caricato.', 'trasparenza-pa' ) );
 		}
 
-		$righe = ImportazionePagine::copia( (int) $radice, $normali, $confermati, $albero, RegistroAccessi::oggi() );
+		$righe = ImportazionePagine::copia( (int) $radice, $normali, $confermati, $albero, RegistroAccessi::oggi(), $domini );
 
 		if ( is_wp_error( $righe ) ) {
 			$codici = array(
@@ -272,6 +304,12 @@ final class SchermataImportazione {
 			return self::esito( 'radice', __( 'Niente registrato: la pagina d\'ingresso indicata non è una pagina pubblicata senza password.', 'trasparenza-pa' ) );
 		}
 
+		$domini = self::domini( $richiesta );
+
+		if ( is_wp_error( $domini ) ) {
+			return self::esito( 'domini', __( 'Niente registrato.', 'trasparenza-pa' ) . ' ' . $domini->get_error_message() );
+		}
+
 		$registra = $richiesta[ self::CAMPO_REGISTRA ] ?? array();
 		$togli    = $richiesta[ self::CAMPO_TOGLI_INDIRIZZO ] ?? array();
 
@@ -291,7 +329,7 @@ final class SchermataImportazione {
 			return self::esito( 'albero', __( 'Niente registrato: l\'albero della sezione non è caricato.', 'trasparenza-pa' ) );
 		}
 
-		$righe = VecchiIndirizzi::registra( (int) $radice, (int) $sezione, $registra, $togli, $albero, RegistroAccessi::oggi() );
+		$righe = VecchiIndirizzi::registra( (int) $radice, (int) $sezione, $registra, $togli, $albero, RegistroAccessi::oggi(), $domini );
 
 		if ( is_wp_error( $righe ) ) {
 			$codici = array(
@@ -307,6 +345,28 @@ final class SchermataImportazione {
 
 		/* translators: 1: indirizzi registrati, 2: indirizzi tolti. */
 		return self::esito( 'registrato', sprintf( __( 'Indirizzi registrati: %1$d; tolti: %2$d.', 'trasparenza-pa' ), $registrati, $tolti ), $righe );
+	}
+
+	/**
+	 * Gli altri indirizzi dello stesso sito chiesti; assenti valgono nessuno.
+	 *
+	 * @param array<string, mixed> $richiesta Campi, gia senza barre inverse.
+	 * @return array<int, string>|WP_Error
+	 */
+	private static function domini( array $richiesta ) {
+		$valore = $richiesta[ self::CAMPO_DOMINI ] ?? '';
+
+		return is_string( $valore ) ? ImportazionePagine::domini( $valore ) : ImportazionePagine::domini( '-' );
+	}
+
+	/**
+	 * Il campo nascosto che porta gli altri indirizzi dello stesso sito da un modulo all'altro.
+	 *
+	 * @param array<string, mixed> $rapporto Rapporto.
+	 * @return string
+	 */
+	private static function campo_domini( array $rapporto ): string {
+		return '<input type="hidden" name="' . esc_attr( self::CAMPO_DOMINI ) . '" value="' . esc_attr( implode( ' ', $rapporto['domini'] ?? array() ) ) . '">';
 	}
 
 	/**
@@ -443,6 +503,12 @@ final class SchermataImportazione {
 			return $html . self::avviso( __( 'La pagina d\'ingresso indicata non è una pagina pubblicata.', 'trasparenza-pa' ) ) . self::modulo( 0 ) . '</div>';
 		}
 
+		$domini = self::domini( $richiesta );
+
+		if ( is_wp_error( $domini ) ) {
+			return $html . self::avviso( $domini->get_error_message() ) . self::modulo( (int) $valore ) . '</div>';
+		}
+
 		$albero = PaginaPubblica::albero();
 
 		if ( null === $albero ) {
@@ -451,17 +517,17 @@ final class SchermataImportazione {
 
 		$radice   = (int) $valore;
 		$oggi     = RegistroAccessi::oggi();
-		$rapporto = ImportazionePagine::rapporto( $radice, $albero, $oggi );
+		$rapporto = ImportazionePagine::rapporto( $radice, $albero, $oggi, $domini );
 
 		if ( is_wp_error( $rapporto ) ) {
-			$modulo = 'trasparenza_importazione_radice' === $rapporto->get_error_code() ? self::modulo( 0 ) . self::senza_rapporto( $radice ) : '';
+			$modulo = 'trasparenza_importazione_radice' === $rapporto->get_error_code() ? self::modulo( 0, $domini ) . self::senza_rapporto( $radice ) : '';
 
 			return $html . self::avviso( $rapporto->get_error_message() ) . $modulo . '</div>';
 		}
 
 		$bozze = self::puo_portare() ? self::modulo_bozze( $rapporto, $albero ) . self::modulo_file( $rapporto ) . self::modulo_indirizzi( $rapporto, $albero ) : '';
 
-		return $html . self::modulo( $radice ) . self::rapporto( $rapporto, $albero, $oggi ) . $bozze . '</div>';
+		return $html . self::modulo( $radice, $domini ) . self::rapporto( $rapporto, $albero, $oggi ) . $bozze . '</div>';
 	}
 
 	/**
@@ -483,6 +549,7 @@ final class SchermataImportazione {
 		$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::AZIONE_BOZZE ) . '">'
 			. '<input type="hidden" name="' . esc_attr( self::CAMPO_RADICE ) . '" value="' . esc_attr( (string) $rapporto['radice'] ) . '">'
+			. self::campo_domini( $rapporto )
 			. wp_nonce_field( self::AZIONE_BOZZE, '_wpnonce', false, false );
 		$html .= '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Pagina', 'trasparenza-pa' ) . '</th><th scope="col">' . esc_html__( 'Voce nuova', 'trasparenza-pa' ) . '</th></tr></thead><tbody>';
 
@@ -558,6 +625,7 @@ final class SchermataImportazione {
 		$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::AZIONE_FILE ) . '">'
 			. '<input type="hidden" name="' . esc_attr( self::CAMPO_RADICE ) . '" value="' . esc_attr( (string) $rapporto['radice'] ) . '">'
+			. self::campo_domini( $rapporto )
 			. wp_nonce_field( self::AZIONE_FILE, '_wpnonce', false, false );
 		$html .= '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Pagina', 'trasparenza-pa' ) . '</th><th scope="col">' . esc_html__( 'File', 'trasparenza-pa' ) . '</th></tr></thead><tbody>' . $righe . '</tbody></table>';
 
@@ -655,6 +723,7 @@ final class SchermataImportazione {
 		$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::AZIONE_INDIRIZZI ) . '">'
 			. '<input type="hidden" name="' . esc_attr( self::CAMPO_RADICE ) . '" value="' . esc_attr( (string) $rapporto['radice'] ) . '">'
+			. self::campo_domini( $rapporto )
 			. wp_nonce_field( self::AZIONE_INDIRIZZI, '_wpnonce', false, false );
 		$html .= '<p><label for="trasparenza-pa-sezione">' . esc_html__( 'Pagina della sezione', 'trasparenza-pa' ) . '</label> <select name="' . esc_attr( self::CAMPO_SEZIONE ) . '" id="trasparenza-pa-sezione">';
 
@@ -718,16 +787,17 @@ final class SchermataImportazione {
 	 * @return string
 	 */
 	private static function spiegazione(): string {
-		return '<p>' . esc_html__( 'Per un sito che oggi tiene la sezione come pagine: scegliere la pagina che fa da ingresso alla sezione. Il rapporto dice, per la pagina scelta e per ogni pagina pubblicata che sta sotto, a quale voce corrisponde, quanto testo ha, quali file collega e quali collegamenti portano fuori dal sito. Non scrive e non cambia niente.', 'trasparenza-pa' ) . '</p>';
+		return '<p>' . esc_html__( 'Per un sito che oggi tiene la sezione come pagine: scegliere la pagina che fa da ingresso alla sezione. Il rapporto dice, per la pagina scelta e per ogni pagina pubblicata che sta sotto o che il testo collega, dello stesso sito, a quale voce corrisponde, quanto testo ha, quali file collega e quali collegamenti portano fuori dal sito. Non scrive e non cambia niente.', 'trasparenza-pa' ) . '</p>';
 	}
 
 	/**
 	 * Il modulo che chiede la pagina d'ingresso.
 	 *
-	 * @param int $scelta Pagina gia scelta.
+	 * @param int                $scelta Pagina gia scelta.
+	 * @param array<int, string> $domini Altri indirizzi dello stesso sito gia indicati.
 	 * @return string
 	 */
-	private static function modulo( int $scelta ): string {
+	private static function modulo( int $scelta, array $domini = array() ): string {
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- con echo a zero restituisce l'elenco gia con escaping, non stampa.
 		$elenco = wp_dropdown_pages(
 			array(
@@ -751,8 +821,11 @@ final class SchermataImportazione {
 			. '<input type="hidden" name="page" value="' . esc_attr( self::PAGINA ) . '">'
 			. wp_nonce_field( self::AZIONE, '_wpnonce', false, false )
 			. '<p><label for="trasparenza-pa-radice">' . esc_html__( 'Pagina d\'ingresso della sezione', 'trasparenza-pa' ) . '</label> '
-			. $elenco
-			. ' <button type="submit" class="button button-primary">' . esc_html__( 'Prepara il rapporto', 'trasparenza-pa' ) . '</button></p>'
+			. $elenco . '</p>'
+			. '<p><label for="trasparenza-pa-domini">' . esc_html__( 'Altri indirizzi dello stesso sito (facoltativo)', 'trasparenza-pa' ) . '</label> '
+			. '<input type="text" class="regular-text" name="' . esc_attr( self::CAMPO_DOMINI ) . '" id="trasparenza-pa-domini" value="' . esc_attr( implode( ' ', $domini ) ) . '" aria-describedby="trasparenza-pa-domini-spiegazione"></p>'
+			. '<p class="description" id="trasparenza-pa-domini-spiegazione">' . esc_html__( 'Se il testo delle pagine collega il sito con un altro nome di dominio, per esempio quello di prima di un trasloco o quello del sito da cui è stata fatta una copia, scriverlo qui, senza https://. I collegamenti e i file con quel dominio si leggono come del sito. Fino a cinque, separati da spazi.', 'trasparenza-pa' ) . '</p>'
+			. '<p><button type="submit" class="button button-primary">' . esc_html__( 'Prepara il rapporto', 'trasparenza-pa' ) . '</button></p>'
 			. '</form>';
 	}
 
@@ -818,6 +891,7 @@ final class SchermataImportazione {
 		foreach ( $rapporto['pagine'] as $pagina ) {
 			$html .= '<tr>'
 				. '<td>' . self::rientro( (int) $pagina['profondita'] ) . '<a href="' . esc_url( $pagina['indirizzo'] ) . '">' . esc_html( $pagina['titolo'] ) . '</a>'
+				. ( 'collegamento' === ( $pagina['via'] ?? '' ) ? ' ' . esc_html__( '(collegata)', 'trasparenza-pa' ) : '' )
 				. ( $pagina['vuota'] ? ' <strong>' . esc_html__( '(vuota)', 'trasparenza-pa' ) . '</strong>' : '' ) . '</td>'
 				. '<td>' . esc_html( self::voce( $pagina, $albero ) ) . '</td>'
 				/* translators: %d: numero di caratteri. */
