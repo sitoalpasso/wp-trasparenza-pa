@@ -155,7 +155,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-15 | da fare | Documenti accessibili | l. 4/2004 |
 | TRASP-16 | fatto | Minimizzazione dei dati personali | GDPR art. 5 |
 | TRASP-17 | fatto | Separazione dall'albo, politiche opposte, una copia del documento per sezione | d.lgs. 33/2013 |
-| TRASP-18 | da fare | Sottosezione accessibilità | d.lgs. 179/2016 art. 9 |
+| TRASP-18 | da fare | Sottosezione accessibilità | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7; l. 4/2004, art. 3-quater |
 | TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
 | TRASP-20 | da fare | Formato aperto, niente PDF da scansione | specifiche tecniche ANAC |
 | TRASP-21 | da fare | Nomi dei file con date e versione | specifiche tecniche ANAC |
