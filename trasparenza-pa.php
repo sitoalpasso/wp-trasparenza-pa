@@ -3,7 +3,7 @@
  * Plugin Name:       Trasparenza PA
  * Plugin URI:        https://github.com/sitoalpasso/wp-trasparenza-pa
  * Description:       Obblighi di pubblicazione della sezione Amministrazione trasparente come dati strutturati conformi agli schemi standard.
- * Version:           0.2.0-alpha
+ * Version:           0.3.0-alpha
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  conformita-core
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Versione del componente.
  */
-const VERSIONE = '0.2.0-alpha';
+const VERSIONE = '0.3.0-alpha';
 
 /**
  * Versione minima di WordPress dichiarata.
@@ -146,6 +146,7 @@ require_once __DIR__ . '/src/class-tipo-voce.php';
 require_once __DIR__ . '/src/class-tipo-contenuto.php';
 require_once __DIR__ . '/src/class-metadato.php';
 require_once __DIR__ . '/src/class-permessi.php';
+require_once __DIR__ . '/src/class-ruoli-redazione.php';
 require_once __DIR__ . '/src/class-installazione.php';
 require_once __DIR__ . '/src/class-chiusura-pubblicazione.php';
 require_once __DIR__ . '/src/class-modulo-schema.php';
@@ -201,3 +202,5 @@ ControlloPreventivo::aggancia();
 
 add_action( 'init', array( Permessi::class, 'da_init' ) );
 add_action( 'admin_notices', array( Permessi::class, 'mostra_avviso' ) );
+add_action( 'admin_notices', array( RuoliRedazione::class, 'mostra_avviso' ) );
+add_action( 'admin_init', array( RuoliRedazione::class, 'da_admin_init' ) );

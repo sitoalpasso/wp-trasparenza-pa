@@ -24,10 +24,11 @@ defined( 'ABSPATH' ) || exit;
  * redazione, gli stessi nomi generici per i due tipi. I nomi non
  * sono scritti qui: si chiedono al componente comune, che li ricava
  * dall'identificativo del tipo. Qui stanno solo i nomi generici di WordPress,
- * cioe quali permessi si vogliono. Per ora li riceve il solo amministratore, a
- * ogni cambio della versione installata (vedi `Installazione`), cosi una
- * versione nuova porta con se i permessi nuovi; i ruoli della redazione
- * arrivano con gli stati editoriali.
+ * cioe quali permessi si vogliono. Li ricevono l'amministratore e i due ruoli
+ * della redazione (`RuoliRedazione`), a ogni cambio della versione installata
+ * (vedi `Installazione`), cosi una versione nuova porta con se i permessi
+ * nuovi. Un ruolo della redazione tolto dall'ente si salta, e uno con lo
+ * stesso identificativo ma senza il marcatore non si tocca.
  *
  * **Il permesso di amministrare la sezione** (`AMMINISTRAZIONE`) e quello di
  * chi dichiara lo stato delle voci e indica il responsabile della
@@ -89,7 +90,11 @@ final class Permessi {
 	 * @return array<string, array<int, string>>
 	 */
 	public static function assegnazioni(): array {
-		return array( 'administrator' => self::CHIAVI );
+		return array(
+			'administrator'            => self::CHIAVI,
+			RuoliRedazione::REDATTORE  => self::CHIAVI,
+			RuoliRedazione::VALIDATORE => self::CHIAVI,
+		);
 	}
 
 	/**
@@ -144,7 +149,7 @@ final class Permessi {
 		foreach ( self::assegnazioni() as $nome => $chiavi ) {
 			$ruolo = get_role( $nome );
 
-			if ( null === $ruolo ) {
+			if ( null === $ruolo || ! RuoliRedazione::completabile( $nome, $ruolo ) ) {
 				continue;
 			}
 
@@ -158,7 +163,7 @@ final class Permessi {
 		foreach ( self::assegnazioni() as $nome => $chiavi ) {
 			$ruolo = $riletti->get_role( $nome );
 
-			if ( null === $ruolo ) {
+			if ( null === $ruolo || ! RuoliRedazione::completabile( $nome, $ruolo ) ) {
 				continue;
 			}
 

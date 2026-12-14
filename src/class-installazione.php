@@ -77,6 +77,16 @@ final class Installazione {
 			return false;
 		}
 
+		/*
+		 * I ruoli della redazione nascono prima dei permessi, cosi li ricevono
+		 * nello stesso giro. Se la nascita non riesce, i permessi vanno ai ruoli
+		 * che ci sono e la versione si ricorda lo stesso: un ruolo omonimo di
+		 * altri aspetta una persona, e ritentare a ogni richiesta, pagine
+		 * pubbliche comprese, non lo risolverebbe. La nascita si ritenta solo
+		 * nella bacheca (`RuoliRedazione::da_admin_init()`), con l'avviso.
+		 */
+		RuoliRedazione::nasci();
+
 		if ( is_wp_error( Permessi::applica() ) ) {
 			return false;
 		}
