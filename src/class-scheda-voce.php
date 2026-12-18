@@ -2,7 +2,7 @@
 /**
  * Il riquadro dei dati nella schermata della voce, e il suo salvataggio.
  *
- * Righe di collaudo T-41..T-45.
+ * Righe di collaudo T-41..T-45; il ritorno dello stato in bozza, T-179.
  *
  * @package TrasparenzaPa
  */
@@ -66,6 +66,11 @@ final class SchedaVoce {
 	 * Prefisso del dato temporaneo che conserva l'avviso di lettura fallita per l'utente.
 	 */
 	const AVVISO_LETTURA = 'trasparenza_pa_lettura_fallita_';
+
+	/**
+	 * Prefisso del dato temporaneo che conserva l'avviso del dato non salvato per lo stato, con il motivo.
+	 */
+	const AVVISO_STATO = 'trasparenza_pa_stato_non_tornato_';
 
 	/**
 	 * Quota del limite di campi del server oltre la quale il riquadro avvisa prima dell'invio.
@@ -197,6 +202,19 @@ final class SchedaVoce {
 			printf(
 				'<div class="notice notice-error trasparenza-lettura-fallita"><p>%s</p></div>',
 				esc_html__( 'I dati della voce non sono stati salvati: quelli già registrati non si sono potuti leggere dalla banca dati, o sono registrati più volte. Il dato salvato prima è rimasto com\'era. Ricaricare la schermata e riprovare; se l\'avviso torna, serve un controllo della banca dati.', 'trasparenza-pa' )
+			);
+		}
+
+		$stato = self::AVVISO_STATO . get_current_user_id();
+		$causa = get_transient( $stato );
+
+		if ( is_string( $causa ) ) {
+			delete_transient( $stato );
+
+			printf(
+				'<div class="notice notice-error trasparenza-stato-non-tornato"><p>%s</p></div>',
+				/* translators: %s: motivo per cui il dato non e stato salvato. */
+				esc_html( sprintf( __( 'I dati della voce non sono stati salvati: %s Il dato salvato prima è rimasto com\'era.', 'trasparenza-pa' ), $causa ) )
 			);
 		}
 
@@ -413,6 +431,87 @@ final class SchedaVoce {
 		$esito  = $motore->valida( $obbligo, $codice, $dato );
 		$testo  = (string) wp_json_encode( $dato, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
+		if ( ! Blocco::prendi() ) {
+			self::ricorda_stato( __( 'un altro salvataggio della sezione è in corso. Riprovare fra qualche secondo.', 'trasparenza-pa' ) );
+
+			return;
+		}
+
+		try {
+			if ( self::torna_in_bozza( $id, $codice, $testo ) ) {
+				self::scrivi_dato( $id, $testo, $esito );
+			}
+		} finally {
+			Blocco::rilascia();
+		}
+	}
+
+	/**
+	 * Se il dato cambia e il suo stato non e bozza, scrive nel registro il ritorno in bozza.
+	 *
+	 * Lo stato e legato all'impronta del dato: scritto il dato nuovo, quello
+	 * di prima non vale piu da solo. Il registro lo dice prima che accada, e
+	 * senza la traccia il dato non si scrive.
+	 *
+	 * @param int    $id     Voce.
+	 * @param string $codice Versione dello schema della voce.
+	 * @param string $testo  Dato nuovo, in JSON.
+	 * @return bool Vero se il dato si puo scrivere.
+	 */
+	private static function torna_in_bozza( int $id, string $codice, string $testo ): bool {
+		$stato = StatoDato::stato( $id );
+
+		if ( is_wp_error( $stato ) ) {
+			self::ricorda_lettura_fallita();
+
+			return false;
+		}
+
+		$attuale = self::unico( $id, self::META_DATO );
+
+		if ( is_wp_error( $attuale ) ) {
+			self::ricorda_lettura_fallita();
+
+			return false;
+		}
+
+		if ( StatoDato::BOZZA === $stato['stato'] || $attuale === $testo ) {
+			return true;
+		}
+
+		$traccia = conformita_core_registra_voce(
+			array(
+				'sezione'   => SEZIONE,
+				'contenuto' => $id,
+				'azione'    => StatoDato::AZIONE_REGISTRO,
+				'dettagli'  => array(
+					'prima'    => $stato['stato'],
+					'dopo'     => StatoDato::BOZZA,
+					'motivo'   => '',
+					'versione' => $codice,
+					'causa'    => 'dato_cambiato',
+				),
+			)
+		);
+
+		if ( is_wp_error( $traccia ) ) {
+			/* translators: %s: motivo riportato dal registro. */
+			self::ricorda_stato( sprintf( __( 'il dato cambiato riporta in bozza uno stato già deciso, e il registro delle modifiche non ha accettato il passaggio. Motivo: %s', 'trasparenza-pa' ), $traccia->get_error_message() ) );
+
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Scrive il dato e l'esito del suo controllo.
+	 *
+	 * @param int           $id    Voce.
+	 * @param string        $testo Dato in JSON.
+	 * @param true|WP_Error $esito Esito del controllo.
+	 */
+	private static function scrivi_dato( int $id, string $testo, $esito ): void {
 		update_post_meta( $id, self::META_DATO, wp_slash( $testo ) );
 		update_post_meta(
 			$id,
@@ -460,7 +559,7 @@ final class SchedaVoce {
 	 * @param string $testo Dato in JSON, come salvato.
 	 * @return string
 	 */
-	private static function impronta( string $testo ): string {
+	public static function impronta( string $testo ): string {
 		return hash( 'sha256', $testo );
 	}
 
@@ -562,6 +661,15 @@ final class SchedaVoce {
 	 */
 	private static function ricorda_lettura_fallita(): void {
 		set_transient( self::AVVISO_LETTURA . get_current_user_id(), 1, 5 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * Conserva per l'utente corrente, per cinque minuti, l'avviso del dato non salvato per lo stato.
+	 *
+	 * @param string $motivo Motivo.
+	 */
+	private static function ricorda_stato( string $motivo ): void {
+		set_transient( self::AVVISO_STATO . get_current_user_id(), $motivo, 5 * MINUTE_IN_SECONDS );
 	}
 
 	/**
