@@ -3,6 +3,7 @@
 	"comuni": [
 		{
 			"file": "comuni-finto-v1.0.schema.json",
+			"impronta": "301b5abd6ead61f15e979221bce0cf0ad151e10519e80d315209f85e20d9a649",
 			"fonte": {
 				"titolo": "Definizioni comuni finte",
 				"indirizzo": "https://schemi.esempio.invalid/",
@@ -17,6 +18,7 @@
 			"approvato_il": "2098-12-01",
 			"in_vigore_dal": "2099-01-01",
 			"file": "finto-v1.1.schema.json",
+			"impronta": "36651255dbd43152fc39b43d2e152eddc95777d3c99de6059ce70bb682941b50",
 			"fonte": {
 				"titolo": "Schema finto, versione 1.1",
 				"indirizzo": "https://schemi.esempio.invalid/",
@@ -29,6 +31,7 @@
 			"approvato_il": "2019-12-01",
 			"in_vigore_dal": "2020-01-01",
 			"file": "finto-v1.0.schema.json",
+			"impronta": "a2dac91092e33f8084c50bc83a69dd08120dfd29f94b95fa93005208e0dcc2cb",
 			"fonte": {
 				"titolo": "Schema finto, versione 1.0",
 				"indirizzo": "https://schemi.esempio.invalid/",
@@ -41,6 +44,7 @@
 			"approvato_il": "2019-12-01",
 			"in_vigore_dal": "2020-01-01",
 			"file": "altro-finto-v1.0.schema.json",
+			"impronta": "ef0aadb73528b3aec589f6a6447b238cf04f70d446f30154619239c3252c08a6",
 			"fonte": {
 				"titolo": "Altro schema finto",
 				"indirizzo": "https://schemi.esempio.invalid/",

@@ -52,7 +52,7 @@ La fonte di ogni voce porta in piu, senza cambiare il formato:
 | Chiave | Contenuto |
 |---|---|
 | `pagina` | la pagina della guida da cui il file si scarica |
-| `sha256` | l'impronta del file come scaricato |
+| `sha256` | l'impronta del file come scaricato, byte per byte (la usa solo la prova T-34) |
 | `pagina_aggiornata_il` | la data di aggiornamento dichiarata dalla pagina, per gli schemi |
 
 Identificativi degli obblighi: `art_4_bis`, `art_13`, `art_31`. Nome dei file: quello
@@ -99,7 +99,9 @@ modulo e vederlo accettato.
 - **Stesso numero, contenuto diverso.** Risolto il 2026-10-27 su decisione di Andrea: una
   versione si riconosce da numero e data, e due versioni possono avere file con lo stesso
   `$id` (`docs/implementazione/versioni-per-data.md`, riga T-37). La versione in vigore dei
-  tre schemi e quindi `1.0@2026-06-10`.
+  tre schemi era quindi `1.0@2026-06-10`; dal 2026-12-18 il codice e data piu impronta del
+  contenuto (`docs/implementazione/versione-impronta.md`), e il codice di prima resta
+  leggibile.
 - **Nomi dei campi nei commenti.** La prova T-32 cerca i nomi ufficiali anche nei commenti,
   e molti sono parole comuni (amministrazione, documento, oggetto, intestazione, anno). Per
   rispettarla sono stati riscritti alcuni commenti. Uno schema futuro con un campo come

@@ -93,15 +93,28 @@ trait SchemiFinti {
 	/**
 	 * Carica una copia del catalogo finto modificata da una funzione.
 	 *
+	 * Una voce aggiunta per un file nuovo, fra quelli passati, riceve qui
+	 * l'impronta del suo contenuto se non la dichiara: il difetto che si vuole
+	 * provare e un altro. I file gia nel catalogo restano come sono.
+	 *
 	 * @param callable|null         $guasta Modifica del catalogo, o nulla.
-	 * @param array<string, string> $altri  File da aggiungere nella cartella.
+	 * @param array<string, string> $altri  File da aggiungere, o da sostituire, nella cartella.
+	 * @param string|null           $base   Catalogo di partenza, se non quello finto.
 	 * @return CatalogoSchemi|\WP_Error
 	 */
-	protected function guasta( ?callable $guasta, array $altri = array() ) {
-		$catalogo = json_decode( (string) file_get_contents( $this->catalogo_finto() ), true );
+	protected function guasta( ?callable $guasta, array $altri = array(), ?string $base = null ) {
+		$catalogo = json_decode( (string) file_get_contents( $base ?? $this->catalogo_finto() ), true );
 
 		if ( null !== $guasta ) {
 			$catalogo = $guasta( $catalogo );
+		}
+
+		foreach ( array( 'comuni', 'schemi' ) as $elenco ) {
+			foreach ( (array) ( $catalogo[ $elenco ] ?? array() ) as $indice => $voce ) {
+				if ( is_array( $voce ) && isset( $altri[ $voce['file'] ?? '' ] ) && ! array_key_exists( 'impronta', $voce ) ) {
+					$catalogo[ $elenco ][ $indice ]['impronta'] = CatalogoSchemi::impronta_contenuto( $altri[ $voce['file'] ] );
+				}
+			}
 		}
 
 		$file = $this->catalogo_guasto( (string) wp_json_encode( $catalogo ) );

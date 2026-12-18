@@ -2,7 +2,7 @@
 /**
  * Il catalogo degli schemi: quali versioni esistono, da quando valgono, da dove vengono.
  *
- * Righe di collaudo T-27 e T-28.
+ * Righe di collaudo T-27, T-28, T-37 e T-193.
  *
  * @package TrasparenzaPa
  */
@@ -26,11 +26,17 @@ defined( 'ABSPATH' ) || exit;
  * Come per l'albero, il catalogo si accetta tutto o niente. Un rimando che non
  * trova il suo file si scopre qui, al caricamento, e non al primo dato.
  *
- * Una versione si riconosce dal numero e dalla data di approvazione, il suo
- * codice: l'Autorita ha gia ripubblicato file diversi con lo stesso numero.
- * Ogni versione ha i suoi file, cioe il suo schema e i file comuni che usa, e
- * l'identificativo di ogni file deve essere unico solo fra quelli: due versioni
- * possono quindi avere file diversi con lo stesso identificativo.
+ * Una versione si riconosce dalla data di approvazione e dall'impronta del
+ * contenuto dei suoi file, il suo codice: l'Autorita ha gia ripubblicato file
+ * diversi con lo stesso numero e la stessa data. Ogni versione ha i suoi file,
+ * cioe il suo schema e i file comuni che usa, e l'identificativo di ogni file
+ * deve essere unico solo fra quelli: due versioni possono quindi avere file
+ * diversi con lo stesso identificativo.
+ *
+ * Un difetto che riguarda solo alcuni file (impronta mancante o diversa da
+ * quella dichiarata, versione doppia, due versioni in vigore dallo stesso
+ * giorno) sospende gli obblighi che usano quei file, e gli altri restano in
+ * funzione.
  */
 final class CatalogoSchemi {
 
@@ -38,6 +44,11 @@ final class CatalogoSchemi {
 	 * Versione del formato del catalogo che questa classe sa leggere.
 	 */
 	const FORMATO = 1;
+
+	/**
+	 * Cifre esadecimali dell'impronta che entrano nel codice della versione.
+	 */
+	const CIFRE_CODICE = 16;
 
 	/**
 	 * Versioni per obbligo, in ordine di entrata in vigore.
@@ -54,14 +65,23 @@ final class CatalogoSchemi {
 	private $contenuti;
 
 	/**
+	 * Obblighi sospesi per un difetto dei loro file, con il motivo.
+	 *
+	 * @var array<string, WP_Error>
+	 */
+	private $sospesi;
+
+	/**
 	 * Costruito solo da `carica()`, a controlli superati.
 	 *
 	 * @param array<string, array<int, array<string, mixed>>>     $versioni  Versioni per obbligo.
 	 * @param array<string, array<string, array<string, object>>> $contenuti Contenuti per obbligo, codice e identificativo.
+	 * @param array<string, WP_Error>                             $sospesi   Obblighi sospesi, con il motivo.
 	 */
-	private function __construct( array $versioni, array $contenuti ) {
+	private function __construct( array $versioni, array $contenuti, array $sospesi ) {
 		$this->versioni  = $versioni;
 		$this->contenuti = $contenuti;
+		$this->sospesi   = $sospesi;
 	}
 
 	/**
@@ -96,6 +116,7 @@ final class CatalogoSchemi {
 		$letti    = array();
 		$versioni = array();
 		$insiemi  = array();
+		$sospesi  = array();
 
 		foreach ( $comuni as $voce ) {
 			$esito = self::leggi_voce( $voce, $cartella, false, $letti );
@@ -114,16 +135,6 @@ final class CatalogoSchemi {
 				return $esito;
 			}
 
-			foreach ( $versioni[ $esito['obbligo'] ] ?? array() as $altra ) {
-				if ( $altra['codice'] === $esito['codice'] ) {
-					return new WP_Error(
-						'trasparenza_catalogo_versione_doppia',
-						/* translators: 1: versione, 2: data di approvazione, 3: obbligo. */
-						sprintf( __( 'La versione %1$s approvata il %2$s dell\'obbligo %3$s compare due volte nel catalogo.', 'trasparenza-pa' ), $esito['versione'], $esito['approvato_il'], $esito['obbligo'] )
-					);
-				}
-			}
-
 			$esito['comuni'] = $esito['comuni'] ?? $nomi_comuni;
 
 			foreach ( $esito['comuni'] as $nome ) {
@@ -136,17 +147,44 @@ final class CatalogoSchemi {
 				}
 			}
 
-			$insieme = self::insieme( array_merge( array( $esito['file'] ), $esito['comuni'] ), $letti );
+			$nomi    = array_merge( array( $esito['file'] ), $esito['comuni'] );
+			$insieme = self::insieme( $nomi, $letti );
 
 			if ( is_wp_error( $insieme ) ) {
 				return $insieme;
 			}
+
+			$impronte = array();
+
+			foreach ( $nomi as $nome ) {
+				$impronte[ $letti[ $nome ]['id'] ] = $letti[ $nome ]['impronta'];
+
+				if ( ! isset( $sospesi[ $esito['obbligo'] ] ) ) {
+					$difetto = self::difetto_impronta( $nome, $letti[ $nome ], $esito['obbligo'] );
+
+					if ( null !== $difetto ) {
+						$sospesi[ $esito['obbligo'] ] = $difetto;
+					}
+				}
+			}
+
+			$esito['impronta'] = self::impronta_versione( $impronte );
+			$esito['codice']   = $esito['approvato_il'] . '#' . substr( $esito['impronta'], 0, self::CIFRE_CODICE );
 
 			$versioni[ $esito['obbligo'] ][]                  = $esito;
 			$insiemi[ $esito['obbligo'] ][ $esito['codice'] ] = $insieme;
 		}
 
 		foreach ( $versioni as $obbligo => $elenco ) {
+			$difetto = $sospesi[ $obbligo ] ?? self::difetto_elenco( $obbligo, $elenco );
+
+			if ( null !== $difetto ) {
+				$sospesi[ $obbligo ] = $difetto;
+				unset( $versioni[ $obbligo ], $insiemi[ $obbligo ] );
+
+				continue;
+			}
+
 			usort(
 				$elenco,
 				static function ( array $a, array $b ): int {
@@ -157,7 +195,7 @@ final class CatalogoSchemi {
 			$versioni[ $obbligo ] = $elenco;
 		}
 
-		return new self( $versioni, $insiemi );
+		return new self( $versioni, $insiemi, $sospesi );
 	}
 
 	/**
@@ -180,31 +218,257 @@ final class CatalogoSchemi {
 	}
 
 	/**
-	 * Una versione di un obbligo, o nullo se non esiste.
+	 * Una versione di un obbligo, o nullo se non esiste o non si sa quale sia.
+	 *
+	 * Il codice e quello di adesso, data di approvazione e impronta. Si legge
+	 * anche quello di prima, numero e data (`1.0@2026-06-10`), che le voci
+	 * compilate prima dell'impronta portano ancora: vale finche nel catalogo
+	 * una sola versione dell'obbligo ha quel numero e quella data.
 	 *
 	 * @param string $obbligo Identificativo dell'obbligo.
-	 * @param string $codice  Codice della versione, numero e data di approvazione.
+	 * @param string $codice  Codice della versione.
 	 * @return array<string, mixed>|null
 	 */
 	public function versione( string $obbligo, string $codice ): ?array {
-		foreach ( $this->versioni( $obbligo ) as $voce ) {
-			if ( $voce['codice'] === $codice ) {
-				return $voce;
-			}
-		}
+		$trovate = $this->candidate( $obbligo, $codice );
 
-		return null;
+		return 1 === count( $trovate ) ? $trovate[0] : null;
+	}
+
+	/**
+	 * Il codice di prima indica piu versioni del catalogo: lo schema del dato e da chiarire.
+	 *
+	 * @param string $obbligo Identificativo dell'obbligo.
+	 * @param string $codice  Codice salvato con il dato.
+	 * @return bool
+	 */
+	public function da_chiarire( string $obbligo, string $codice ): bool {
+		return count( $this->candidate( $obbligo, $codice ) ) > 1;
+	}
+
+	/**
+	 * Il motivo per cui un obbligo e sospeso, o nullo se e in funzione o non esiste.
+	 *
+	 * @param string $obbligo Identificativo dell'obbligo.
+	 * @return WP_Error|null
+	 */
+	public function sospeso( string $obbligo ): ?WP_Error {
+		return $this->sospesi[ $obbligo ] ?? null;
+	}
+
+	/**
+	 * Tutti gli obblighi sospesi, con il motivo.
+	 *
+	 * @return array<string, WP_Error>
+	 */
+	public function sospesi(): array {
+		return $this->sospesi;
 	}
 
 	/**
 	 * Contenuto decodificato dei file di una versione, per identificativo.
 	 *
 	 * @param string $obbligo Identificativo dell'obbligo.
-	 * @param string $codice  Codice della versione.
+	 * @param string $codice  Codice della versione, anche quello di prima.
 	 * @return array<string, object>
 	 */
 	public function contenuti( string $obbligo, string $codice ): array {
-		return $this->contenuti[ $obbligo ][ $codice ] ?? array();
+		$voce = $this->versione( $obbligo, $codice );
+
+		return null === $voce ? array() : $this->contenuti[ $obbligo ][ $voce['codice'] ];
+	}
+
+	/**
+	 * Altre versioni dello stesso obbligo con lo stesso numero e la stessa data di approvazione.
+	 *
+	 * Servono a dire a parole quale delle due e: numero e data non bastano.
+	 *
+	 * @param string $obbligo Identificativo dell'obbligo.
+	 * @param string $codice  Codice della versione.
+	 * @return bool
+	 */
+	public function ha_gemelle( string $obbligo, string $codice ): bool {
+		$voce = $this->versione( $obbligo, $codice );
+
+		if ( null === $voce ) {
+			return false;
+		}
+
+		foreach ( $this->versioni( $obbligo ) as $altra ) {
+			if ( $altra['codice'] !== $voce['codice'] && $altra['versione'] === $voce['versione'] && $altra['approvato_il'] === $voce['approvato_il'] ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * L'impronta del contenuto di un file JSON, o nullo se non e JSON.
+	 *
+	 * Si calcola sulla forma canonica, non sui byte: il segno BOM, gli a capo,
+	 * gli spazi e l'ordine delle chiavi non contano, i valori si.
+	 *
+	 * @param string $testo Contenuto del file.
+	 * @return string|null SHA-256 in esadecimale.
+	 */
+	public static function impronta_contenuto( string $testo ): ?string {
+		if ( str_starts_with( $testo, "\xEF\xBB\xBF" ) ) {
+			$testo = substr( $testo, 3 );
+		}
+
+		$valore = json_decode( $testo, false );
+
+		if ( JSON_ERROR_NONE !== json_last_error() ) {
+			return null;
+		}
+
+		return hash( 'sha256', self::canonica( $valore ) );
+	}
+
+	/**
+	 * Le versioni indicate da un codice: una sola con il codice di adesso, anche piu con quello di prima.
+	 *
+	 * @param string $obbligo Identificativo dell'obbligo.
+	 * @param string $codice  Codice.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function candidate( string $obbligo, string $codice ): array {
+		$trovate = array();
+
+		foreach ( $this->versioni( $obbligo ) as $voce ) {
+			if ( $voce['codice'] === $codice ) {
+				return array( $voce );
+			}
+
+			if ( $voce['versione'] . '@' . $voce['approvato_il'] === $codice ) {
+				$trovate[] = $voce;
+			}
+		}
+
+		return $trovate;
+	}
+
+	/**
+	 * La forma canonica di un valore JSON decodificato.
+	 *
+	 * JSON compatto, chiavi in ordine di byte a ogni livello, caratteri non
+	 * ASCII e barre scritti come sono.
+	 *
+	 * @param mixed $valore Valore decodificato con gli oggetti.
+	 * @return string
+	 */
+	private static function canonica( $valore ): string {
+		if ( is_object( $valore ) ) {
+			$campi = get_object_vars( $valore );
+
+			ksort( $campi, SORT_STRING );
+
+			$pezzi = array();
+
+			foreach ( $campi as $chiave => $figlio ) {
+				$pezzi[] = self::scalare( (string) $chiave ) . ':' . self::canonica( $figlio );
+			}
+
+			return '{' . implode( ',', $pezzi ) . '}';
+		}
+
+		if ( is_array( $valore ) ) {
+			return '[' . implode( ',', array_map( array( self::class, 'canonica' ), $valore ) ) . ']';
+		}
+
+		return self::scalare( $valore );
+	}
+
+	/**
+	 * Un valore semplice in JSON, nella forma canonica.
+	 *
+	 * @param mixed $valore Testo, numero, vero, falso o nullo.
+	 * @return string
+	 */
+	private static function scalare( $valore ): string {
+		return (string) json_encode( $valore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- la forma canonica non deve dipendere dai filtri di WordPress.
+	}
+
+	/**
+	 * L'impronta di una versione, dalle impronte dei suoi file.
+	 *
+	 * @param array<string, string> $impronte Impronta di ogni file, per identificativo.
+	 * @return string
+	 */
+	private static function impronta_versione( array $impronte ): string {
+		ksort( $impronte, SORT_STRING );
+
+		$righe = '';
+
+		foreach ( $impronte as $id => $impronta ) {
+			$righe .= $id . "\t" . $impronta . "\n";
+		}
+
+		return hash( 'sha256', $righe );
+	}
+
+	/**
+	 * Il difetto dell'impronta di un file, o nullo se torna.
+	 *
+	 * @param string                                       $nome    Nome del file.
+	 * @param array{impronta: string, dichiarata: ?string} $letto   File letto.
+	 * @param string                                       $obbligo Obbligo che lo usa.
+	 * @return WP_Error|null
+	 */
+	private static function difetto_impronta( string $nome, array $letto, string $obbligo ): ?WP_Error {
+		if ( null === $letto['dichiarata'] ) {
+			return new WP_Error(
+				'trasparenza_catalogo_impronta_mancante',
+				/* translators: 1: obbligo, 2: nome del file. */
+				sprintf( __( 'L\'obbligo %1$s è sospeso: il catalogo non dichiara l\'impronta del file %2$s, quindi non si può dire se è quello ufficiale.', 'trasparenza-pa' ), $obbligo, $nome )
+			);
+		}
+
+		if ( ! hash_equals( $letto['dichiarata'], $letto['impronta'] ) ) {
+			return new WP_Error(
+				'trasparenza_catalogo_impronta_diversa',
+				/* translators: 1: obbligo, 2: nome del file. */
+				sprintf( __( 'L\'obbligo %1$s è sospeso: il file %2$s non ha il contenuto che il catalogo dichiara, quindi non passa per quello ufficiale.', 'trasparenza-pa' ), $obbligo, $nome )
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Il difetto dell'elenco delle versioni di un obbligo, o nullo se non c'e.
+	 *
+	 * @param string                           $obbligo Obbligo.
+	 * @param array<int, array<string, mixed>> $elenco  Sue versioni.
+	 * @return WP_Error|null
+	 */
+	private static function difetto_elenco( string $obbligo, array $elenco ): ?WP_Error {
+		$codici = array();
+		$giorni = array();
+
+		foreach ( $elenco as $voce ) {
+			if ( isset( $codici[ $voce['codice'] ] ) ) {
+				return new WP_Error(
+					'trasparenza_catalogo_versione_doppia',
+					/* translators: 1: obbligo, 2: versione, 3: data di approvazione. */
+					sprintf( __( 'L\'obbligo %1$s è sospeso: la versione %2$s approvata il %3$s compare due volte nel catalogo con lo stesso contenuto.', 'trasparenza-pa' ), $obbligo, $voce['versione'], $voce['approvato_il'] )
+				);
+			}
+
+			if ( isset( $giorni[ $voce['in_vigore_dal'] ] ) ) {
+				return new WP_Error(
+					'trasparenza_catalogo_vigore_doppio',
+					/* translators: 1: obbligo, 2: data di entrata in vigore. */
+					sprintf( __( 'L\'obbligo %1$s è sospeso: due sue versioni entrano in vigore lo stesso giorno, %2$s, quindi non si sa quale usare per un dato nuovo.', 'trasparenza-pa' ), $obbligo, $voce['in_vigore_dal'] )
+				);
+			}
+
+			$codici[ $voce['codice'] ]        = true;
+			$giorni[ $voce['in_vigore_dal'] ] = true;
+		}
+
+		return null;
 	}
 
 	/**
@@ -349,9 +613,13 @@ final class CatalogoSchemi {
 			return new WP_Error( 'trasparenza_catalogo_schema_illeggibile', sprintf( __( 'Il file %s non è uno schema JSON con il proprio identificativo.', 'trasparenza-pa' ), $nome ) );
 		}
 
+		$dichiarata = $voce['impronta'] ?? null;
+
 		$letti[ $nome ] = array(
-			'id'        => $id,
-			'contenuto' => $contenuto,
+			'id'         => $id,
+			'contenuto'  => $contenuto,
+			'impronta'   => hash( 'sha256', self::canonica( $contenuto ) ),
+			'dichiarata' => is_string( $dichiarata ) && 1 === preg_match( '/^[0-9a-f]{64}$/', $dichiarata ) ? $dichiarata : null,
 		);
 
 		if ( ! $schema ) {
@@ -363,7 +631,6 @@ final class CatalogoSchemi {
 			'versione'      => $versione,
 			'approvato_il'  => $voce['approvato_il'],
 			'in_vigore_dal' => $voce['in_vigore_dal'],
-			'codice'        => $versione . '@' . $voce['approvato_il'],
 			'file'          => $nome,
 			'comuni'        => $elenco,
 			'fonte'         => $fonte,
@@ -397,7 +664,7 @@ final class CatalogoSchemi {
 	 * @param mixed $data Valore.
 	 * @return bool
 	 */
-	private static function data_valida( $data ): bool {
+	public static function data_valida( $data ): bool {
 		if ( ! is_string( $data ) ) {
 			return false;
 		}

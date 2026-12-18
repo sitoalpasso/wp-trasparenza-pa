@@ -3,6 +3,7 @@
 	"comuni": [
 		{
 			"file": "commons-v1.0.schema.json",
+			"impronta": "c5055e1a993db1d5abad31a0fb8f2d5e4caf02ec59b0e3edac3d8603be321e75",
 			"fonte": {
 				"titolo": "ANAC, Guida Online del Portale Servizi, definizioni comuni degli schemi di pubblicazione, v1.0",
 				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json",
@@ -19,6 +20,7 @@
 			"approvato_il": "2026-06-10",
 			"in_vigore_dal": "2026-06-10",
 			"file": "art.13-v1.0.schema.json",
+			"impronta": "66d0acbd71f320f088cd195c3b7272fe310e0863fc60d0978d2b8656ade5db2a",
 			"fonte": {
 				"titolo": "ANAC, Guida Online del Portale Servizi, schema di pubblicazione art. 13 d.lgs. 33/2013, v1.0 (delibera 495/2024; modelli approvati dal Consiglio il 10 giugno 2026)",
 				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/art.13-v1.0.schema.json",
@@ -34,6 +36,7 @@
 			"approvato_il": "2026-06-10",
 			"in_vigore_dal": "2026-06-10",
 			"file": "art.4-bis-v1.0.schema.json",
+			"impronta": "0f3b5a87365387a4d900c084d5837793df767e2e1a34ae6e6425e01aa4b4918c",
 			"fonte": {
 				"titolo": "ANAC, Guida Online del Portale Servizi, schema di pubblicazione art. 4-bis d.lgs. 33/2013, v1.0 (delibera 495/2024 come modificata dalla delibera 481/2025; modelli approvati dal Consiglio il 10 giugno 2026)",
 				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/art.4-bis-v1.0.schema.json",
@@ -49,6 +52,7 @@
 			"approvato_il": "2026-06-10",
 			"in_vigore_dal": "2026-06-10",
 			"file": "art.31-v1.0.schema.json",
+			"impronta": "f0f6932fb5037e543fc55214f1a91e908d97adced87c5efcca29d12862da9e80",
 			"fonte": {
 				"titolo": "ANAC, Guida Online del Portale Servizi, schema di pubblicazione art. 31 d.lgs. 33/2013, v1.0 (delibera 495/2024 come modificata dalla delibera 481/2025; modelli approvati dal Consiglio il 10 giugno 2026)",
 				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/art.31-v1.0.schema.json",

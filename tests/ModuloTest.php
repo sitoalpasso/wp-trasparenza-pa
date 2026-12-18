@@ -15,6 +15,7 @@ namespace TrasparenzaPa\Tests;
 use DOMDocument;
 use DOMXPath;
 use TrasparenzaPa\Avvio;
+use TrasparenzaPa\CatalogoSchemi;
 use TrasparenzaPa\Installazione;
 use TrasparenzaPa\ModuloSchema;
 use TrasparenzaPa\SchedaVoce;
@@ -34,7 +35,7 @@ class ModuloTest extends WP_UnitTestCase {
 	 *
 	 * @var string
 	 */
-	private static $in_vigore = '1.0@2026-06-10';
+	private static $in_vigore = '2026-06-10#d6f232e76af0e6c7';
 
 	/**
 	 * Amministratore delle prove.
@@ -379,6 +380,7 @@ class ModuloTest extends WP_UnitTestCase {
 			'approvato_il'  => '2019-12-01',
 			'in_vigore_dal' => '2020-01-01',
 			'file'          => 'quarto-finto-v1.0.schema.json',
+			'impronta'      => CatalogoSchemi::impronta_contenuto( (string) wp_json_encode( $schema ) ),
 			'comuni'        => array(),
 			'fonte'         => array(
 				'titolo'        => 'Quarto schema finto',
@@ -529,7 +531,8 @@ class ModuloTest extends WP_UnitTestCase {
 		$voce    = $this->voce();
 
 		$this->lega( $voce, $obbligo );
-		$this->assertSame( self::$in_vigore, get_post_meta( $voce, SchedaVoce::META_VERSIONE, true ), 'La voce si lega alla versione in vigore.' );
+		$this->assertSame( SchedaVoce::motore()->versione_in_vigore( $obbligo ), get_post_meta( $voce, SchedaVoce::META_VERSIONE, true ), 'La voce si lega alla versione in vigore.' );
+		$this->assertStringStartsWith( '2026-06-10#', get_post_meta( $voce, SchedaVoce::META_VERSIONE, true ) );
 
 		// Il modulo non invia l'identificativo dello schema: lo riempie il componente.
 		$campi = self::inviato( $esempio );
@@ -548,7 +551,7 @@ class ModuloTest extends WP_UnitTestCase {
 
 		$this->assertSame( self::canonico( $esempio ), self::canonico( self::salvato( $voce ) ), 'Il dato rimandato dal riquadro deve restare identico.' );
 		$this->assertSame( $obbligo, get_post_meta( $voce, SchedaVoce::META_OBBLIGO, true ) );
-		$this->assertSame( self::$in_vigore, get_post_meta( $voce, SchedaVoce::META_VERSIONE, true ) );
+		$this->assertSame( SchedaVoce::motore()->versione_in_vigore( $obbligo ), get_post_meta( $voce, SchedaVoce::META_VERSIONE, true ) );
 
 		$xpath = self::riquadro( $voce );
 
@@ -624,7 +627,7 @@ class ModuloTest extends WP_UnitTestCase {
 		$vecchia = $this->voce();
 
 		update_post_meta( $vecchia, SchedaVoce::META_OBBLIGO, 'finto' );
-		update_post_meta( $vecchia, SchedaVoce::META_VERSIONE, '1.0@2019-12-01' );
+		update_post_meta( $vecchia, SchedaVoce::META_VERSIONE, '2019-12-01#41cfd5c0f6ec02bb' );
 
 		// Valido per la prima, non per la ripubblicata, che oggi e in vigore.
 		$campi = array(
@@ -636,13 +639,13 @@ class ModuloTest extends WP_UnitTestCase {
 			$vecchia,
 			array(
 				SchedaVoce::CAMPO_OBBLIGO => 'altro',
-				'trasparenza_pa_versione' => '1.0@2026-06-10',
+				'trasparenza_pa_versione' => '2019-12-01#97aa0934a7f1d87c',
 				SchedaVoce::CAMPO_DATO    => $campi,
 			)
 		);
 
 		$this->assertSame( 'finto', get_post_meta( $vecchia, SchedaVoce::META_OBBLIGO, true ), 'Il modulo non cambia l\'obbligo.' );
-		$this->assertSame( '1.0@2019-12-01', get_post_meta( $vecchia, SchedaVoce::META_VERSIONE, true ), 'Il modulo non cambia la versione.' );
+		$this->assertSame( '2019-12-01#41cfd5c0f6ec02bb', get_post_meta( $vecchia, SchedaVoce::META_VERSIONE, true ), 'Il modulo non cambia la versione.' );
 		$this->assertTrue( SchedaVoce::esito( $vecchia )['conforme'], 'Si controlla con la versione della voce.' );
 
 		$xpath = self::riquadro( $vecchia );
@@ -654,7 +657,7 @@ class ModuloTest extends WP_UnitTestCase {
 		$nuova = $this->voce();
 
 		$this->lega( $nuova, 'finto' );
-		$this->assertSame( '1.0@2026-06-10', get_post_meta( $nuova, SchedaVoce::META_VERSIONE, true ) );
+		$this->assertSame( '2019-12-01#97aa0934a7f1d87c', get_post_meta( $nuova, SchedaVoce::META_VERSIONE, true ) );
 
 		$this->salva( $nuova, array( SchedaVoce::CAMPO_DATO => $campi ) );
 

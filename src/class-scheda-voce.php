@@ -140,6 +140,32 @@ final class SchedaVoce {
 		add_action( 'add_meta_boxes_' . TIPO_VOCE, array( self::class, 'aggiungi_riquadro' ) );
 		add_action( 'save_post_' . TIPO_VOCE, array( self::class, 'salva' ), 10, 2 );
 		add_action( 'admin_notices', array( self::class, 'mostra_avviso' ) );
+		add_action( 'admin_notices', array( self::class, 'mostra_sospesi' ) );
+	}
+
+	/**
+	 * Avvisa chi amministra degli obblighi sospesi per un difetto del catalogo.
+	 *
+	 * Gli altri obblighi restano in funzione: l'avviso dice quali no e perche.
+	 */
+	public static function mostra_sospesi(): void {
+		if ( ! current_user_can( 'activate_plugins' ) || ! Avvio::registrata() ) {
+			return;
+		}
+
+		$motore = self::motore();
+
+		if ( is_wp_error( $motore ) ) {
+			return;
+		}
+
+		foreach ( $motore->catalogo()->sospesi() as $motivo ) {
+			printf(
+				'<div class="notice notice-error trasparenza-obbligo-sospeso"><p>%s</p></div>',
+				/* translators: 1: nome del componente, 2: motivo della sospensione. */
+				esc_html( sprintf( __( '%1$s: %2$s I moduli e i dati pubblici di questo obbligo restano non disponibili finché il catalogo degli schemi non è corretto; gli altri obblighi funzionano.', 'trasparenza-pa' ), NOME, $motivo->get_error_message() ) )
+			);
+		}
 	}
 
 	/**
@@ -325,6 +351,17 @@ final class SchedaVoce {
 		}
 
 		$versione = $motore->catalogo()->versione( $obbligo, $codice );
+		$sospeso  = $motore->catalogo()->sospeso( $obbligo );
+
+		if ( null !== $sospeso ) {
+			/* translators: %s: motivo della sospensione. */
+			return $html . self::mancante( sprintf( __( 'Il modulo di questa voce non è disponibile: %s Il dato salvato resta com\'è e non si può modificare finché il catalogo non è corretto.', 'trasparenza-pa' ), $sospeso->get_error_message() ) );
+		}
+
+		if ( $motore->catalogo()->da_chiarire( $obbligo, $codice ) ) {
+			/* translators: 1: codice della versione, 2: obbligo. */
+			return $html . self::mancante( sprintf( __( 'Schema da chiarire: il dato è stato salvato con la versione %1$s, e ora il catalogo ha più versioni con quel numero e quella data per l\'obbligo %2$s. Il dato resta com\'è, non si può modificare e non si pubblica.', 'trasparenza-pa' ), $codice, $obbligo ) );
+		}
 
 		if ( null === $versione ) {
 			/* translators: 1: obbligo, 2: codice della versione. */
@@ -339,6 +376,12 @@ final class SchedaVoce {
 			'<p class="trasparenza-versione">%s</p>',
 			/* translators: 1: titolo dello schema, 2: versione detta a parole, per esempio "versione 1.0 del 10/06/2026". */
 			esc_html( sprintf( __( 'Dato raccolto con lo schema "%1$s", %2$s.', 'trasparenza-pa' ), $modulo->titolo(), (string) $motore->descrivi( $obbligo, $codice ) ) )
+		);
+
+		$html .= sprintf(
+			'<p class="description trasparenza-impronta">%s</p>',
+			/* translators: %s: inizio dell'impronta del contenuto dei file dello schema. */
+			esc_html( sprintf( __( 'Impronta dei file dello schema: %s', 'trasparenza-pa' ), substr( $versione['impronta'], 0, CatalogoSchemi::CIFRE_CODICE ) ) )
 		);
 
 		/*

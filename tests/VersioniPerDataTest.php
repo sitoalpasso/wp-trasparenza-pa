@@ -1,6 +1,6 @@
 <?php
 /**
- * Prove delle versioni riconosciute anche dalla data: riga T-37.
+ * Prove delle versioni riconosciute dalla data e dall'impronta del contenuto: riga T-37.
  *
  * @package TrasparenzaPa
  */
@@ -14,7 +14,7 @@ use TrasparenzaPa\MotoreSchemi;
 use WP_UnitTestCase;
 
 /**
- * Due "1.0" dello stesso obbligo, con lo stesso identificativo e regole diverse.
+ * Due "1.0" dello stesso obbligo, con la stessa data, lo stesso identificativo e regole diverse.
  *
  * La 1.0 ripubblicata cambia una regola nel suo file (la quantita ammette
  * valori negativi fino a -10 e non oltre 10) e una nel file comune, anch'esso
@@ -29,14 +29,14 @@ class VersioniPerDataTest extends WP_UnitTestCase {
 	 *
 	 * @var string
 	 */
-	private static $prima = '1.0@2019-12-01';
+	private static $prima = '2019-12-01#41cfd5c0f6ec02bb';
 
 	/**
 	 * Codice della ripubblicazione.
 	 *
 	 * @var string
 	 */
-	private static $ripubblicata = '1.0@2026-06-10';
+	private static $ripubblicata = '2019-12-01#97aa0934a7f1d87c';
 
 	/**
 	 * Motore sul catalogo con la versione ripubblicata.
@@ -78,17 +78,69 @@ class VersioniPerDataTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * T-37: la versione si riconosce da numero e data, e si sceglie per data.
+	 * T-37: la versione si riconosce da data e impronta, e si sceglie per data di entrata in vigore.
 	 */
-	public function test_t37_codice_con_la_data(): void {
-		$this->assertSame( array( self::$prima, self::$ripubblicata ), array_column( $this->motore->catalogo()->versioni( 'finto' ), 'codice' ) );
+	public function test_t37_codice_con_data_e_impronta(): void {
+		$versioni = $this->motore->catalogo()->versioni( 'finto' );
+
+		$this->assertSame( array( self::$prima, self::$ripubblicata ), array_column( $versioni, 'codice' ) );
+		$this->assertSame( array( '1.0', '1.0' ), array_column( $versioni, 'versione' ), 'Stesso numero.' );
+		$this->assertSame( array( '2019-12-01', '2019-12-01' ), array_column( $versioni, 'approvato_il' ), 'Stessa data di approvazione.' );
 		$this->assertSame( self::$ripubblicata, $this->motore->versione_in_vigore( 'finto' ) );
 		$this->assertSame( self::$prima, $this->motore->versione_in_vigore( 'finto', '2025-01-01' ) );
 
-		$esito = $this->motore->valida( 'finto', '1.0', '{"zafferanoTitolo":"x","zafferanoQuantita":1}' );
+		foreach ( array( '1.0', '1.0@2019-12-01' ) as $codice ) {
+			$esito = $this->motore->valida( 'finto', $codice, '{"zafferanoTitolo":"x","zafferanoQuantita":1}' );
 
-		$this->assertWPError( $esito );
-		$this->assertSame( 'trasparenza_schema_sconosciuto', $esito->get_error_code(), 'Il solo numero non basta a dire quale versione.' );
+			$this->assertWPError( $esito );
+			$this->assertSame( 'trasparenza_schema_sconosciuto', $esito->get_error_code(), "Il codice {$codice} non basta a dire quale versione." );
+		}
+
+		$this->assertTrue( $this->motore->catalogo()->da_chiarire( 'finto', '1.0@2019-12-01' ), 'Il codice di prima indica due versioni: e da chiarire.' );
+		$this->assertFalse( $this->motore->catalogo()->da_chiarire( 'finto', self::$prima ) );
+	}
+
+	/**
+	 * T-37: gli a capo, il segno BOM, gli spazi e l'ordine delle chiavi non cambiano l'impronta; un valore si.
+	 */
+	public function test_t37_impronta_del_contenuto(): void {
+		$file  = (string) file_get_contents( __DIR__ . '/dati/schemi/finto-v1.0.schema.json' );
+		$prima = CatalogoSchemi::impronta_contenuto( $file );
+
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', (string) $prima );
+		$this->assertStringNotContainsString( "\r", $file, 'Il file di partenza ha gli a capo semplici.' );
+		$this->assertSame( $prima, CatalogoSchemi::impronta_contenuto( str_replace( "\n", "\r\n", $file ) ), 'A capo CRLF.' );
+		$this->assertSame( $prima, CatalogoSchemi::impronta_contenuto( "\xEF\xBB\xBF" . $file ), 'Segno BOM.' );
+
+		$dato     = json_decode( $file, true );
+		$rovescio = array_reverse( $dato, true );
+
+		$this->assertNotSame( array_keys( $dato ), array_keys( $rovescio ) );
+		$this->assertSame( $prima, CatalogoSchemi::impronta_contenuto( (string) wp_json_encode( $rovescio, JSON_PRETTY_PRINT ) ), 'Chiavi in un altro ordine e spazi diversi.' );
+		$this->assertSame( $prima, CatalogoSchemi::impronta_contenuto( (string) wp_json_encode( $dato, JSON_UNESCAPED_SLASHES ) ), 'Barre non protette.' );
+
+		$dato['type'] = 'array';
+
+		$this->assertNotSame( $prima, CatalogoSchemi::impronta_contenuto( (string) wp_json_encode( $dato ) ), 'Un valore cambiato cambia l\'impronta.' );
+		$this->assertNull( CatalogoSchemi::impronta_contenuto( '{ non e json' ) );
+
+		// La stessa versione, con i file in CRLF e con il segno BOM, ha lo stesso codice.
+		$cartella = $this->copia_schemi();
+
+		foreach ( array( 'finto-v1.0.schema.json', 'comuni-finto-v1.0.schema.json' ) as $nome ) {
+			$testo = (string) file_get_contents( $cartella . '/' . $nome );
+			$testo = str_starts_with( $testo, "\xEF\xBB\xBF" ) ? $testo : "\xEF\xBB\xBF" . $testo;
+
+			file_put_contents( $cartella . '/' . $nome, str_replace( "\n", "\r\n", $testo ) );
+		}
+
+		copy( __DIR__ . '/dati/schemi/catalogo-ripubblicato.json', $cartella . '/catalogo-ripubblicato.json' );
+
+		$convertito = CatalogoSchemi::carica( $cartella . '/catalogo-ripubblicato.json' );
+
+		$this->assertInstanceOf( CatalogoSchemi::class, $convertito );
+		$this->assertSame( array(), $convertito->sospesi() );
+		$this->assertSame( array( self::$prima, self::$ripubblicata ), array_column( $convertito->versioni( 'finto' ), 'codice' ) );
 	}
 
 	/**
@@ -116,14 +168,34 @@ class VersioniPerDataTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * T-37: ogni versione si dice a parole con la sua data.
+	 * T-37: due versioni con lo stesso numero e la stessa data si dicono a parole con la data del testo.
 	 */
 	public function test_t37_versione_a_parole(): void {
 		update_option( 'date_format', 'd/m/Y' );
 
-		$this->assertSame( 'versione 1.0 del 10/06/2026', $this->motore->descrivi( 'finto', self::$ripubblicata ) );
-		$this->assertSame( 'versione 1.0 del 01/12/2019', $this->motore->descrivi( 'finto', self::$prima ) );
+		$this->assertSame( 'versione 1.0 del 01/12/2019, testo del 17/09/2026', $this->motore->descrivi( 'finto', self::$ripubblicata ), 'La data in cui la Guida mostra il testo aggiornato.' );
+		$this->assertSame( 'versione 1.0 del 01/12/2019, testo preso il 27/10/2026', $this->motore->descrivi( 'finto', self::$prima ), 'Senza quella data, il giorno in cui il file e stato preso.' );
 		$this->assertNull( $this->motore->descrivi( 'finto', '1.0' ) );
+		$this->assertNull( $this->motore->descrivi( 'finto', '1.0@2019-12-01' ), 'Il codice di prima che indica due versioni non si dice a parole.' );
+
+		// Senza gemelle la frase resta quella di sempre, anche con il codice di prima.
+		$solo = new MotoreSchemi( CatalogoSchemi::carica( $this->catalogo_finto() ) );
+
+		$this->assertSame( 'versione 1.0 del 01/12/2019', $solo->descrivi( 'finto', '1.0@2019-12-01' ) );
+		$this->assertSame( 'versione 1.0 del 01/12/2019', $solo->descrivi( 'finto', self::$prima ) );
+
+		// Stesso numero ma date diverse: la data di approvazione basta a distinguerle.
+		$date = new MotoreSchemi(
+			$this->guasta(
+				static function ( array $c ): array {
+					$c['schemi'][0]['versione'] = '1.0';
+					return $c;
+				}
+			)
+		);
+
+		$this->assertSame( 'versione 1.0 del 01/12/2098', $date->descrivi( 'finto', '2098-12-01#01dc08e9c6154b63' ) );
+		$this->assertSame( 'versione 1.0 del 01/12/2019', $date->descrivi( 'finto', self::$prima ) );
 	}
 
 	/**

@@ -13,7 +13,7 @@ use TrasparenzaPa\CatalogoSchemi;
 use WP_UnitTestCase;
 
 /**
- * Un catalogo si accetta tutto o niente.
+ * Un catalogo che non si legge si rifiuta tutto; un difetto di alcuni file sospende solo i loro obblighi.
  */
 class CatalogoSchemiTest extends WP_UnitTestCase {
 
@@ -32,7 +32,10 @@ class CatalogoSchemiTest extends WP_UnitTestCase {
 		$versioni = $catalogo->versioni( 'finto' );
 
 		$this->assertSame( array( '1.0', '1.1' ), array_column( $versioni, 'versione' ) );
-		$this->assertSame( array( '1.0@2019-12-01', '1.1@2098-12-01' ), array_column( $versioni, 'codice' ) );
+		// Il codice e la data di approvazione e l'inizio dell'impronta del contenuto dei file.
+		$this->assertSame( array( '2019-12-01#41cfd5c0f6ec02bb', '2098-12-01#01dc08e9c6154b63' ), array_column( $versioni, 'codice' ) );
+		$this->assertSame( '41cfd5c0f6ec02bb0e4ee601df1024efb57fe0715682248efb45fe3efa80257c', $versioni[0]['impronta'] );
+		$this->assertSame( array(), $catalogo->sospesi() );
 		$this->assertSame( '2019-12-01', $versioni[0]['approvato_il'] );
 		$this->assertSame( '2020-01-01', $versioni[0]['in_vigore_dal'] );
 		$this->assertSame( 'finto-v1.0.schema.json', $versioni[0]['file'] );
@@ -40,7 +43,16 @@ class CatalogoSchemiTest extends WP_UnitTestCase {
 
 		// Il file comune comincia con il segno BOM, come i file ufficiali.
 		$this->assertStringStartsWith( "\xEF\xBB\xBF", (string) file_get_contents( dirname( $this->catalogo_finto() ) . '/comuni-finto-v1.0.schema.json' ) );
-		$this->assertArrayHasKey( self::$base_finta . '/comuni-finto-v1.0.schema.json', $catalogo->contenuti( 'finto', '1.0@2019-12-01' ) );
+		$this->assertArrayHasKey( self::$base_finta . '/comuni-finto-v1.0.schema.json', $catalogo->contenuti( 'finto', '2019-12-01#41cfd5c0f6ec02bb' ) );
+
+		// L'impronta della versione: SHA-256 delle righe "identificativo, tabulazione, impronta del file", in ordine di identificativo.
+		$righe = '';
+
+		foreach ( array( 'comuni-finto-v1.0.schema.json', 'finto-v1.0.schema.json' ) as $nome ) {
+			$righe .= self::$base_finta . '/' . $nome . "\t" . CatalogoSchemi::impronta_contenuto( (string) file_get_contents( dirname( $this->catalogo_finto() ) . '/' . $nome ) ) . "\n";
+		}
+
+		$this->assertSame( hash( 'sha256', $righe ), $versioni[0]['impronta'] );
 	}
 
 	/**
@@ -59,13 +71,6 @@ class CatalogoSchemiTest extends WP_UnitTestCase {
 			'trasparenza_catalogo_incompleto'         => $this->guasta(
 				static function ( array $c ): array {
 					$c['schemi'] = array();
-					return $c;
-				}
-			),
-			'trasparenza_catalogo_versione_doppia'    => $this->guasta(
-				static function ( array $c ): array {
-					$c['schemi'][1]['versione']     = '1.1';
-					$c['schemi'][1]['approvato_il'] = '2098-12-01';
 					return $c;
 				}
 			),
@@ -145,5 +150,87 @@ class CatalogoSchemiTest extends WP_UnitTestCase {
 			$this->assertWPError( $esito, "Il caso {$atteso} deve essere rifiutato." );
 			$this->assertSame( strtok( $atteso, ' ' ), $esito->get_error_code(), $atteso );
 		}
+	}
+
+	/**
+	 * T-28: un difetto di alcuni file sospende solo gli obblighi che li usano, con il suo motivo.
+	 */
+	public function test_t28_difetti_che_sospendono_un_obbligo(): void {
+		$base   = __DIR__ . '/dati/schemi/catalogo-con-terzo.json';
+		$cambio = (string) wp_json_encode( array_merge( (array) json_decode( (string) file_get_contents( __DIR__ . '/dati/schemi/finto-v1.1.schema.json' ), true ), array( 'title' => 'Cambiato dopo la dichiarazione' ) ) );
+		$casi   = array(
+			'trasparenza_catalogo_impronta_mancante assente' => array(
+				static function ( array $c ): array {
+					unset( $c['schemi'][0]['impronta'] );
+					return $c;
+				},
+				array(),
+			),
+			'trasparenza_catalogo_impronta_mancante forma' => array(
+				static function ( array $c ): array {
+					$c['schemi'][0]['impronta'] = strtoupper( $c['schemi'][0]['impronta'] );
+					return $c;
+				},
+				array(),
+			),
+			'trasparenza_catalogo_impronta_diversa dichiarata' => array(
+				static function ( array $c ): array {
+					$c['schemi'][0]['impronta'] = str_repeat( '0', 64 );
+					return $c;
+				},
+				array(),
+			),
+			'trasparenza_catalogo_impronta_diversa file'   => array( null, array( 'finto-v1.1.schema.json' => $cambio ) ),
+			'trasparenza_catalogo_versione_doppia'         => array(
+				static function ( array $c ): array {
+					$copia                  = $c['schemi'][1];
+					$copia['in_vigore_dal'] = '2050-01-01';
+					$c['schemi'][]          = $copia;
+					return $c;
+				},
+				array(),
+			),
+			'trasparenza_catalogo_vigore_doppio'           => array(
+				static function ( array $c ): array {
+					$c['schemi'][0]['in_vigore_dal'] = $c['schemi'][1]['in_vigore_dal'];
+					return $c;
+				},
+				array(),
+			),
+		);
+
+		$sano = $this->guasta( null, array(), $base );
+
+		$this->assertInstanceOf( CatalogoSchemi::class, $sano, 'La base dei guasti deve essere valida.' );
+		$this->assertSame( array(), $sano->sospesi() );
+
+		foreach ( $casi as $atteso => list( $guasta, $altri ) ) {
+			$catalogo = $this->guasta( $guasta, $altri, $base );
+
+			$this->assertInstanceOf( CatalogoSchemi::class, $catalogo, "Il caso {$atteso} non deve spegnere tutto il catalogo." );
+			$this->assertSame( strtok( $atteso, ' ' ), $catalogo->sospeso( 'finto' ) ? $catalogo->sospeso( 'finto' )->get_error_code() : null, $atteso );
+			$this->assertStringContainsString( 'finto', $catalogo->sospeso( 'finto' )->get_error_message(), 'Il motivo dice quale obbligo.' );
+			$this->assertSame( array(), $catalogo->versioni( 'finto' ), "{$atteso}: l'obbligo sospeso non ha versioni da usare." );
+			$this->assertNull( $catalogo->versione( 'finto', '1.0@2019-12-01' ), "{$atteso}: nemmeno con il codice di prima." );
+			$this->assertSame( array(), $catalogo->contenuti( 'finto', '2019-12-01#41cfd5c0f6ec02bb' ) );
+			$this->assertSame( array( 'altro_finto' ), $catalogo->obblighi(), "{$atteso}: l'altro obbligo resta in funzione." );
+			$this->assertNull( $catalogo->sospeso( 'altro_finto' ) );
+			$this->assertNotNull( $catalogo->versione( 'altro_finto', '2019-12-01#5dd3ae0fd3a3a45f' ) );
+			$this->assertSame( array( 'finto' ), array_keys( $catalogo->sospesi() ) );
+		}
+
+		// Un file comune difettoso sospende tutti gli obblighi che lo usano.
+		$comune = $this->guasta(
+			static function ( array $c ): array {
+				$c['comuni'][0]['impronta'] = str_repeat( 'a', 64 );
+				return $c;
+			},
+			array(),
+			$base
+		);
+
+		$this->assertInstanceOf( CatalogoSchemi::class, $comune );
+		$this->assertSame( array( 'finto', 'altro_finto' ), array_keys( $comune->sospesi() ) );
+		$this->assertSame( array(), $comune->obblighi() );
 	}
 }

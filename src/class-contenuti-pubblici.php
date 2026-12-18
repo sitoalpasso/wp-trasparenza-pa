@@ -179,8 +179,9 @@ final class ContenutiPubblici {
 			$ultimo = max( (int) $ultimo, (int) $dato['aggiornato'] );
 		}
 
+		// Senza niente da mostrare resta solo, se c'e, l'avviso di un modulo sospeso.
 		if ( null === $ultimo ) {
-			return '';
+			return DatiPubblici::html( $albero, $voce, array() );
 		}
 
 		/* translators: %s: data. */

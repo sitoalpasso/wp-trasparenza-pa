@@ -170,10 +170,10 @@ class MotoreSchemiTest extends WP_UnitTestCase {
 	 * T-31: la versione si sceglie per data, e il dato vecchio resta valido con la sua.
 	 */
 	public function test_t31_versioni_affiancate(): void {
-		$this->assertSame( '1.0@2019-12-01', $this->motore->versione_in_vigore( 'finto' ), 'La 1.1 non e ancora in vigore.' );
+		$this->assertSame( '2019-12-01#41cfd5c0f6ec02bb', $this->motore->versione_in_vigore( 'finto' ), 'La 1.1 non e ancora in vigore.' );
 		$this->assertNull( $this->motore->versione_in_vigore( 'finto', '2019-12-31' ) );
-		$this->assertSame( '1.0@2019-12-01', $this->motore->versione_in_vigore( 'finto', '2098-12-31' ) );
-		$this->assertSame( '1.1@2098-12-01', $this->motore->versione_in_vigore( 'finto', '2099-01-01' ) );
+		$this->assertSame( '2019-12-01#41cfd5c0f6ec02bb', $this->motore->versione_in_vigore( 'finto', '2098-12-31' ) );
+		$this->assertSame( '2098-12-01#01dc08e9c6154b63', $this->motore->versione_in_vigore( 'finto', '2099-01-01' ) );
 
 		// Quantita 500: valida per la 1.0, oltre il massimo della 1.1.
 		$vecchio = '{"zafferanoTitolo":"Titolo","zafferanoQuantita":500}';
@@ -203,8 +203,8 @@ class MotoreSchemiTest extends WP_UnitTestCase {
 			$domani = $oggi->modify( '+1 day' );
 
 			foreach ( array(
-				'1.1@2098-12-01' => $oggi,
-				'1.0@2019-12-01' => $domani,
+				'2098-12-01#01dc08e9c6154b63' => $oggi,
+				'2019-12-01#41cfd5c0f6ec02bb' => $domani,
 			) as $attesa => $vigore ) {
 				$motore = new MotoreSchemi(
 					$this->guasta(
@@ -230,7 +230,7 @@ class MotoreSchemiTest extends WP_UnitTestCase {
 
 		$motore = new MotoreSchemi( $catalogo );
 
-		$this->assertSame( '1.0@2019-12-01', $motore->versione_in_vigore( 'altro_finto' ) );
+		$this->assertSame( '2019-12-01#5dd3ae0fd3a3a45f', $motore->versione_in_vigore( 'altro_finto' ) );
 		$this->assertTrue( $motore->valida( 'altro_finto', '1.0@2019-12-01', '{"cardamomoValore":"x"}' ) );
 		$this->assertWPError( $motore->valida( 'altro_finto', '1.0@2019-12-01', '{"cardamomoValore":""}' ) );
 	}

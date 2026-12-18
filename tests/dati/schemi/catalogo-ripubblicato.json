@@ -3,6 +3,7 @@
 	"comuni": [
 		{
 			"file": "comuni-finto-v1.0.schema.json",
+			"impronta": "301b5abd6ead61f15e979221bce0cf0ad151e10519e80d315209f85e20d9a649",
 			"fonte": {
 				"titolo": "Definizioni comuni finte",
 				"indirizzo": "https://schemi.esempio.invalid/",
@@ -11,6 +12,7 @@
 		},
 		{
 			"file": "comuni-finto-v1.0-ripubblicato.schema.json",
+			"impronta": "e34cf478250a2a0409f935dd4df2b336f6d17a165ad2461adb8058d41918fd2e",
 			"fonte": {
 				"titolo": "Definizioni comuni finte, ripubblicate con lo stesso identificativo",
 				"indirizzo": "https://schemi.esempio.invalid/",
@@ -22,16 +24,18 @@
 		{
 			"obbligo": "finto",
 			"versione": "1.0",
-			"approvato_il": "2026-06-10",
+			"approvato_il": "2019-12-01",
 			"in_vigore_dal": "2026-06-10",
 			"file": "finto-v1.0-ripubblicato.schema.json",
+			"impronta": "c52c50a2ef4eb7a0d0e4e1988b34d6c37bb1f9ce3a0776809d122e8bffe2f72a",
 			"comuni": [
 				"comuni-finto-v1.0-ripubblicato.schema.json"
 			],
 			"fonte": {
 				"titolo": "Schema finto, versione 1.0 ripubblicata",
 				"indirizzo": "https://schemi.esempio.invalid/",
-				"consultato_il": "2026-10-27"
+				"consultato_il": "2026-10-27",
+				"pagina_aggiornata_il": "2026-09-17"
 			}
 		},
 		{
@@ -40,6 +44,7 @@
 			"approvato_il": "2019-12-01",
 			"in_vigore_dal": "2020-01-01",
 			"file": "finto-v1.0.schema.json",
+			"impronta": "a2dac91092e33f8084c50bc83a69dd08120dfd29f94b95fa93005208e0dcc2cb",
 			"comuni": [
 				"comuni-finto-v1.0.schema.json"
 			],

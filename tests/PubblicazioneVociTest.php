@@ -1,6 +1,7 @@
 <?php
 /**
- * Prove della pubblicazione dei dati su modulo: righe T-187..T-192.
+ * Prove della pubblicazione dei dati su modulo, righe T-187..T-192, e della
+ * versione dello schema riconosciuta dal contenuto, righe T-193..T-195.
  *
  * @package TrasparenzaPa
  */
@@ -12,6 +13,7 @@ namespace TrasparenzaPa\Tests;
 use DateTimeImmutable;
 use TrasparenzaPa\Avvio;
 use TrasparenzaPa\Blocco;
+use TrasparenzaPa\CatalogoSchemi;
 use TrasparenzaPa\ChiusuraPubblicazione;
 use TrasparenzaPa\ContenutiPubblici;
 use TrasparenzaPa\DatiPubblici;
@@ -45,6 +47,13 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 	 * @var int
 	 */
 	private $validatore;
+
+	/**
+	 * Cartelle dei cataloghi modificati, da togliere a fine prova.
+	 *
+	 * @var array<int, string>
+	 */
+	private $cataloghi = array();
 
 	/**
 	 * Frase che accompagna un dato pubblicato provvisoriamente.
@@ -102,6 +111,11 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 		set_current_screen( 'front' );
 		PaginaPubblica::fissa_file( __DIR__ . '/dati/albero-finto.json' );
 		PaginaPubblica::da_init();
+
+		foreach ( $this->cataloghi as $cartella ) {
+			array_map( 'unlink', (array) glob( $cartella . '/*' ) );
+			rmdir( $cartella );
+		}
 
 		parent::tear_down();
 	}
@@ -983,5 +997,278 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 		$voce = $this->voce();
 
 		$this->assertStringContainsString( 'Prima di validare, controllare i dati personali', StatoDato::riquadro( get_post( $voce ) ) );
+	}
+
+	/**
+	 * Una copia del catalogo vero modificata, con i file che servono, e il motore puntato su di lei.
+	 *
+	 * @param callable              $modifica Modifica del catalogo.
+	 * @param array<string, string> $altri    File da aggiungere.
+	 */
+	private function usa_catalogo( callable $modifica, array $altri = array() ): void {
+		$origine  = dirname( \TrasparenzaPa\FILE_CATALOGO_SCHEMI );
+		$cartella = get_temp_dir() . 'catalogo-' . wp_generate_password( 12, false );
+
+		mkdir( $cartella );
+
+		$this->cataloghi[] = $cartella;
+
+		foreach ( (array) glob( $origine . '/*.json' ) as $file ) {
+			copy( $file, $cartella . '/' . basename( $file ) );
+		}
+
+		foreach ( $altri as $nome => $contenuto ) {
+			file_put_contents( $cartella . '/' . $nome, $contenuto ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- file temporaneo della prova.
+		}
+
+		$catalogo = $modifica( json_decode( (string) file_get_contents( $cartella . '/catalogo.json' ), true ) );
+
+		file_put_contents( $cartella . '/catalogo.json', (string) wp_json_encode( $catalogo ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- file temporaneo della prova.
+
+		SchedaVoce::fissa_file( $cartella . '/catalogo.json' );
+	}
+
+	/**
+	 * Il catalogo vero con una seconda "1.0" dell'art. 13 approvata lo stesso giorno, in vigore dopo, con un altro contenuto.
+	 */
+	private function usa_catalogo_con_gemella(): void {
+		$testo         = (string) file_get_contents( dirname( \TrasparenzaPa\FILE_CATALOGO_SCHEMI ) . '/art.13-v1.0.schema.json' );
+		$schema        = json_decode( str_starts_with( $testo, "\xEF\xBB\xBF" ) ? substr( $testo, 3 ) : $testo, false );
+		$schema->title = $schema->title . ' (ripubblicato)';
+		$gemella       = (string) wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$impronta      = CatalogoSchemi::impronta_contenuto( $gemella );
+
+		$this->usa_catalogo(
+			static function ( array $c ) use ( $impronta ): array {
+				$c['schemi'][] = array(
+					'obbligo'       => 'art_13',
+					'versione'      => '1.0',
+					'approvato_il'  => '2026-06-10',
+					'in_vigore_dal' => '2026-06-11',
+					'file'          => 'art.13-v1.0-bis.schema.json',
+					'impronta'      => $impronta,
+					'fonte'         => array(
+						'titolo'        => 'Schema art. 13 ripubblicato con lo stesso numero',
+						'indirizzo'     => 'https://schemi.esempio.invalid/',
+						'consultato_il' => '2026-12-01',
+					),
+				);
+
+				return $c;
+			},
+			array( 'art.13-v1.0-bis.schema.json' => $gemella )
+		);
+	}
+
+	/**
+	 * Una voce compilata prima dell'impronta: codice di prima, numero e data.
+	 *
+	 * @return int
+	 */
+	private function voce_col_codice_di_prima(): int {
+		$voce = (int) self::factory()->post->create(
+			array(
+				'post_type'   => TIPO_VOCE,
+				'post_status' => 'draft',
+				'post_title'  => 'Compilata prima',
+			)
+		);
+
+		add_post_meta( $voce, SchedaVoce::META_OBBLIGO, 'art_13', true );
+		add_post_meta( $voce, SchedaVoce::META_VERSIONE, '1.0@2026-06-10', true );
+
+		$this->salva_dato( $voce, self::dato_inviato() );
+		$this->assertTrue( SchedaVoce::esito( $voce )['conforme'], 'Il codice di prima si legge finche la versione e una.' );
+
+		return $voce;
+	}
+
+	/**
+	 * T-193: una voce con il codice di prima resta com'e e si pubblica, finche il codice indica una sola versione.
+	 */
+	public function test_t193_codice_di_prima(): void {
+		$voce = $this->voce_col_codice_di_prima();
+
+		$this->porta( $voce, StatoDato::VALIDATO );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $voce, '2099-12-31' ) );
+		wp_publish_post( $voce );
+
+		$this->assertSame( 'visibile', DatiPubblici::esame( $voce )['codice'] );
+		$this->assertSame( array( '1.0@2026-06-10' ), get_post_meta( $voce, SchedaVoce::META_VERSIONE, false ), 'Il codice salvato non si riscrive.' );
+		$pagina = self::pagina( 'articolazione_uffici' );
+
+		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10.' ), $pagina );
+		$this->assertStringContainsString( '<th scope="row">Denominazione ufficio</th>', $pagina, 'Il dato si legge con le etichette del suo schema.' );
+		$this->assertStringContainsString( 'name="' . SchedaVoce::CAMPO_DATO . '[orgPubblicheAmministrazioni][organi][0][denominazione]"', SchedaVoce::riquadro( get_post( $voce ) ), 'Il modulo si mostra con i campi del suo schema.' );
+
+		// Lo stesso dato salvato di nuovo non cambia ne il codice ne lo stato.
+		$this->salva_dato( $voce, self::dato_inviato() );
+		$this->assertSame( array( '1.0@2026-06-10' ), get_post_meta( $voce, SchedaVoce::META_VERSIONE, false ) );
+		$this->assertSame( StatoDato::VALIDATO, StatoDato::stato( $voce )['stato'] );
+
+		// Una voce nuova prende il codice di adesso.
+		$nuova = $this->voce();
+
+		$this->assertSame( SchedaVoce::motore()->versione_in_vigore( 'art_13' ), get_post_meta( $nuova, SchedaVoce::META_VERSIONE, true ) );
+		$this->assertMatchesRegularExpression( '/^2026-06-10#[0-9a-f]{16}$/', get_post_meta( $nuova, SchedaVoce::META_VERSIONE, true ) );
+	}
+
+	/**
+	 * T-193: se il codice di prima indica due versioni, lo schema e da chiarire: non si modifica e non si pubblica.
+	 */
+	public function test_t193_schema_da_chiarire(): void {
+		$voce    = $this->voce_col_codice_di_prima();
+		$attuale = $this->voce();
+
+		foreach ( array( $voce, $attuale ) as $id ) {
+			$this->porta( $id, StatoDato::VALIDATO );
+			$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $id, '2099-12-31' ) );
+			wp_publish_post( $id );
+		}
+
+		$dato_prima = get_post_meta( $voce, SchedaVoce::META_DATO, true );
+
+		$this->usa_catalogo_con_gemella();
+
+		$this->assertSame( 'da_chiarire', DatiPubblici::esame( $voce )['codice'] );
+		$this->assertSame( 'visibile', DatiPubblici::esame( $attuale )['codice'], 'Con il codice di adesso la voce sa qual e la sua versione.' );
+		$this->assertNull( DatiPubblici::consegna( $voce ) );
+
+		$pagina = self::pagina( 'articolazione_uffici' );
+
+		$this->assertStringNotContainsString( '<h3>Compilata prima</h3>', $pagina );
+		$this->assertStringContainsString( '<h3>Uffici e dirigenti</h3>', $pagina );
+
+		$riquadro = SchedaVoce::riquadro( get_post( $voce ) );
+
+		$this->assertStringContainsString( 'trasparenza-schema-mancante', $riquadro );
+		$this->assertStringContainsString( esc_html( 'Schema da chiarire' ), $riquadro );
+		$this->assertSame( 0, substr_count( $riquadro, 'name="' . SchedaVoce::CAMPO_DATO ) );
+
+		$dato                                       = self::dato_inviato();
+		$dato['intestazione']['dataUltimaModifica'] = '23/05/2026';
+		$this->salva_dato( $voce, $dato );
+
+		$this->assertSame( $dato_prima, get_post_meta( $voce, SchedaVoce::META_DATO, true ), 'Il dato resta com\'e.' );
+		$this->assertSame( array( '1.0@2026-06-10' ), get_post_meta( $voce, SchedaVoce::META_VERSIONE, false ) );
+
+		ob_start();
+		DatiPubblici::cella( DatiPubblici::COLONNA, $voce );
+		$this->assertSame( esc_html( DatiPubblici::descrivi( 'da_chiarire' ) ), ob_get_clean() );
+		$this->assertStringContainsString( 'schema da chiarire', DatiPubblici::descrivi( 'da_chiarire' ) );
+	}
+
+	/**
+	 * T-194: un difetto dei file dell'art. 13 sospende solo quell'obbligo, e lo dice dove serve.
+	 */
+	public function test_t194_obbligo_sospeso(): void {
+		$voce = $this->pubblicata();
+
+		$this->usa_catalogo(
+			static function ( array $c ): array {
+				foreach ( $c['schemi'] as $indice => $schema ) {
+					if ( 'art_13' === $schema['obbligo'] ) {
+						$c['schemi'][ $indice ]['impronta'] = str_repeat( 'b', 64 );
+					}
+				}
+
+				return $c;
+			}
+		);
+
+		$motore = SchedaVoce::motore();
+
+		$this->assertNotWPError( $motore, 'Il catalogo si carica.' );
+		$this->assertSame( 'trasparenza_catalogo_impronta_diversa', $motore->catalogo()->sospeso( 'art_13' )->get_error_code() );
+		$this->assertNotNull( $motore->versione_in_vigore( 'art_31' ), 'Gli altri obblighi restano in funzione.' );
+
+		// Il pubblico vede che il modulo non e disponibile, e non il dato.
+		$this->assertSame( 'sospeso', DatiPubblici::esame( $voce )['codice'] );
+		$this->assertNull( DatiPubblici::consegna( $voce ) );
+
+		$pagina = self::pagina( 'articolazione_uffici' );
+
+		$this->assertStringContainsString( 'trasparenza-pa-indisponibile', $pagina );
+		$this->assertStringNotContainsString( 'trasparenza-pa-dato', $pagina );
+		$this->assertStringNotContainsString( 'trasparenza-pa-indisponibile', self::pagina( 'corte_dei_conti' ), 'L\'art. 31 non e sospeso.' );
+
+		// La voce: niente modulo, il motivo, il dato non si tocca.
+		$riquadro = SchedaVoce::riquadro( get_post( $voce ) );
+
+		$this->assertStringContainsString( 'trasparenza-schema-mancante', $riquadro );
+		$this->assertStringContainsString( esc_html( 'non è disponibile' ), $riquadro );
+		$this->assertStringContainsString( esc_html( $motore->catalogo()->sospeso( 'art_13' )->get_error_message() ), $riquadro );
+		$this->assertSame( 0, substr_count( $riquadro, 'name="' . SchedaVoce::CAMPO_DATO ) );
+
+		// Una voce nuova non puo scegliere l'obbligo sospeso, ma gli altri si.
+		$nuova  = (int) self::factory()->post->create( array( 'post_type' => TIPO_VOCE ) );
+		$scelta = SchedaVoce::riquadro( get_post( $nuova ) );
+
+		$this->assertStringNotContainsString( 'value="art_13"', $scelta );
+		$this->assertStringContainsString( 'value="art_31"', $scelta );
+
+		$this->invia( $nuova, array( SchedaVoce::CAMPO_OBBLIGO => 'art_13' ) );
+		$this->assertSame( '', get_post_meta( $nuova, SchedaVoce::META_OBBLIGO, true ) );
+
+		// Il contenuto che rimanda al modulo dice che il modulo e sospeso.
+		$this->assertStringContainsString(
+			esc_html( 'sospeso per un difetto nel catalogo' ),
+			SchedaContenuto::avviso_modulo(
+				array(
+					'obbligo' => 'art_13',
+					'nome'    => 'art. 13',
+				)
+			)
+		);
+
+		ob_start();
+		DatiPubblici::cella( DatiPubblici::COLONNA, $voce );
+		$this->assertSame( esc_html( DatiPubblici::descrivi( 'sospeso' ) ), ob_get_clean() );
+
+		// L'avviso in bacheca, per chi amministra, con il motivo.
+		ob_start();
+		SchedaVoce::mostra_sospesi();
+		$this->assertSame( '', ob_get_clean(), 'Chi valida non amministra il componente.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		ob_start();
+		SchedaVoce::mostra_sospesi();
+		$avviso = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'trasparenza-obbligo-sospeso', $avviso );
+		$this->assertStringContainsString( esc_html( $motore->catalogo()->sospeso( 'art_13' )->get_error_message() ), $avviso );
+		$this->assertSame( 1, substr_count( $avviso, 'trasparenza-obbligo-sospeso' ) );
+
+		// Con il catalogo distribuito nessun avviso.
+		SchedaVoce::azzera();
+
+		ob_start();
+		SchedaVoce::mostra_sospesi();
+		$this->assertSame( '', ob_get_clean() );
+	}
+
+	/**
+	 * T-195: l'inizio dell'impronta nel riquadro, e la data del testo quando due versioni hanno numero e data uguali.
+	 */
+	public function test_t195_impronta_e_testo_a_parole(): void {
+		$voce   = $this->pubblicata();
+		$codice = (string) get_post_meta( $voce, SchedaVoce::META_VERSIONE, true );
+
+		$this->assertStringContainsString( 'trasparenza-impronta', SchedaVoce::riquadro( get_post( $voce ) ) );
+		$this->assertStringContainsString( esc_html( 'Impronta dei file dello schema: ' . substr( $codice, 11 ) ), SchedaVoce::riquadro( get_post( $voce ) ) );
+		$this->assertSame( substr( $codice, 11 ), substr( SchedaVoce::motore()->catalogo()->versione( 'art_13', $codice )['impronta'], 0, 16 ) );
+
+		$this->usa_catalogo_con_gemella();
+
+		$nuova = $this->pubblicata( 'Compilata con la gemella' );
+
+		$this->assertNotSame( $codice, get_post_meta( $nuova, SchedaVoce::META_VERSIONE, true ), 'La voce nuova prende la versione in vigore, la gemella.' );
+
+		$pagina = self::pagina( 'articolazione_uffici' );
+
+		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10, testo del 2026-09-17.' ), $pagina, 'La versione di prima, con la data della Guida.' );
+		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10, testo preso il 2026-12-01.' ), $pagina, 'La gemella, con il giorno in cui il file e stato preso.' );
+		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10, testo del 2026-09-17.' ), SchedaVoce::riquadro( get_post( $voce ) ) );
 	}
 }

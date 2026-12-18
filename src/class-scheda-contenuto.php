@@ -217,6 +217,11 @@ final class SchedaContenuto {
 			return '<div class="trasparenza-pa-modulo"><p>' . esc_html( sprintf( __( 'Per i dati dell\'%s questa voce ha un modulo ANAC, ma il catalogo dei moduli non si è potuto leggere.', 'trasparenza-pa' ), $modulo['nome'] ) ) . '</p></div>';
 		}
 
+		if ( null !== $motore->catalogo()->sospeso( $modulo['obbligo'] ) ) {
+			/* translators: %s: articolo di legge del modulo. */
+			return '<div class="trasparenza-pa-modulo"><p>' . esc_html( sprintf( __( 'Per i dati dell\'%s questa voce ha un modulo ANAC, ma il modulo è sospeso per un difetto nel catalogo dei moduli: per ora si usa il testo di questo contenuto.', 'trasparenza-pa' ), $modulo['nome'] ) ) . '</p></div>';
+		}
+
 		$versione = $motore->versione_in_vigore( $modulo['obbligo'] );
 
 		if ( null === $versione ) {

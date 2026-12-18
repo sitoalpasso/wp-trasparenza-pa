@@ -2,7 +2,7 @@
 /**
  * Il controllo di un dato contro la versione giusta del suo schema.
  *
- * Righe di collaudo T-26, T-29..T-31 e T-33.
+ * Righe di collaudo T-26, T-29..T-31, T-33 e T-37.
  *
  * @package TrasparenzaPa
  */
@@ -81,7 +81,7 @@ final class MotoreSchemi {
 	 *
 	 * @param string      $obbligo Identificativo dell'obbligo.
 	 * @param string|null $data    Data nella forma AAAA-MM-GG.
-	 * @return string|null Codice della versione, numero e data di approvazione.
+	 * @return string|null Codice della versione, data di approvazione e impronta.
 	 */
 	public function versione_in_vigore( string $obbligo, ?string $data = null ): ?string {
 		$data   = $data ?? ( new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d' );
@@ -100,7 +100,10 @@ final class MotoreSchemi {
 	 * La versione detta a parole, con la sua data, o nullo se non esiste.
 	 *
 	 * E la frase da mostrare accanto a un dato salvato: con quale schema e
-	 * stato controllato.
+	 * stato controllato. Se nel catalogo un'altra versione dello stesso
+	 * obbligo ha lo stesso numero e la stessa data, la frase aggiunge la data
+	 * del testo presa dal catalogo: quando la Guida dell'Autorita lo mostra
+	 * aggiornato, o altrimenti quando il file e stato preso.
 	 *
 	 * @param string $obbligo Identificativo dell'obbligo.
 	 * @param string $codice  Codice della versione.
@@ -113,10 +116,34 @@ final class MotoreSchemi {
 			return null;
 		}
 
-		$data = DateTimeImmutable::createFromFormat( '!Y-m-d', $voce['approvato_il'], wp_timezone() );
-
 		/* translators: 1: numero di versione, 2: data di approvazione. */
-		return sprintf( __( 'versione %1$s del %2$s', 'trasparenza-pa' ), $voce['versione'], wp_date( (string) get_option( 'date_format' ), $data->getTimestamp(), wp_timezone() ) );
+		$frase = sprintf( __( 'versione %1$s del %2$s', 'trasparenza-pa' ), $voce['versione'], self::giorno( $voce['approvato_il'] ) );
+
+		if ( ! $this->catalogo->ha_gemelle( $obbligo, $codice ) ) {
+			return $frase;
+		}
+
+		$aggiornata = $voce['fonte']['pagina_aggiornata_il'] ?? null;
+
+		if ( CatalogoSchemi::data_valida( $aggiornata ) ) {
+			/* translators: 1: versione e data di approvazione, 2: data in cui la Guida mostra il testo aggiornato. */
+			return sprintf( __( '%1$s, testo del %2$s', 'trasparenza-pa' ), $frase, self::giorno( $aggiornata ) );
+		}
+
+		/* translators: 1: versione e data di approvazione, 2: data in cui il file e stato preso. */
+		return sprintf( __( '%1$s, testo preso il %2$s', 'trasparenza-pa' ), $frase, self::giorno( $voce['fonte']['consultato_il'] ) );
+	}
+
+	/**
+	 * Un giorno AAAA-MM-GG nel formato delle date del sito.
+	 *
+	 * @param string $giorno Giorno.
+	 * @return string
+	 */
+	private static function giorno( string $giorno ): string {
+		$data = DateTimeImmutable::createFromFormat( '!Y-m-d', $giorno, wp_timezone() );
+
+		return wp_date( (string) get_option( 'date_format' ), $data->getTimestamp(), wp_timezone() );
 	}
 
 	/**
@@ -130,7 +157,7 @@ final class MotoreSchemi {
 	 * oppure [], e lo schema li distingue.
 	 *
 	 * @param string $obbligo  Identificativo dell'obbligo.
-	 * @param string $versione Codice della versione, numero e data di approvazione.
+	 * @param string $versione Codice della versione, anche quello di prima (numero e data).
 	 * @param mixed  $dato     Testo JSON o stdClass.
 	 * @return true|WP_Error
 	 */

@@ -140,12 +140,23 @@ class SchemiUfficialiTest extends WP_UnitTestCase {
 			$this->assertSame( self::$origine . $voce['file'], $voce['fonte']['indirizzo'], 'La fonte e il file ufficiale con il suo nome.' );
 			$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', $voce['fonte']['sha256'] ?? '', 'Ogni voce porta l\'impronta del file scaricato.' );
 			$this->assertSame( $voce['fonte']['sha256'], hash_file( 'sha256', $file ), 'Il file ' . $voce['file'] . ' non e piu quello scaricato.' );
+			$this->assertSame( $voce['impronta'] ?? null, CatalogoSchemi::impronta_contenuto( (string) file_get_contents( $file ) ), 'Ogni voce dichiara l\'impronta del contenuto del suo file.' );
 		}
+
+		$this->assertSame( array(), $catalogo->sospesi(), 'Nessun obbligo ufficiale e sospeso.' );
+
+		// I codici non devono cambiare finche i file non cambiano: i dati salvati li portano.
+		$codici = array(
+			'art_13'    => '2026-06-10#d6f232e76af0e6c7',
+			'art_31'    => '2026-06-10#d8536dcc91470eb7',
+			'art_4_bis' => '2026-06-10#7b84a2dc9c650ca6',
+		);
 
 		foreach ( $obblighi as $obbligo ) {
 			$versione = $this->motore->versione_in_vigore( $obbligo );
 
-			$this->assertSame( '1.0@2026-06-10', $versione, "La versione in vigore oggi per {$obbligo} e la 1.0 del 10 giugno 2026." );
+			$this->assertSame( $codici[ $obbligo ], $versione, "La versione in vigore oggi per {$obbligo} e la 1.0 del 10 giugno 2026, con il suo contenuto." );
+			$this->assertSame( $catalogo->versione( $obbligo, $versione ), $catalogo->versione( $obbligo, '1.0@2026-06-10' ), 'Il codice di prima indica la stessa versione.' );
 
 			$voce = $catalogo->versione( $obbligo, $versione );
 

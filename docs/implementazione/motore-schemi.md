@@ -62,14 +62,18 @@ Formato del catalogo, versione 1, file `schemas/catalogo.json`:
 | Chiave | Contenuto |
 |---|---|
 | `formato` | il numero 1 |
-| `comuni` | elenco dei file di definizioni condivise, ciascuno con `file` e `fonte` |
-| `schemi` | elenco delle versioni: `obbligo` (stesso alfabeto degli identificativi dell'albero), `versione`, `approvato_il` e `in_vigore_dal` (date AAAA-MM-GG), `file`, `fonte` |
+| `comuni` | elenco dei file di definizioni condivise, ciascuno con `file`, `impronta` e `fonte` |
+| `schemi` | elenco delle versioni: `obbligo` (stesso alfabeto degli identificativi dell'albero), `versione`, `approvato_il` e `in_vigore_dal` (date AAAA-MM-GG), `file`, `impronta`, `fonte` |
+| `impronta` | dal 2026-12-18: SHA-256 del contenuto del file in forma canonica (`docs/implementazione/versione-impronta.md`) |
 | `fonte` | `titolo`, `indirizzo`, `consultato_il` |
 
-Ogni file di schema porta il proprio identificativo (`$id`). Dal 2026-10-27 una versione si
-riconosce dal codice `versione@approvato_il`, puo elencare i suoi file comuni e l'identificativo
-deve essere unico solo dentro la versione: `docs/implementazione/versioni-per-data.md`. Il
-motore non scrive niente: il dato da controllare arriva da chi lo chiama.
+Ogni file di schema porta il proprio identificativo (`$id`). Dal 2026-10-27 una versione puo
+elencare i suoi file comuni e l'identificativo deve essere unico solo dentro la versione:
+`docs/implementazione/versioni-per-data.md`. Dal 2026-12-18 una versione si riconosce dal
+codice `approvato_il#` piu le prime 16 cifre dell'impronta dei suoi file; il codice di prima,
+`versione@approvato_il`, si legge ancora finche indica una sola versione:
+`docs/implementazione/versione-impronta.md`. Il motore non scrive niente: il dato da
+controllare arriva da chi lo chiama.
 
 ## 5. Permessi
 
@@ -81,7 +85,8 @@ funzione interna.
 | Caso | Esito |
 |---|---|
 | Catalogo assente, illeggibile, formato ignoto, incompleto | nessun catalogo, codice d'errore dedicato |
-| Versione doppia, identificativo di schema doppio, data non valida, fonte mancante | idem |
+| Identificativo di schema doppio, data non valida, fonte mancante | idem |
+| Impronta mancante o diversa dal contenuto, versione doppia (stessa data e stessa impronta), due versioni in vigore dallo stesso giorno | si sospendono solo gli obblighi che usano quei file, con il motivo; gli altri restano in funzione |
 | File di schema assente, non JSON o senza identificativo; rimando senza file locale | idem |
 | Libreria rinominata non generata | errore dedicato al primo uso, nessun errore fatale |
 | Obbligo o versione sconosciuti | errore dedicato, il dato non si dichiara valido |

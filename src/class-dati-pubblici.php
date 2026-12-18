@@ -88,8 +88,8 @@ final class DatiPubblici {
 	 * Se e perche una voce si vede adesso, con quello che serve a mostrarla.
 	 *
 	 * Il codice e `visibile` o il motivo per cui non lo e: `non_pubblicata`,
-	 * `da_rivalidare`, `senza_fine`, `scaduta`, `senza_schema`,
-	 * `senza_passaggio`. Una lettura fallita e un errore.
+	 * `da_rivalidare`, `senza_fine`, `scaduta`, `sospeso`, `da_chiarire`,
+	 * `senza_schema`, `senza_passaggio`. Una lettura fallita e un errore.
 	 *
 	 * @param int $voce Voce.
 	 * @return array{codice: string, voce?: WP_Post, stato?: string, obbligo?: string, versione?: string, testo?: string, aggiornato?: int}|WP_Error
@@ -155,6 +155,14 @@ final class DatiPubblici {
 		// Un catalogo che non si legge e un guasto, non un dato senza schema.
 		if ( is_wp_error( $motore ) ) {
 			return self::errore();
+		}
+
+		if ( null !== $motore->catalogo()->sospeso( $letti[ SchedaVoce::META_OBBLIGO ] ) ) {
+			return array( 'codice' => 'sospeso' );
+		}
+
+		if ( $motore->catalogo()->da_chiarire( $letti[ SchedaVoce::META_OBBLIGO ], $letti[ SchedaVoce::META_VERSIONE ] ) ) {
+			return array( 'codice' => 'da_chiarire' );
 		}
 
 		if ( null === $motore->catalogo()->versione( $letti[ SchedaVoce::META_OBBLIGO ], $letti[ SchedaVoce::META_VERSIONE ] ) || ! is_object( json_decode( $letti[ SchedaVoce::META_DATO ] ) ) ) {
@@ -303,6 +311,11 @@ final class DatiPubblici {
 
 		if ( null === $modulo ) {
 			return '';
+		}
+
+		// Un obbligo sospeso per un difetto del catalogo non mostra niente del suo modulo, e lo dice.
+		if ( ! is_wp_error( $motore ) && null !== $motore->catalogo()->sospeso( $modulo['obbligo'] ) ) {
+			return '<p class="trasparenza-pa-indisponibile" role="alert">' . esc_html__( 'I dati del modulo di questa voce non sono disponibili in questo momento. Riprovare più tardi.', 'trasparenza-pa' ) . '</p>';
 		}
 
 		if ( is_wp_error( $motore ) ) {
@@ -494,6 +507,10 @@ final class DatiPubblici {
 				return __( 'Non visibile: manca la data da cui decorre l\'obbligo di pubblicazione.', 'trasparenza-pa' );
 			case 'scaduta':
 				return __( 'Non visibile: pubblicazione scaduta; la voce resta conservata.', 'trasparenza-pa' );
+			case 'sospeso':
+				return __( 'Non visibile: il modulo del suo obbligo è sospeso per un difetto nel catalogo degli schemi.', 'trasparenza-pa' );
+			case 'da_chiarire':
+				return __( 'Non visibile: schema da chiarire, il catalogo ha più versioni con il numero e la data salvati con il dato.', 'trasparenza-pa' );
 			case 'senza_schema':
 				return __( 'Non visibile: il dato o il suo schema non si leggono.', 'trasparenza-pa' );
 			case 'senza_passaggio':
