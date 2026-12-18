@@ -153,10 +153,10 @@ final class ContenutiPubblici {
 	}
 
 	/**
-	 * L'HTML di una voce: la sua data e i contenuti collocati proprio in lei.
+	 * L'HTML di una voce: la sua data, i dati del suo modulo e i contenuti collocati proprio in lei.
 	 *
-	 * La data guarda i contenuti della voce e di tutte quelle sotto; l'elenco
-	 * solo quelli della voce. Se la lettura non riesce, al posto di data e
+	 * La data guarda i contenuti e i dati su modulo della voce e di tutte
+	 * quelle sotto; l'elenco solo quelli della voce. Se la lettura non riesce, al posto di data e
 	 * contenuti c'e un avviso: una voce che sembra vuota non deve essere il
 	 * risultato di un guasto.
 	 *
@@ -165,13 +165,19 @@ final class ContenutiPubblici {
 	 * @return string
 	 */
 	public static function html( Alberatura $albero, string $voce ): string {
-		$tutti = self::visibili( $albero, self::sottoalbero( $albero, $voce ) );
+		$sotto = self::sottoalbero( $albero, $voce );
+		$tutti = self::visibili( $albero, $sotto );
+		$dati  = DatiPubblici::visibili( $albero, $sotto );
 
-		if ( is_wp_error( $tutti ) ) {
+		if ( is_wp_error( $tutti ) || is_wp_error( $dati ) ) {
 			return self::indisponibile();
 		}
 
 		$ultimo = self::ultimo_aggiornamento( $tutti );
+
+		foreach ( $dati as $dato ) {
+			$ultimo = max( (int) $ultimo, (int) $dato['aggiornato'] );
+		}
 
 		if ( null === $ultimo ) {
 			return '';
@@ -179,6 +185,9 @@ final class ContenutiPubblici {
 
 		/* translators: %s: data. */
 		$html = '<p class="trasparenza-pa-aggiornamento">' . esc_html( sprintf( __( 'Ultimo aggiornamento: %s', 'trasparenza-pa' ), self::giorno( $ultimo ) ) ) . '</p>';
+
+		// I dati del modulo che copre la voce, prima del testo libero.
+		$html .= DatiPubblici::html( $albero, $voce, $dati );
 
 		$propri = array_filter(
 			$tutti,

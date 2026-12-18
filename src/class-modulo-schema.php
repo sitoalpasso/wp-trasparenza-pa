@@ -138,6 +138,114 @@ final class ModuloSchema {
 	}
 
 	/**
+	 * Il dato da leggere, come tabelle con le etichette dello schema.
+	 *
+	 * Le stesse regole dei campi: una struttura con campi diventa una tabella,
+	 * un elenco una serie numerata, il resto un valore con escaping. Si mostra
+	 * solo quello che il dato contiene, nell'ordine dello schema; un campo che
+	 * lo schema non descrive si mostra con il suo nome, perche il dato
+	 * pubblicato sia intero.
+	 *
+	 * @param mixed $valore Dato, decodificato come oggetti.
+	 * @return string
+	 */
+	public function lettura( $valore ): string {
+		$schema = $this->contenuti[ $this->radice ] ?? null;
+
+		return is_object( $schema ) ? $this->tabella( $schema, $this->radice, $valore, true, 0 ) : '';
+	}
+
+	/**
+	 * La tabella di una struttura con campi, vuota se il valore non ha niente da mostrare.
+	 *
+	 * @param object $nodo    Schema della struttura, gia risolto.
+	 * @param string $base    File a cui il nodo appartiene.
+	 * @param mixed  $valore  Valore.
+	 * @param bool   $radice  Vero per il dato intero.
+	 * @param int    $livello Profondita.
+	 * @return string
+	 */
+	private function tabella( object $nodo, string $base, $valore, bool $radice, int $livello ): string {
+		if ( ! is_object( $valore ) || $livello > self::PROFONDITA_MASSIMA ) {
+			return '';
+		}
+
+		$proprieta = $this->proprieta( $nodo, $base, $livello );
+		$presenti  = get_object_vars( $valore );
+		$righe     = '';
+
+		foreach ( $proprieta as $chiave => $varianti ) {
+			if ( ( $radice && self::PROPRIETA_SCHEMA === $chiave ) || ! array_key_exists( (string) $chiave, $presenti ) ) {
+				continue;
+			}
+
+			list( $grezzo, $base_grezzo ) = $varianti[0];
+			list( $figlio, $base_figlio ) = $this->risolvi( $grezzo, $base_grezzo, $livello + 1 );
+
+			$righe .= $this->riga( self::etichetta( $grezzo, $figlio, (string) $chiave ), $this->valore( $figlio, $base_figlio, $presenti[ $chiave ], $livello + 1 ) );
+		}
+
+		foreach ( $presenti as $chiave => $figlio ) {
+			if ( ( $radice && self::PROPRIETA_SCHEMA === $chiave ) || isset( $proprieta[ $chiave ] ) ) {
+				continue;
+			}
+
+			$righe .= $this->riga( (string) $chiave, $this->valore( new \stdClass(), $base, $figlio, $livello + 1 ) );
+		}
+
+		return '' === $righe ? '' : '<table class="trasparenza-pa-tabella"><tbody>' . $righe . '</tbody></table>';
+	}
+
+	/**
+	 * Una riga della tabella; vuota se il valore non ha niente da mostrare.
+	 *
+	 * @param string $etichetta Etichetta, senza escaping.
+	 * @param string $valore    Valore, gia in HTML.
+	 * @return string
+	 */
+	private function riga( string $etichetta, string $valore ): string {
+		return '' === $valore ? '' : '<tr><th scope="row">' . esc_html( $etichetta ) . '</th><td>' . $valore . '</td></tr>';
+	}
+
+	/**
+	 * Un valore in HTML, qualunque sia la sua forma.
+	 *
+	 * @param object $nodo    Schema del valore, gia risolto.
+	 * @param string $base    File a cui il nodo appartiene.
+	 * @param mixed  $valore  Valore.
+	 * @param int    $livello Profondita.
+	 * @return string
+	 */
+	private function valore( object $nodo, string $base, $valore, int $livello ): string {
+		if ( $livello > self::PROFONDITA_MASSIMA || null === $valore ) {
+			return '';
+		}
+
+		if ( is_object( $valore ) ) {
+			return $this->tabella( $nodo, $base, $valore, false, $livello );
+		}
+
+		if ( is_array( $valore ) ) {
+			$elementi = '';
+
+			foreach ( array_values( $valore ) as $indice => $elemento ) {
+				list( $schema, $base_schema ) = $this->risolvi( self::schema_elemento( $nodo, $indice ), $base, $livello + 1 );
+
+				$testo     = $this->valore( $schema, $base_schema, $elemento, $livello + 1 );
+				$elementi .= '' === $testo ? '' : '<li>' . $testo . '</li>';
+			}
+
+			return '' === $elementi ? '' : '<ol class="trasparenza-pa-elenco">' . $elementi . '</ol>';
+		}
+
+		if ( is_bool( $valore ) ) {
+			return esc_html( $valore ? __( 'Sì', 'trasparenza-pa' ) : __( 'No', 'trasparenza-pa' ) );
+		}
+
+		return is_scalar( $valore ) ? esc_html( (string) $valore ) : '';
+	}
+
+	/**
 	 * Messaggio in italiano per un difetto, con il dettaglio originale.
 	 *
 	 * @param array{percorso: string, regola: string, messaggio: string} $difetto Difetto.

@@ -28,6 +28,11 @@ final class ConservazioneScaduti {
 	const MOTIVO = 'trasparenza_pa_motivo_conservazione_';
 
 	/**
+	 * I tipi che si conservano alla scadenza: i contenuti e le voci con il dato su modulo.
+	 */
+	const TIPI = array( TIPO_CONTENUTO, TIPO_VOCE );
+
+	/**
 	 * Aggancia i fermi e l'avviso.
 	 */
 	public static function aggancia(): void {
@@ -59,7 +64,7 @@ final class ConservazioneScaduti {
 	 * @return bool
 	 */
 	public static function fermo( int $id ): bool {
-		if ( TIPO_CONTENUTO !== get_post_type( $id ) ) {
+		if ( ! in_array( get_post_type( $id ), self::TIPI, true ) ) {
 			return false;
 		}
 
@@ -195,7 +200,10 @@ final class ConservazioneScaduti {
 			return $dati;
 		}
 
-		if ( ! self::fermo( $id ) || ( 'publish' === ( $dati['post_status'] ?? '' ) && TIPO_CONTENUTO === ( $dati['post_type'] ?? '' ) ) ) {
+		$tipo      = get_post_type( $id );
+		$richiesto = $dati['post_type'] ?? '';
+
+		if ( ! self::fermo( $id ) || ( 'publish' === ( $dati['post_status'] ?? '' ) && $tipo === $richiesto ) ) {
 			return $dati;
 		}
 
@@ -222,7 +230,7 @@ final class ConservazioneScaduti {
 		}
 
 		$dati['post_status'] = 'publish';
-		$dati['post_type']   = TIPO_CONTENUTO;
+		$dati['post_type']   = $tipo;
 
 		// Anche la data resta quella della pubblicazione: una data futura chiedeva la programmazione.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- la data scritta, non quella della memoria.

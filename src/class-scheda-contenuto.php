@@ -203,8 +203,8 @@ final class SchedaContenuto {
 	 *
 	 * Scelta del 28 ottobre 2026: il testo libero resta ammesso finché la
 	 * compilazione sul modulo non è obbligatoria, e l'addetto sa che il modulo
-	 * esiste. Oggi la pubblicazione dal modulo non è aperta, e l'avviso dice
-	 * che al pubblico arriva il testo.
+	 * esiste. Dal passo della pubblicazione dei dati su modulo, il dato
+	 * validato o provvisorio compare nella stessa voce, accanto al testo.
 	 *
 	 * @param array{obbligo: string, nome: string} $modulo Modulo che copre la voce.
 	 * @return string
@@ -226,7 +226,7 @@ final class SchedaContenuto {
 
 		/* translators: 1: articolo di legge del modulo, 2: versione e data di approvazione. */
 		$html  = '<div class="trasparenza-pa-modulo"><p>' . esc_html( sprintf( __( 'Per i dati dell\'%1$s questa voce ha un modulo ANAC, %2$s.', 'trasparenza-pa' ), $modulo['nome'], (string) $motore->descrivi( $modulo['obbligo'], $versione ) ) ) . '</p>';
-		$html .= '<p>' . esc_html__( 'Oggi i dati compilati sul modulo restano in bozza, perché la pubblicazione dal modulo non è ancora aperta: al pubblico arriva il testo di questo contenuto. Il testo resta ammesso finché la compilazione sul modulo non è obbligatoria; compilare anche il modulo aiuta ad abituarsi allo standard.', 'trasparenza-pa' ) . '</p>';
+		$html .= '<p>' . esc_html__( 'I dati compilati sul modulo si pubblicano quando sono validati o pubblicabili provvisoriamente, e compaiono in questa voce accanto al testo di questo contenuto. Il testo resta ammesso finché la compilazione sul modulo non è obbligatoria.', 'trasparenza-pa' ) . '</p>';
 
 		$tipo = get_post_type_object( TIPO_VOCE );
 

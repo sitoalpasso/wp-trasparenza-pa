@@ -1,8 +1,8 @@
 <?php
 /**
- * La pubblicazione delle voci, chiusa fino agli stati editoriali.
+ * La pubblicazione delle voci, aperta solo ai dati validati o provvisori.
  *
- * Riga di collaudo T-40.
+ * Righe di collaudo T-40 e T-187.
  *
  * @package TrasparenzaPa
  */
@@ -14,13 +14,26 @@ namespace TrasparenzaPa;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Ogni tentativo di pubblicare una voce la lascia in bozza, con il motivo.
+ * Un tentativo di pubblicare una voce il cui dato non e validato o
+ * pubblicabile provvisoriamente la lascia in bozza, con il motivo.
  *
- * Pubblicare richiede gli stati editoriali e la segnalazione al responsabile
- * della trasparenza (TRASP-28): finche non ci sono, una voce pubblicata
- * sarebbe un dato messo online senza il passaggio che la norma chiede. Due
- * sbarramenti, perche WordPress ha due strade: la scrittura di un contenuto e
- * il cambio di stato fatto direttamente, come in `wp_publish_post()`.
+ * TRASP-28 vuole al pubblico solo dati validati, o provvisori con difformita
+ * lievi segnalate al responsabile della trasparenza. Lo stato del dato si
+ * legge nel momento del tentativo, dalla banca dati: una lettura fallita vale
+ * no. Due sbarramenti, perche WordPress ha due strade: la scrittura di un
+ * contenuto, che usano anche la modifica rapida e quella in blocco
+ * dell'elenco, e il cambio di stato fatto direttamente, come in
+ * `wp_publish_post()` e nella pubblicazione programmata.
+ *
+ * Solo il passaggio verso uno stato chiuso si controlla: una voce gia
+ * pubblicata che si salva di nuovo resta pubblicata anche se il suo dato e
+ * cambiato. Il dato cambiato non arriva comunque al pubblico, perche la
+ * visibilita si decide alla lettura (vedi `DatiPubblici`), e torna visibile
+ * quando qualcuno lo valida di nuovo.
+ *
+ * Limite: nella schermata della voce lo stato si scrive dopo la scrittura del
+ * contenuto. Chi sceglie "Validato" e pubblica con lo stesso clic trova la
+ * voce in bozza, con lo stato salvato, e pubblica di nuovo.
  */
 final class ChiusuraPubblicazione {
 
@@ -50,7 +63,23 @@ final class ChiusuraPubblicazione {
 	 * @return string
 	 */
 	public static function motivo(): string {
-		return __( 'La voce resta in bozza: la pubblicazione delle voci di trasparenza non è ancora aperta, perché richiede gli stati editoriali e la segnalazione al responsabile della trasparenza.', 'trasparenza-pa' );
+		return __( 'La voce resta in bozza: si pubblica solo quando lo stato del dato, già salvato, è Validato o Pubblicabile provvisoriamente. Se lo stato è stato cambiato con lo stesso salvataggio, pubblicare di nuovo; se lo stato non si è potuto leggere, riprovare fra qualche minuto.', 'trasparenza-pa' );
+	}
+
+	/**
+	 * La voce ha adesso un dato validato o pubblicabile provvisoriamente.
+	 *
+	 * @param int $voce Voce; zero per una voce nuova, che un dato non ce l'ha.
+	 * @return bool
+	 */
+	public static function ammessa( int $voce ): bool {
+		if ( $voce <= 0 ) {
+			return false;
+		}
+
+		$stato = StatoDato::stato( $voce );
+
+		return ! is_wp_error( $stato ) && in_array( $stato['stato'], StatoDato::CONFORMI, true );
 	}
 
 	/**
@@ -61,15 +90,39 @@ final class ChiusuraPubblicazione {
 	 * @return array<string, mixed>
 	 */
 	public static function su_scrittura( $dati, $richiesti ) {
-		unset( $richiesti );
+		if ( TIPO_VOCE !== ( $dati['post_type'] ?? '' ) || ! in_array( $dati['post_status'] ?? '', self::STATI_CHIUSI, true ) ) {
+			return $dati;
+		}
 
-		if ( TIPO_VOCE === ( $dati['post_type'] ?? '' ) && in_array( $dati['post_status'] ?? '', self::STATI_CHIUSI, true ) ) {
+		$id = is_array( $richiesti ) && isset( $richiesti['ID'] ) ? (int) $richiesti['ID'] : 0;
+
+		// Gia in quello stato: non e un passaggio, e la voce resta com'e.
+		if ( $id > 0 && self::stato_scritto( $id ) === $dati['post_status'] ) {
+			return $dati;
+		}
+
+		if ( ! self::ammessa( $id ) ) {
 			$dati['post_status'] = 'draft';
 
 			self::ricorda_motivo();
 		}
 
 		return $dati;
+	}
+
+	/**
+	 * Lo stato della voce scritto nella banca dati, nullo se la lettura fallisce.
+	 *
+	 * @param int $id Voce.
+	 * @return string|null
+	 */
+	private static function stato_scritto( int $id ): ?string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- lo stato decide una pubblicazione: si legge dalla banca dati, non dalla memoria.
+		$stato = $wpdb->get_var( $wpdb->prepare( "SELECT post_status FROM {$wpdb->posts} WHERE ID = %d", $id ) );
+
+		return '' !== $wpdb->last_error || ! is_string( $stato ) ? null : $stato;
 	}
 
 	/**
@@ -80,9 +133,7 @@ final class ChiusuraPubblicazione {
 	 * @param \WP_Post $articolo Contenuto.
 	 */
 	public static function su_cambio_di_stato( $nuovo, $vecchio, $articolo ): void {
-		unset( $vecchio );
-
-		if ( ! $articolo instanceof \WP_Post || TIPO_VOCE !== $articolo->post_type || ! in_array( $nuovo, self::STATI_CHIUSI, true ) ) {
+		if ( ! $articolo instanceof \WP_Post || TIPO_VOCE !== $articolo->post_type || ! in_array( $nuovo, self::STATI_CHIUSI, true ) || $nuovo === $vecchio || self::ammessa( $articolo->ID ) ) {
 			return;
 		}
 

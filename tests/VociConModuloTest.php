@@ -111,8 +111,8 @@ class VociConModuloTest extends WP_UnitTestCase {
 
 			$this->assertStringContainsString( '<div class="trasparenza-pa-modulo">', $html, $voce );
 			$this->assertStringContainsString( esc_html( 'Per i dati dell\'' . $nome . ' questa voce ha un modulo ANAC, versione 1.0 del 2026-06-10.' ), $html, $voce );
-			$this->assertStringContainsString( 'restano in bozza', $html, $voce );
-			$this->assertStringContainsString( 'al pubblico arriva il testo di questo contenuto', $html, $voce );
+			$this->assertStringContainsString( 'si pubblicano quando sono validati o pubblicabili provvisoriamente', $html, $voce );
+			$this->assertStringContainsString( 'accanto al testo di questo contenuto', $html, $voce );
 			$this->assertStringContainsString( '<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . TIPO_VOCE ) ) . '">Compila il modulo</a>', $html, $voce );
 		}
 	}

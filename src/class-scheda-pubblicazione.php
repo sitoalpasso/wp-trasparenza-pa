@@ -2,7 +2,7 @@
 /**
  * Il riquadro in cui si scrive da quando decorre l'obbligo di pubblicare un contenuto.
  *
- * Righe di collaudo T-64..T-66, T-81..T-83 e T-86..T-88.
+ * Righe di collaudo T-64..T-66, T-81..T-83, T-86..T-88 e T-191.
  *
  * @package TrasparenzaPa
  */
@@ -129,12 +129,23 @@ final class SchedaPubblicazione {
 	const ID_RIQUADRO = 'trasparenza-pa-pubblicazione';
 
 	/**
+	 * I tipi che hanno una durata della pubblicazione: i contenuti e le voci con il dato su modulo.
+	 *
+	 * Una voce su modulo non e collocata in una voce dell'albero legata alla
+	 * cessazione: per lei la cessazione e i dati patrimoniali non si ammettono.
+	 */
+	const TIPI = array( TIPO_CONTENUTO, TIPO_VOCE );
+
+	/**
 	 * Aggancia il riquadro, il salvataggio e l'esito.
 	 */
 	public static function aggancia(): void {
-		add_action( 'add_meta_boxes_' . TIPO_CONTENUTO, array( self::class, 'aggiungi_riquadro' ) );
-		// Dopo la voce, che decide se la cessazione e ammessa: nello stesso salvataggio la voce si scrive prima.
-		add_action( 'save_post_' . TIPO_CONTENUTO, array( self::class, 'da_save_post' ), 20, 2 );
+		foreach ( self::TIPI as $tipo ) {
+			add_action( 'add_meta_boxes_' . $tipo, array( self::class, 'aggiungi_riquadro' ) );
+			// Dopo la voce, che decide se la cessazione e ammessa: nello stesso salvataggio la voce si scrive prima.
+			add_action( 'save_post_' . $tipo, array( self::class, 'da_save_post' ), 20, 2 );
+		}
+
 		add_action( 'admin_notices', array( self::class, 'mostra_esito' ) );
 	}
 
@@ -224,7 +235,7 @@ final class SchedaPubblicazione {
 	 * Aggiunge il riquadro alla schermata del contenuto.
 	 */
 	public static function aggiungi_riquadro(): void {
-		add_meta_box( self::ID_RIQUADRO, __( 'Pubblicazione', 'trasparenza-pa' ), array( self::class, 'disegna' ), TIPO_CONTENUTO, 'side', 'high' );
+		add_meta_box( self::ID_RIQUADRO, __( 'Pubblicazione', 'trasparenza-pa' ), array( self::class, 'disegna' ), self::TIPI, 'side', 'high' );
 	}
 
 	/**
@@ -408,7 +419,7 @@ final class SchedaPubblicazione {
 
 		$contenuto = get_post( $id );
 
-		if ( ! $contenuto instanceof WP_Post || TIPO_CONTENUTO !== $contenuto->post_type || ! current_user_can( 'edit_post', $id ) ) {
+		if ( ! $contenuto instanceof WP_Post || ! in_array( $contenuto->post_type, self::TIPI, true ) || ! current_user_can( 'edit_post', $id ) ) {
 			return self::esito( 'permesso', __( 'Data della pubblicazione non salvata: non avete il permesso di modificare questo contenuto.', 'trasparenza-pa' ) );
 		}
 
@@ -719,7 +730,7 @@ final class SchedaPubblicazione {
 		$schermata = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		$contenuto = get_post();
 
-		if ( null === $schermata || 'post' !== $schermata->base || TIPO_CONTENUTO !== $schermata->post_type || ! $contenuto instanceof WP_Post || TIPO_CONTENUTO !== $contenuto->post_type ) {
+		if ( null === $schermata || 'post' !== $schermata->base || ! in_array( $schermata->post_type, self::TIPI, true ) || ! $contenuto instanceof WP_Post || $schermata->post_type !== $contenuto->post_type ) {
 			return;
 		}
 

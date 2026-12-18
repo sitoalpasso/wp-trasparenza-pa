@@ -21,7 +21,6 @@ use WP_UnitTestCase;
 use const TrasparenzaPa\FILE_ALBERATURA;
 use const TrasparenzaPa\OPZIONE_VERSIONE;
 use const TrasparenzaPa\TIPO_CONTENUTO;
-use const TrasparenzaPa\TIPO_VOCE;
 
 /**
  * La data da cui decorre l'obbligo, la fine calcolata, la traccia, la visibilita.
@@ -386,8 +385,9 @@ class PubblicazioneTest extends WP_UnitTestCase {
 		$this->assertSame( 'nonce', SchedaPubblicazione::applica( $contenuto, $senza_nonce )['codice'] );
 		$this->assertSame( 'nonce', SchedaPubblicazione::applica( $contenuto, $this->richiesta( $altro, '2026-03-10' ) )['codice'], 'Nonce di un altro contenuto.' );
 
-		$voce_di_trasparenza = (int) self::factory()->post->create( array( 'post_type' => TIPO_VOCE ) );
-		$this->assertSame( 'permesso', SchedaPubblicazione::applica( $voce_di_trasparenza, $this->richiesta( $voce_di_trasparenza, '2026-03-10' ) )['codice'], 'Un contenuto di un altro tipo.' );
+		// La voce con il dato su modulo ha la sua durata (T-191); un articolo qualsiasi no.
+		$articolo = (int) self::factory()->post->create( array( 'post_type' => 'post' ) );
+		$this->assertSame( 'permesso', SchedaPubblicazione::applica( $articolo, $this->richiesta( $articolo, '2026-03-10' ) )['codice'], 'Un contenuto di un altro tipo.' );
 
 		$amministratore = get_current_user_id();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
@@ -396,7 +396,7 @@ class PubblicazioneTest extends WP_UnitTestCase {
 
 		$this->assertSame( array(), $this->decorrenze( $contenuto ) );
 		$this->assertSame( array(), $this->fini( $contenuto ) );
-		$this->assertSame( array(), get_post_meta( $voce_di_trasparenza, SchedaPubblicazione::META_DECORRENZA, false ) );
+		$this->assertSame( array(), get_post_meta( $articolo, SchedaPubblicazione::META_DECORRENZA, false ) );
 		$this->assertCount( 0, $this->tracce( $contenuto ) );
 
 		$this->assertSame( 'invariato', SchedaPubblicazione::applica( $contenuto, $this->richiesta( $contenuto, '' ) )['codice'], 'Nessuna data scritta e nessuna mostrata.' );

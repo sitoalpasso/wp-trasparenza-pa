@@ -376,6 +376,8 @@ final class StatoDato {
 					'dopo'     => $scelto,
 					'motivo'   => $motivo,
 					'versione' => $versione,
+					// La firma dello stato che nasce: la data di aggiornamento del dato pubblicato si cerca con questa.
+					'firma'    => self::firma( $scelto, $motivo, $impronta, $versione ),
 				),
 			)
 		);
@@ -506,7 +508,7 @@ final class StatoDato {
 		$html .= '<input type="hidden" name="' . esc_attr( self::CAMPO_MOTIVO_MOSTRATO ) . '" value="' . esc_attr( $attuale['motivo'] ) . '">';
 		$html .= '<p><label for="trasparenza-pa-stato-scelta">' . esc_html__( 'Cambia lo stato', 'trasparenza-pa' ) . '</label><br><select id="trasparenza-pa-stato-scelta" name="' . esc_attr( self::CAMPO ) . '" class="widefat">' . $opzioni . '</select></p>';
 		$html .= '<p><label for="trasparenza-pa-stato-motivo">' . esc_html__( 'Motivo', 'trasparenza-pa' ) . '</label><br><textarea id="trasparenza-pa-stato-motivo" name="' . esc_attr( self::CAMPO_MOTIVO ) . '" class="widefat" rows="3" maxlength="' . esc_attr( (string) self::MOTIVO_MASSIMO ) . '">' . esc_textarea( $attuale['motivo'] ) . '</textarea></p>';
-		$html .= '<p class="description">' . esc_html__( 'Il motivo serve per un dato pubblicabile provvisoriamente o non pubblicabile. Validato e pubblicabile provvisoriamente chiedono un dato che rispetta lo schema. Se il dato cambia, lo stato torna bozza. Negli stati di difformità il motivo arriva per posta al responsabile della trasparenza: non scriverci dati personali.', 'trasparenza-pa' ) . '</p>';
+		$html .= '<p class="description">' . esc_html__( 'Il motivo serve per un dato pubblicabile provvisoriamente o non pubblicabile. Validato e pubblicabile provvisoriamente chiedono un dato che rispetta lo schema. Se il dato cambia, lo stato torna bozza. Negli stati di difformità il motivo arriva per posta al responsabile della trasparenza: non scriverci dati personali. Prima di validare, controllare i dati personali del dato: un dato validato o pubblicabile provvisoriamente si può pubblicare così com\'è.', 'trasparenza-pa' ) . '</p>';
 
 		return $html;
 	}

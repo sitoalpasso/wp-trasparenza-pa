@@ -490,6 +490,7 @@ final class SchedaVoce {
 					'motivo'   => '',
 					'versione' => $codice,
 					'causa'    => 'dato_cambiato',
+					'firma'    => StatoDato::firma( StatoDato::BOZZA, '', self::impronta( $testo ), $codice ),
 				),
 			)
 		);

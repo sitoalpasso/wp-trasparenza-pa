@@ -174,6 +174,7 @@ require_once __DIR__ . '/src/class-scheda-contenuto.php';
 require_once __DIR__ . '/src/class-scheda-pubblicazione.php';
 require_once __DIR__ . '/src/class-scheda-documenti.php';
 require_once __DIR__ . '/src/class-contenuti-pubblici.php';
+require_once __DIR__ . '/src/class-dati-pubblici.php';
 require_once __DIR__ . '/src/class-conservazione-scaduti.php';
 require_once __DIR__ . '/src/class-controllo-preventivo.php';
 
@@ -202,6 +203,7 @@ SchedaContenuto::aggancia();
 SchedaPubblicazione::aggancia();
 SchedaDocumenti::aggancia();
 ConservazioneScaduti::aggancia();
+DatiPubblici::aggancia();
 ControlloPreventivo::aggancia();
 
 add_action( 'init', array( Permessi::class, 'da_init' ) );
