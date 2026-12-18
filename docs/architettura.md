@@ -95,7 +95,8 @@ viene segnalato.
 | `PoliticaTrasparenza` | Dichiara a core: indicizzazione consentita, scadenza quinquennale con uscita senza cancellazione, calcolo della decorrenza dal 1° gennaio successivo | TRASP-03, TRASP-08, TRASP-09 |
 | `RuoliRedazione` | Ruoli "Redattore della trasparenza" e "Responsabile della validazione", nati una volta con un marcatore, e il permesso di validare; un ruolo omonimo di altri non si tocca | TRASP-28 (righe T-173..T-176) |
 | `StatoDato` | Stato del dato su modulo (bozza, validato, pubblicabile provvisoriamente, non pubblicabile) legato all'impronta del dato e alla versione dello schema; passaggi solo con il permesso di validare, nel registro prima della scrittura; riquadro della voce e colonna dell'elenco | TRASP-28 (righe T-177..T-181) |
-| `StatiEditoriali` | Segnalazione al RPCT nei casi di difformità; pubblicazione delle voci validate o provvisorie | TRASP-28 |
+| `SegnalazioneResponsabile` | Nei due stati di difformità: segnalazione nel registro prima dello stato, posta al responsabile dopo il blocco con quattro esiti registrati, avviso in bacheca ricavato dallo stato letto | TRASP-28 (righe T-182..T-186) |
+| `StatiEditoriali` | Pubblicazione delle voci validate o provvisorie | TRASP-28 |
 | `VerificaRinvii` | Affida i rinvii validi al verificatore di core con l'intervallo di un giorno e toglie gli altri, al salvataggio e all'apertura della schermata dei rinvii; esito dell'ultimo controllo e voci da guardare (T-163..T-166) | TRASP-25 |
 | `Esportazione` | Genera i file in formato aperto con la denominazione a date e versione; emette le condizioni di riutilizzo configurate | TRASP-07, TRASP-20, TRASP-21 |
 | `AtMap` | Genera il file at_map con l'URL di ogni nodo, valido contro lo schema ufficiale; riga ATmap nel robots solo se attivata | TRASP-22, TRASP-23 |

@@ -152,6 +152,7 @@ require_once __DIR__ . '/src/class-chiusura-pubblicazione.php';
 require_once __DIR__ . '/src/class-modulo-schema.php';
 require_once __DIR__ . '/src/class-scheda-voce.php';
 require_once __DIR__ . '/src/class-stato-dato.php';
+require_once __DIR__ . '/src/class-segnalazione-responsabile.php';
 require_once __DIR__ . '/src/class-blocco.php';
 require_once __DIR__ . '/src/class-responsabile.php';
 require_once __DIR__ . '/src/class-schermata-responsabile.php';
@@ -185,6 +186,7 @@ add_action( 'admin_notices', array( Installazione::class, 'mostra_avviso' ) );
 ChiusuraPubblicazione::aggancia();
 SchedaVoce::aggancia();
 StatoDato::aggancia();
+SegnalazioneResponsabile::aggancia();
 
 PaginaPubblica::aggancia();
 SchermataStati::aggancia();

@@ -200,8 +200,21 @@ final class StatoDato {
 		return array(
 			'stato'  => $stato,
 			'motivo' => $motivo,
-			'firma'  => hash( 'sha256', (string) wp_json_encode( array( $stato, $motivo, $impronta, $versione ) ) ),
+			'firma'  => self::firma( $stato, $motivo, $impronta, $versione ),
 		);
+	}
+
+	/**
+	 * La firma di uno stato: riassume stato, motivo, dato e versione dello schema.
+	 *
+	 * @param string $stato    Stato.
+	 * @param string $motivo   Motivo.
+	 * @param string $impronta Impronta del dato.
+	 * @param string $versione Versione dello schema.
+	 * @return string
+	 */
+	public static function firma( string $stato, string $motivo, string $impronta, string $versione ): string {
+		return hash( 'sha256', (string) wp_json_encode( array( $stato, $motivo, $impronta, $versione ) ) );
 	}
 
 	/**
@@ -292,10 +305,20 @@ final class StatoDato {
 		}
 
 		try {
-			return self::scrivi( $id, $scelto, $motivo, $partenza );
+			$esito = self::scrivi( $id, $scelto, $motivo, $partenza );
 		} finally {
 			Blocco::rilascia();
 		}
+
+		// La posta parte fuori dal blocco: un server di posta lento non ferma gli altri salvataggi.
+		if ( isset( $esito['segnalazione'] ) ) {
+			$posta = SegnalazioneResponsabile::invia( $id, (int) $esito['segnalazione'], $scelto, $motivo, (string) $esito['versione'] );
+
+			unset( $esito['segnalazione'], $esito['versione'] );
+			$esito['messaggio'] .= ' ' . $posta;
+		}
+
+		return $esito;
 	}
 
 	/**
@@ -305,7 +328,7 @@ final class StatoDato {
 	 * @param string $scelto   Stato scelto, gia controllato.
 	 * @param string $motivo   Motivo, gia ripulito.
 	 * @param string $partenza Firma dello stato mostrato all'apertura.
-	 * @return array{codice: string, messaggio: string}
+	 * @return array{codice: string, messaggio: string, segnalazione?: int, versione?: string}
 	 */
 	private static function scrivi( int $id, string $scelto, string $motivo, string $partenza ): array {
 		$attuale = self::stato( $id );
@@ -365,6 +388,20 @@ final class StatoDato {
 			);
 		}
 
+		$segnalazione = null;
+
+		if ( in_array( $scelto, self::CON_MOTIVO, true ) ) {
+			$segnalazione = SegnalazioneResponsabile::registra( $id, (int) $traccia, $scelto, $motivo, $versione, self::firma( $scelto, $motivo, $impronta, $versione ) );
+
+			if ( is_wp_error( $segnalazione ) ) {
+				return self::esito(
+					'registro',
+					/* translators: %s: motivo riportato dal registro. */
+					sprintf( __( 'Stato del dato non salvato: il registro delle modifiche non ha accettato la segnalazione al responsabile della trasparenza, e un dato difforme senza segnalazione registrata non si ammette. Il registro contiene un cambio che non è avvenuto. Motivo: %s', 'trasparenza-pa' ), $segnalazione->get_error_message() )
+				);
+			}
+		}
+
 		$valore = (string) wp_json_encode(
 			array(
 				'stato'    => $scelto,
@@ -381,7 +418,14 @@ final class StatoDato {
 			return self::esito( 'scrittura', __( 'Lo stato del dato non si è potuto scrivere: resta quello di prima. Il registro delle modifiche contiene un cambio che non è avvenuto.', 'trasparenza-pa' ) );
 		}
 
-		return self::esito( 'salvato', __( 'Stato del dato salvato.', 'trasparenza-pa' ) );
+		$esito = self::esito( 'salvato', __( 'Stato del dato salvato.', 'trasparenza-pa' ) );
+
+		if ( null !== $segnalazione ) {
+			$esito['segnalazione'] = $segnalazione;
+			$esito['versione']     = $versione;
+		}
+
+		return $esito;
 	}
 
 	/**
@@ -462,7 +506,7 @@ final class StatoDato {
 		$html .= '<input type="hidden" name="' . esc_attr( self::CAMPO_MOTIVO_MOSTRATO ) . '" value="' . esc_attr( $attuale['motivo'] ) . '">';
 		$html .= '<p><label for="trasparenza-pa-stato-scelta">' . esc_html__( 'Cambia lo stato', 'trasparenza-pa' ) . '</label><br><select id="trasparenza-pa-stato-scelta" name="' . esc_attr( self::CAMPO ) . '" class="widefat">' . $opzioni . '</select></p>';
 		$html .= '<p><label for="trasparenza-pa-stato-motivo">' . esc_html__( 'Motivo', 'trasparenza-pa' ) . '</label><br><textarea id="trasparenza-pa-stato-motivo" name="' . esc_attr( self::CAMPO_MOTIVO ) . '" class="widefat" rows="3" maxlength="' . esc_attr( (string) self::MOTIVO_MASSIMO ) . '">' . esc_textarea( $attuale['motivo'] ) . '</textarea></p>';
-		$html .= '<p class="description">' . esc_html__( 'Il motivo serve per un dato pubblicabile provvisoriamente o non pubblicabile. Validato e pubblicabile provvisoriamente chiedono un dato che rispetta lo schema. Se il dato cambia, lo stato torna bozza.', 'trasparenza-pa' ) . '</p>';
+		$html .= '<p class="description">' . esc_html__( 'Il motivo serve per un dato pubblicabile provvisoriamente o non pubblicabile. Validato e pubblicabile provvisoriamente chiedono un dato che rispetta lo schema. Se il dato cambia, lo stato torna bozza. Negli stati di difformità il motivo arriva per posta al responsabile della trasparenza: non scriverci dati personali.', 'trasparenza-pa' ) . '</p>';
 
 		return $html;
 	}
