@@ -2,7 +2,7 @@
 /**
  * I dati su modulo che arrivano al pubblico: da leggere nella pagina e da scaricare.
  *
- * Righe di collaudo T-188..T-190 e T-192.
+ * Righe di collaudo T-188..T-190, T-192, T-197 e T-198.
  *
  * @package TrasparenzaPa
  */
@@ -36,6 +36,11 @@ final class DatiPubblici {
 	const PARAMETRO = 'trasparenza_dato';
 
 	/**
+	 * Parametro dell'indirizzo che chiede, al posto del JSON, il CSV di un modello.
+	 */
+	const PARAMETRO_CSV = 'trasparenza_csv';
+
+	/**
 	 * Colonna dell'elenco delle voci.
 	 */
 	const COLONNA = 'trasparenza_sul_sito';
@@ -56,6 +61,7 @@ final class DatiPubblici {
 		add_action( 'template_redirect', array( self::class, 'da_template_redirect' ), 1 );
 		add_filter( 'manage_' . TIPO_VOCE . '_posts_columns', array( self::class, 'colonne' ) );
 		add_action( 'manage_' . TIPO_VOCE . '_posts_custom_column', array( self::class, 'cella' ), 10, 2 );
+		add_action( 'admin_notices', array( ModelliCsv::class, 'mostra_avvisi' ) );
 	}
 
 	/**
@@ -67,6 +73,7 @@ final class DatiPubblici {
 	public static function da_query_vars( $variabili ): array {
 		$variabili   = is_array( $variabili ) ? $variabili : array();
 		$variabili[] = self::PARAMETRO;
+		$variabili[] = self::PARAMETRO_CSV;
 
 		return $variabili;
 	}
@@ -354,6 +361,21 @@ final class DatiPubblici {
 
 			$html .= $lettore->lettura( json_decode( $dato['testo'], false ) );
 			$html .= '<p class="trasparenza-pa-scarico"><a href="' . esc_url( self::indirizzo( $dato['voce']->ID ) ) . '">' . esc_html__( 'Scarica il dato nel formato aperto (JSON)', 'trasparenza-pa' ) . '</a></p>';
+
+			$tabelle = self::tabelle( $dato );
+
+			if ( array() !== $tabelle ) {
+				$html .= '<ul class="trasparenza-pa-scarico-csv">';
+
+				foreach ( $tabelle as $id => $nome ) {
+					/* translators: %s: nome della tabella del modello dell'Autorita, per esempio "Pagamenti". */
+					$html .= '<li><a href="' . esc_url( self::indirizzo( $dato['voce']->ID, $id ) ) . '">' . esc_html( sprintf( __( 'Scarica in tabella (CSV, modello ANAC): %s', 'trasparenza-pa' ), $nome ) ) . '</a></li>';
+				}
+
+				$html .= '</ul>';
+			}
+
+			$html .= Riutilizzo::html();
 			/* translators: %s: data. */
 			$html .= '<p class="trasparenza-pa-aggiornamento">' . esc_html( sprintf( __( 'Aggiornato il %s', 'trasparenza-pa' ), ContenutiPubblici::giorno( (int) $dato['aggiornato'] ) ) ) . '</p>';
 			$html .= '</article>';
@@ -363,13 +385,68 @@ final class DatiPubblici {
 	}
 
 	/**
-	 * L'indirizzo del file di una voce.
+	 * L'indirizzo del file di una voce: il JSON, o il CSV di un modello.
 	 *
-	 * @param int $voce Voce.
+	 * @param int    $voce    Voce.
+	 * @param string $modello Modello CSV; vuoto per il JSON.
 	 * @return string
 	 */
-	public static function indirizzo( int $voce ): string {
-		return add_query_arg( self::PARAMETRO, $voce, home_url( '/' ) );
+	public static function indirizzo( int $voce, string $modello = '' ): string {
+		$parametri = array( self::PARAMETRO => $voce );
+
+		if ( '' !== $modello ) {
+			$parametri[ self::PARAMETRO_CSV ] = $modello;
+		}
+
+		return add_query_arg( $parametri, home_url( '/' ) );
+	}
+
+	/**
+	 * I modelli CSV che si offrono per un dato visibile: solo quelli con almeno una riga e senza valori fuori forma.
+	 *
+	 * @param array<string, mixed> $esame Esame visibile del dato.
+	 * @return array<string, string> Nome della tabella, per modello.
+	 */
+	public static function tabelle( array $esame ): array {
+		$tabelle = array();
+
+		foreach ( self::conversioni( $esame ) as $id => $testo ) {
+			if ( is_string( $testo ) ) {
+				$tabelle[ $id ] = (string) ModelliCsv::caricati()->modello( $id )['nome'];
+			}
+		}
+
+		return $tabelle;
+	}
+
+	/**
+	 * Il CSV di ogni modello del suo obbligo e della sua versione, per un dato visibile.
+	 *
+	 * @param array<string, mixed> $esame Esame visibile del dato.
+	 * @return array<string, string|null|WP_Error> Testo, nullo senza righe, errore se un valore non si converte.
+	 */
+	private static function conversioni( array $esame ): array {
+		$motore = SchedaVoce::motore();
+
+		if ( is_wp_error( $motore ) ) {
+			return array();
+		}
+
+		$versione = $motore->catalogo()->versione( $esame['obbligo'], $esame['versione'] );
+
+		if ( null === $versione ) {
+			return array();
+		}
+
+		$modelli = ModelliCsv::caricati();
+		$dato    = json_decode( $esame['testo'], false );
+		$esiti   = array();
+
+		foreach ( $modelli->modelli( $esame['obbligo'], (string) $versione['versione'] ) as $id ) {
+			$esiti[ $id ] = $modelli->testo( $id, $dato );
+		}
+
+		return $esiti;
 	}
 
 	/**
@@ -398,14 +475,49 @@ final class DatiPubblici {
 	 * Il file per il valore del parametro, o nullo: solo un numero scritto in cifre, senza altro.
 	 *
 	 * @param mixed $chiesto Valore del parametro.
-	 * @return array{nome: string, corpo: string}|null
+	 * @param mixed $modello Valore del parametro del modello CSV; assente o vuoto per il JSON.
+	 * @return array{nome: string, corpo: string, tipo?: string}|null
 	 */
-	public static function risposta( $chiesto ): ?array {
+	public static function risposta( $chiesto, $modello = null ): ?array {
 		if ( ! is_string( $chiesto ) || 1 !== preg_match( '/\A[1-9][0-9]{0,18}\z/', $chiesto ) ) {
 			return null;
 		}
 
-		return self::consegna( (int) $chiesto );
+		if ( null === $modello || '' === $modello ) {
+			return self::consegna( (int) $chiesto );
+		}
+
+		return is_string( $modello ) ? self::consegna_csv( (int) $chiesto, $modello ) : null;
+	}
+
+	/**
+	 * Il CSV di un modello per una voce, o nullo se la voce non si vede o il modello non si offre.
+	 *
+	 * Si ricava al momento dal dato salvato, alle stesse condizioni del JSON:
+	 * non resta nessuna copia quando il dato torna in bozza.
+	 *
+	 * @param int    $voce    Voce.
+	 * @param string $modello Modello.
+	 * @return array{nome: string, corpo: string, tipo: string}|null
+	 */
+	public static function consegna_csv( int $voce, string $modello ): ?array {
+		$esame = self::esame( $voce );
+
+		if ( is_wp_error( $esame ) || 'visibile' !== $esame['codice'] ) {
+			return null;
+		}
+
+		$testo = self::conversioni( $esame )[ $modello ] ?? null;
+
+		if ( ! is_string( $testo ) ) {
+			return null;
+		}
+
+		return array(
+			'nome'  => sanitize_file_name( $modello . '-' . $voce . '.csv' ),
+			'corpo' => $testo,
+			'tipo'  => 'text/csv',
+		);
 	}
 
 	/**
@@ -415,11 +527,12 @@ final class DatiPubblici {
 	 * `no-store`, perche un dato tolto non resti scaricabile da una copia.
 	 *
 	 * @param string $nome Nome del file, gia ripulito.
+	 * @param string $tipo Tipo del contenuto, senza la codifica.
 	 * @return array<string, string>
 	 */
-	public static function intestazioni( string $nome ): array {
+	public static function intestazioni( string $nome, string $tipo = 'application/json' ): array {
 		return array(
-			'Content-Type'           => 'application/json; charset=UTF-8',
+			'Content-Type'           => $tipo . '; charset=UTF-8',
 			'X-Content-Type-Options' => 'nosniff',
 			'Cache-Control'          => 'no-store',
 			'Content-Disposition'    => 'attachment; filename="' . $nome . '"',
@@ -439,7 +552,7 @@ final class DatiPubblici {
 			return;
 		}
 
-		$consegna = self::risposta( $chiesto );
+		$consegna = self::risposta( $chiesto, get_query_var( self::PARAMETRO_CSV ) );
 
 		if ( null === $consegna ) {
 			global $wp_query;
@@ -453,11 +566,11 @@ final class DatiPubblici {
 
 		status_header( 200 );
 
-		foreach ( self::intestazioni( $consegna['nome'] ) as $nome => $valore ) {
+		foreach ( self::intestazioni( $consegna['nome'], $consegna['tipo'] ?? 'application/json' ) as $nome => $valore ) {
 			header( $nome . ': ' . $valore );
 		}
 
-		echo $consegna['corpo']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- il file JSON e il dato salvato, servito come application/json con nosniff.
+		echo $consegna['corpo']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- il file e il dato salvato o la sua tabella, servito come allegato JSON o CSV con nosniff.
 		exit;
 	}
 
@@ -489,6 +602,15 @@ final class DatiPubblici {
 		$esame = self::esame( (int) $voce );
 
 		echo esc_html( is_wp_error( $esame ) ? __( 'Non leggibile: riprovare fra qualche minuto.', 'trasparenza-pa' ) : self::descrivi( $esame['codice'] ) );
+
+		// Un CSV che non si offre per un valore fuori forma lo dice qui, a chi puo correggere il dato.
+		if ( ! is_wp_error( $esame ) && 'visibile' === $esame['codice'] ) {
+			foreach ( self::conversioni( $esame ) as $testo ) {
+				if ( is_wp_error( $testo ) ) {
+					echo '<br>' . esc_html( $testo->get_error_message() );
+				}
+			}
+		}
 	}
 
 	/**

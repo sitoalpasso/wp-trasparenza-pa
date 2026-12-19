@@ -126,6 +126,11 @@ const OPZIONE_VERSIONE = 'trasparenza_pa_versione_installata';
  */
 const FILE_CATALOGO_SCHEMI = __DIR__ . '/schemas/catalogo.json';
 
+/**
+ * Corrispondenze fra i modelli CSV dell'Autorita e i campi dei moduli.
+ */
+const FILE_CORRISPONDENZE_CSV = __DIR__ . '/schemas/csv/corrispondenze.json';
+
 /*
  * La libreria di validazione, nella copia con i nomi prefissati. Se manca, il
  * motore degli schemi lo dice al primo uso invece di fermare il sito.
@@ -142,6 +147,7 @@ require_once __DIR__ . '/src/class-stati-obbligo.php';
 require_once __DIR__ . '/src/class-pagina-pubblica.php';
 require_once __DIR__ . '/src/class-catalogo-schemi.php';
 require_once __DIR__ . '/src/class-motore-schemi.php';
+require_once __DIR__ . '/src/class-modelli-csv.php';
 require_once __DIR__ . '/src/class-tipo-voce.php';
 require_once __DIR__ . '/src/class-tipo-contenuto.php';
 require_once __DIR__ . '/src/class-metadato.php';
@@ -156,6 +162,8 @@ require_once __DIR__ . '/src/class-segnalazione-responsabile.php';
 require_once __DIR__ . '/src/class-blocco.php';
 require_once __DIR__ . '/src/class-responsabile.php';
 require_once __DIR__ . '/src/class-schermata-responsabile.php';
+require_once __DIR__ . '/src/class-riutilizzo.php';
+require_once __DIR__ . '/src/class-schermata-riutilizzo.php';
 require_once __DIR__ . '/src/class-rinvii.php';
 require_once __DIR__ . '/src/class-verifica-rinvii.php';
 require_once __DIR__ . '/src/class-schermata-rinvii.php';
@@ -192,6 +200,7 @@ SegnalazioneResponsabile::aggancia();
 PaginaPubblica::aggancia();
 SchermataStati::aggancia();
 SchermataResponsabile::aggancia();
+SchermataRiutilizzo::aggancia();
 SchermataRinvii::aggancia();
 SchermataAccessoCivico::aggancia();
 SchermataRegistroAccessi::aggancia();

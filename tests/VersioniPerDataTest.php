@@ -101,6 +101,26 @@ class VersioniPerDataTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * T-37: i numeri con la virgola hanno la stessa impronta con qualunque precisione impostata nel PHP.
+	 */
+	public function test_t37_impronta_dei_decimali_non_dipende_dalla_precisione(): void {
+		$testo      = '{"minimum":0.1,"maximum":1.5,"multipleOf":0.01}';
+		$precisione = ini_get( 'serialize_precision' );
+
+		ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- la prova confronta due impostazioni.
+		$breve = CatalogoSchemi::impronta_contenuto( $testo );
+
+		ini_set( 'serialize_precision', '17' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- la prova confronta due impostazioni.
+		$lunga = CatalogoSchemi::impronta_contenuto( $testo );
+		$dopo  = ini_get( 'serialize_precision' );
+
+		ini_set( 'serialize_precision', (string) $precisione ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- rimette l'impostazione di partenza.
+
+		$this->assertSame( $breve, $lunga, 'Con la precisione a 17, 0.1 diventerebbe 0.10000000000000001 e cambierebbe l\'impronta.' );
+		$this->assertSame( '17', $dopo, 'Il calcolo rimette la precisione che ha trovato.' );
+	}
+
+	/**
 	 * T-37: gli a capo, il segno BOM, gli spazi e l'ordine delle chiavi non cambiano l'impronta; un valore si.
 	 */
 	public function test_t37_impronta_del_contenuto(): void {

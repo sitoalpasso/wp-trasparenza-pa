@@ -387,7 +387,25 @@ final class CatalogoSchemi {
 	 * @return string
 	 */
 	private static function scalare( $valore ): string {
-		return (string) json_encode( $valore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- la forma canonica non deve dipendere dai filtri di WordPress.
+		if ( ! is_float( $valore ) ) {
+			return (string) json_encode( $valore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- la forma canonica non deve dipendere dai filtri di WordPress.
+		}
+
+		/*
+		 * Un numero con la virgola si scrive con le cifre piu brevi che lo
+		 * rileggono uguale: con un'altra precisione impostata nel PHP, 0.1
+		 * diventerebbe 0.10000000000000001 e l'impronta cambierebbe da un
+		 * server all'altro. L'impostazione di partenza si rimette subito.
+		 */
+		$precisione = ini_get( 'serialize_precision' );
+
+		ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- solo per la durata di una scrittura, poi si rimette.
+
+		try {
+			return (string) json_encode( $valore, JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- la forma canonica non deve dipendere dai filtri di WordPress.
+		} finally {
+			ini_set( 'serialize_precision', false === $precisione ? '-1' : $precisione ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- rimette l'impostazione trovata.
+		}
 	}
 
 	/**

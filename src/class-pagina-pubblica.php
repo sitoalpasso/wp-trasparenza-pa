@@ -265,6 +265,11 @@ final class PaginaPubblica {
 			$html .= '</ul>';
 		}
 
+		// Le condizioni di riutilizzo, una volta nella pagina iniziale della sezione.
+		if ( $voce === $radice ) {
+			$html .= Riutilizzo::html();
+		}
+
 		return $html . '</div>';
 	}
 

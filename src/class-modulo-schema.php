@@ -69,6 +69,55 @@ final class ModuloSchema {
 	}
 
 	/**
+	 * Lo schema che un percorso di nomi raggiunge, seguendo campi e rimandi; nullo se un nome non c'e.
+	 *
+	 * Serve a chi descrive il dato in un altro formato per controllare, una
+	 * volta, che i nomi che usa esistano davvero nella versione.
+	 *
+	 * @param array<int, string>               $percorso Nomi dei campi, dal punto di partenza.
+	 * @param array{0: object, 1: string}|null $partenza Schema da cui partire, gia risolto; nullo per la radice.
+	 * @return array{0: object, 1: string}|null Schema risolto e file a cui appartiene.
+	 */
+	public function percorso( array $percorso, ?array $partenza = null ): ?array {
+		$radice = $this->contenuti[ $this->radice ] ?? null;
+
+		if ( null === $partenza && ! is_object( $radice ) ) {
+			return null;
+		}
+
+		list( $nodo, $base ) = $partenza ?? $this->risolvi( $radice, $this->radice, 0 );
+
+		foreach ( $percorso as $livello => $nome ) {
+			$campi = $this->proprieta( $nodo, $base, $livello );
+
+			if ( ! isset( $campi[ $nome ] ) ) {
+				return null;
+			}
+
+			list( $figlio, $base_figlio ) = $campi[ $nome ][0];
+			list( $nodo, $base )          = $this->risolvi( $figlio, $base_figlio, $livello + 1 );
+		}
+
+		return array( $nodo, $base );
+	}
+
+	/**
+	 * Lo schema degli elementi di un elenco, gia risolto; nullo se lo schema dato non e un elenco.
+	 *
+	 * @param array{0: object, 1: string} $elenco Schema dell'elenco, gia risolto.
+	 * @return array{0: object, 1: string}|null
+	 */
+	public function elemento( array $elenco ): ?array {
+		list( $nodo, $base ) = $elenco;
+
+		if ( 'array' !== ( $nodo->type ?? null ) && ! isset( $nodo->items ) ) {
+			return null;
+		}
+
+		return $this->risolvi( self::schema_elemento( $nodo, 0 ), $base, 1 );
+	}
+
+	/**
 	 * Il titolo dello schema, o il suo identificativo se non ne ha.
 	 *
 	 * @return string

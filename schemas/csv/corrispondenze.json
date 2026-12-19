@@ -1,0 +1,312 @@
+{
+	"formato": 1,
+	"modelli": [
+		{
+			"modello": "art.4-bis",
+			"obbligo": "art_4_bis",
+			"versione": "1.0",
+			"nome": "Pagamenti",
+			"file": "art.4-bis-YYYYMMDD-YYYYMMDD.v1.0.csv",
+			"impronta": "be731a9b50a5cff709045b0675e527e348045fae82ea4617136ebbf1aa87784a",
+			"fonte": {
+				"titolo": "ANAC, Guida Online del Portale Servizi, modello CSV dei pagamenti, schema art. 4-bis d.lgs. 33/2013, v1.0",
+				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/csv/art.4-bis-YYYYMMDD-YYYYMMDD.v1.0.csv",
+				"pagina": "https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.4-bis/",
+				"consultato_il": "2026-12-18",
+				"sha256": "be731a9b50a5cff709045b0675e527e348045fae82ea4617136ebbf1aa87784a"
+			},
+			"righe": {
+				"elenco": [
+					"datiSuiPagamenti"
+				]
+			},
+			"colonne": [
+				{
+					"nome": "ANNO",
+					"campo": [
+						"anno"
+					],
+					"tipo": "intero"
+				},
+				{
+					"nome": "TRIMESTRE",
+					"campo": [
+						"trimestre"
+					],
+					"tipo": "intero"
+				},
+				{
+					"nome": "CATEGORIA_DI_SPESA",
+					"campo": [
+						"categoria"
+					],
+					"tipo": "testo"
+				},
+				{
+					"nome": "TIPOLOGIA_DI_SPESA",
+					"campo": [
+						"tipologia"
+					],
+					"tipo": "testo"
+				},
+				{
+					"nome": "IMPORTO",
+					"campo": [
+						"importo"
+					],
+					"tipo": "euro"
+				},
+				{
+					"nome": "BENEFICIARIO",
+					"campo": [
+						"beneficiario"
+					],
+					"tipo": "testo"
+				}
+			]
+		},
+		{
+			"modello": "art.31-oiv",
+			"obbligo": "art_31",
+			"versione": "1.0",
+			"nome": "Atti dell'organismo indipendente di valutazione",
+			"file": "art.31-oiv-YYYYMMDD-YYYYMMDD.v1.0.csv",
+			"impronta": "ac1fd472f40952309fd71c59c093d95b4cab60958c3f6d5a5d3f09ad03c027de",
+			"fonte": {
+				"titolo": "ANAC, Guida Online del Portale Servizi, modello CSV degli atti degli organismi di valutazione, schema art. 31 d.lgs. 33/2013, v1.0",
+				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/csv/art.31-oiv-YYYYMMDD-YYYYMMDD.v1.0.csv",
+				"pagina": "https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.31/",
+				"consultato_il": "2026-12-18",
+				"sha256": "60b0664805be968a032bba44a282744544a8ed29e19ba85cc04ffb750a3ce8df"
+			},
+			"righe": {
+				"oggetti": [
+					{
+						"percorso": [
+							"attiOrganiDiValutazione",
+							"validazioneRelazioneSullaPerformance"
+						],
+						"etichetta": "Documento di validazione della Relazione sulla Performance"
+					},
+					{
+						"percorso": [
+							"attiOrganiDiValutazione",
+							"relazioneSistemaDiValutazione"
+						],
+						"etichetta": "Relazione sul funzionamento complessivo del Sistema di valutazione, trasparenza e integrità dei controlli interni"
+					},
+					{
+						"percorso": [
+							"attiOrganiDiValutazione",
+							"altriAttiOrganismoAnalogo"
+						],
+						"etichetta": null
+					}
+				]
+			},
+			"colonne": [
+				{
+					"nome": "TIPO_DOCUMENTO",
+					"tipo": "etichetta"
+				},
+				{
+					"nome": "DATA_PUBBLICAZIONE",
+					"campo": [
+						"dataPubblicazione"
+					],
+					"tipo": "data"
+				},
+				{
+					"nome": "DOCUMENTO",
+					"campo": [
+						"documento"
+					],
+					"tipo": "testo"
+				}
+			]
+		},
+		{
+			"modello": "art.31-or",
+			"obbligo": "art_31",
+			"versione": "1.0",
+			"nome": "Atti degli organi di revisione",
+			"file": "art.31-or-YYYYMMDD-YYYYMMDD.v1.0.csv",
+			"impronta": "41ea5f6dbc5e2c2aa776bc359ba970cb383e8abb6c3adcae9074ed10d2c9df9f",
+			"fonte": {
+				"titolo": "ANAC, Guida Online del Portale Servizi, modello CSV degli atti degli organi di revisione, schema art. 31 d.lgs. 33/2013, v1.0",
+				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/csv/art.31-or-YYYYMMDD-YYYYMMDD.v1.0.csv",
+				"pagina": "https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.31/",
+				"consultato_il": "2026-12-18",
+				"sha256": "41ea5f6dbc5e2c2aa776bc359ba970cb383e8abb6c3adcae9074ed10d2c9df9f"
+			},
+			"righe": {
+				"oggetti": [
+					{
+						"percorso": [
+							"attiOrganiDiRevisione",
+							"relazioneBilancioDiPrevisione"
+						],
+						"etichetta": "Relazione amministrativa e contabile al bilancio di previsione o budget e alle relative variazioni"
+					},
+					{
+						"percorso": [
+							"attiOrganiDiRevisione",
+							"relazioneContoConsuntivo"
+						],
+						"etichetta": "Relazioni amministrativa e contabile al conto consuntivo o al bilancio di esercizio"
+					}
+				]
+			},
+			"colonne": [
+				{
+					"nome": "TIPO_DOCUMENTO",
+					"tipo": "etichetta"
+				},
+				{
+					"nome": "DATA_PUBBLICAZIONE",
+					"campo": [
+						"dataPubblicazione"
+					],
+					"tipo": "data"
+				},
+				{
+					"nome": "DOCUMENTO",
+					"campo": [
+						"documento"
+					],
+					"tipo": "testo"
+				}
+			]
+		},
+		{
+			"modello": "art.31-cc",
+			"obbligo": "art_31",
+			"versione": "1.0",
+			"nome": "Rilievi della Corte dei conti",
+			"file": "art.31-cc-YYYYMMDD-YYYYMMDD.v1.0.csv",
+			"impronta": "8e1e027ff58fb9e3fa700bd9db934ddb6ff4aed1b46683556e55e1e146e0f72c",
+			"fonte": {
+				"titolo": "ANAC, Guida Online del Portale Servizi, modello CSV dei rilievi della Corte dei conti, schema art. 31 d.lgs. 33/2013, v1.0",
+				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/csv/art.31-cc-YYYYMMDD-YYYYMMDD.v1.0.csv",
+				"pagina": "https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.31/",
+				"consultato_il": "2026-12-18",
+				"sha256": "8e1e027ff58fb9e3fa700bd9db934ddb6ff4aed1b46683556e55e1e146e0f72c"
+			},
+			"righe": {
+				"elenco": [
+					"attiOrganiDiControllo",
+					"rilieviCorteDeiConti"
+				]
+			},
+			"colonne": [
+				{
+					"nome": "DATA_PUBBLICAZIONE",
+					"campo": [
+						"dataPubblicazione"
+					],
+					"tipo": "data"
+				},
+				{
+					"nome": "OGGETTO",
+					"campo": [
+						"oggetto"
+					],
+					"tipo": "testo"
+				},
+				{
+					"nome": "DOCUMENTO",
+					"campo": [
+						"documento"
+					],
+					"tipo": "testo"
+				}
+			]
+		},
+		{
+			"modello": "art.13-org",
+			"obbligo": "art_13",
+			"versione": "1.0",
+			"nome": "Organigramma",
+			"file": "art.13-org-YYYYMMDD-YYYYMMDD.v1.0.csv",
+			"impronta": "3ab742946e96c3cc085ad8a9ac2fd5b60c3fc544f6dc637d54b4f29007c8dd6f",
+			"fonte": {
+				"titolo": "ANAC, Guida Online del Portale Servizi, modello CSV dell'organigramma, schema art. 13 d.lgs. 33/2013, v1.0",
+				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/csv/art.13-org-YYYYMMDD-YYYYMMDD.v1.0.csv",
+				"pagina": "https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.13/",
+				"consultato_il": "2026-12-18",
+				"sha256": "3ab742946e96c3cc085ad8a9ac2fd5b60c3fc544f6dc637d54b4f29007c8dd6f"
+			},
+			"righe": {
+				"oggetti": [
+					{
+						"percorso": [
+							"orgPubblicheAmministrazioni",
+							"organigramma"
+						]
+					},
+					{
+						"percorso": [
+							"orgOrdiniCollegi",
+							"organigramma"
+						]
+					}
+				]
+			},
+			"colonne": [
+				{
+					"nome": "ORGANIGRAMMA",
+					"campo": [],
+					"tipo": "testo"
+				}
+			]
+		},
+		{
+			"modello": "art.13-rif",
+			"obbligo": "art_13",
+			"versione": "1.0",
+			"nome": "Recapiti",
+			"file": "art.13-rif-YYYYMMDD-YYYYMMDD.v1.0.csv",
+			"impronta": "f8a842ff9c572a2788a126055037e2ebc571de25f97029e69daf0ecf925679e6",
+			"fonte": {
+				"titolo": "ANAC, Guida Online del Portale Servizi, modello CSV dei recapiti, schema art. 13 d.lgs. 33/2013, v1.0",
+				"indirizzo": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/csv/art.13-rif-YYYYMMDD-YYYYMMDD.v1.0.csv",
+				"pagina": "https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.13/",
+				"consultato_il": "2026-12-18",
+				"sha256": "f8a842ff9c572a2788a126055037e2ebc571de25f97029e69daf0ecf925679e6"
+			},
+			"righe": {
+				"oggetti": [
+					{
+						"percorso": [
+							"orgOrdiniCollegi",
+							"contatti"
+						]
+					}
+				]
+			},
+			"colonne": [
+				{
+					"nome": "RECAPITO_TELEFONICO",
+					"campo": [
+						"recapitoTelefonico"
+					],
+					"tipo": "testo"
+				},
+				{
+					"nome": "POSTA_ELETTRONICA_ORDINARIA",
+					"campo": [
+						"postaElettronicaOrdinaria"
+					],
+					"tipo": "testo"
+				},
+				{
+					"nome": "POSTA_ELETTRONICA_CERTIFICATA",
+					"campo": [
+						"postaElettronicaCertificata"
+					],
+					"tipo": "testo"
+				}
+			]
+		}
+	]
+}
