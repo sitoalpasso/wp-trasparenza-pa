@@ -43,7 +43,13 @@ visione d'insieme e si aggiorna nello stesso commit che introduce un dato nuovo.
 
 **3. I file generati**: gli export in formato aperto e l'`at_map`, prodotti dal sistema
 con nomi che contengono date, versione e codice della sottosezione. Si rigenerano dai
-dati: non sono mai l'unica copia di niente.
+dati: non sono mai l'unica copia di niente. L'`at_map` si scrive dalla corrispondenza
+`dati/at-map/at-map.json` (voce del modello dell'Autorità, voce dell'albero, con la fonte e
+l'impronta dello schema) e dallo schema ufficiale accanto, `urlmap-v2.0.schema.json`, che sta
+fuori da `schemas/` perché non è lo schema di un dato su modulo. Le sole cose conservate
+sono l'impronta del contenuto con il giorno in cui è cambiato
+(`trasparenza_pa_data_at_map`) e la scelta della riga ATmap (`trasparenza_pa_riga_atmap`,
+cambiata solo dalla schermata "Mappa dei link", con traccia `riga_atmap` nel registro).
 
 ## Le risposte alle domande di controllo
 

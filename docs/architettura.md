@@ -106,7 +106,9 @@ viene segnalato.
 | `SchermataRitiro` | Le versioni pubblicate, con il ritiro motivato da chi valida: permesso, nonce della copia, prima il registro poi la cancellazione verificata | TRASP-21 (riga T-201) |
 | `VerificaRinvii` | Affida i rinvii validi al verificatore di core con l'intervallo di un giorno e toglie gli altri, al salvataggio e all'apertura della schermata dei rinvii; esito dell'ultimo controllo e voci da guardare (T-163..T-166) | TRASP-25 |
 | `Esportazione` | Denominazione dei file a date e versione, con l'indirizzo stabile dell'ultima versione | TRASP-21 |
-| `AtMap` | Genera il file at_map con l'URL di ogni nodo, valido contro lo schema ufficiale; riga ATmap nel robots solo se attivata | TRASP-22, TRASP-23 |
+| `AtMap` | Genera il file at_map dalla corrispondenza in `dati/at-map/` con l'URL di ogni voce del modello, lo controlla contro lo schema ufficiale e lo serve solo se valido; data dal cambio del contenuto; riga ATmap nel robots solo se attivata; avvisi in bacheca | TRASP-22, TRASP-23 (righe T-203..T-206) |
+| `CartellaSito` | La cartella del server che risponde all'indirizzo principale del sito, anche con WordPress in una sottocartella: lì si cercano `robots.txt` e `at_map.json` veri | TRASP-03, TRASP-22 (riga T-208) |
+| `SchermataMappaLink` | Indirizzo e stato della mappa; accende o spegne la riga ATmap con permesso, nonce, registro e controllo del conflitto | TRASP-23 (riga T-207) |
 | `AccessoCivico` | Modulo di richiesta, destinatario e titolare del potere sostitutivo, registro delle richieste | TRASP-12 |
 | `ControlloPreventivo` | Passaggio obbligato sui dati personali prima della pubblicazione | TRASP-16 |
 | `AvvisoPdf` | Avviso euristico sui PDF sospetti al caricamento | TRASP-15 |

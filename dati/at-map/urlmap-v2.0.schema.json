@@ -1,0 +1,695 @@
+﻿{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://guida-servizi.anticorruzione.it/help/trasparenza/sitemap/schemas/urlmap-v2.0.schema.json",
+    "title": "Mappa degli URL della sezione Amministrazione Trasparente",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "data_ultima_modifica": {
+            "$comment": "Data di ultima modifica del file",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Data"
+        },
+        "amministrazione_trasparente": {
+            "$comment": "Amministrazione Trasparente",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "disposizioni_generali": {
+            "$comment": "Disposizioni Generali",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "atti_generali": {
+            "$comment": "Atti generali",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "piao_yyyy": {
+            "$comment": "PIAO YYYY",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "organizzazione": {
+            "$comment": "Organizzazione",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_politici": {
+            "$comment": "Titolari di incarichi politici, di amministrazione, di direzione o di governo",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "telefono_e_posta_elettronica": {
+            "$comment": "Telefono e posta elettronica",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "sanzioni_mancata_comunicazione_dati_org": {
+            "$comment": "Sanzioni per mancata comunicazione dei dati org",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "articolazione_uffici": {
+            "$comment": "Articolazione degli uffici",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "consulenti_collaboratori": {
+            "$comment": "Consulenti e collaboratori",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_collaborazione_consulenza": {
+            "$comment": "Titolari di incarichi di collaborazione e consulenza",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "personale": {
+            "$comment": "Personale",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "sanzioni_mancata_comunicazione_dati_pers": {
+            "$comment": "Sanzioni per mancata comunicazione dei dati pers",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_dirigenziali": {
+            "$comment": "Titolari di incarichi dirigenziali amministrativi di vertice",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dirigenti_cessati": {
+            "$comment": "Dirigenti cessati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "posizioni_organizzative": {
+            "$comment": "Posizioni organizzative",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dotazione_organica": {
+            "$comment": "Dotazione organica",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "tassi_di_assenza": {
+            "$comment": "Tassi di assenza",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "incarichi_conferiti_e_autorizzati_ai_dipendenti": {
+            "$comment": "Incarichi conferiti e autorizzati ai dipendenti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "contrattazione_collettiva": {
+            "$comment": "Contrattazione collettiva",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "contrattazione_integrativa": {
+            "$comment": "Contrattazione integrativa",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "oiv": {
+            "$comment": "OIV",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "bandi_di_concorso": {
+            "$comment": "Bandi di concorso",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "bandi_di_concorso_l2": {
+            "$comment": "Bandi di concorso livello 2",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "performance": {
+            "$comment": "Performance",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "performance_l2": {
+            "$comment": "Performance livello 2",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "ammontare_complessivo_dei_premi": {
+            "$comment": "Ammontare complessivo dei premi",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dati_relativi_ai_premi": {
+            "$comment": "Dati relativi ai premi",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "enti_controllati": {
+            "$comment": "Enti controllati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "enti_pubblici_vigilati": {
+            "$comment": "Enti pubblici vigilati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "societa_partecipate": {
+            "$comment": "Societa' partecipate",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "enti_diritto_privato_controllati": {
+            "$comment": "Enti di diritto privato controllati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "rappresentazione_grafica": {
+            "$comment": "Rappresentazione grafica",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "attivita_e_procedimenti": {
+            "$comment": "Attivita' e procedimenti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "tipologie_di_procedimento": {
+            "$comment": "Tipologie di procedimento",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dichiarazioni_sostitutive": {
+            "$comment": "Dichiarazioni sostitutive e acquisizione di ufficio dei dati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "provvedimenti": {
+            "$comment": "Provvedimenti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "provvedimenti_organo_indirizzo_politico": {
+            "$comment": "Provvedimenti organo di indirizzo politico",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "provvedimenti_dirigenti_amministrativi": {
+            "$comment": "Provvedimenti dirigenti amministrativi",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "bandi_gara_e_contratti": {
+            "$comment": "Bandi di gara e contratti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "sovvenzioni": {
+            "$comment": "Sovvenzioni, contributi, sussidi, vantaggi economici",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "criteri_e_modalita": {
+            "$comment": "Criteri e modalita'",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "atti_di_concessione": {
+            "$comment": "Atti di concessione",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "bilanci": {
+            "$comment": "Bilanci",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "bilancio_preventivo_e_consuntivo": {
+            "$comment": "Bilancio preventivo e consuntivo",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "piano_indicatori_e_bilancio": {
+            "$comment": "Piano degli indicatori e dei risultati attesi di bilancio",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "beni_immobili": {
+            "$comment": "Beni immobili e gestione patrimonio",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "patrimonio_immobiliare": {
+            "$comment": "Patrimonio immobiliare",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "canoni_locazione_o_affitto": {
+            "$comment": "Canoni di locazione o affitto",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "controlli_e_rilievi": {
+            "$comment": "Controlli e rilievi sull'amministrazione",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "organismi_indipendenti_valutazione": {
+            "$comment": "Organismi indipendenti di valutazione, nuclei di valutazione o altri organismi con funzioni analoghe",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "corte_dei_conti": {
+            "$comment": "Corte dei conti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "organi_revisione_amministrativa_e_contabile": {
+            "$comment": "Organi di revisione amministrativa e contabile",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "servizi_erogati": {
+            "$comment": "Servizi erogati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "servizi_e_standard_di_qualita": {
+            "$comment": "Carta dei servizi e standard di qualita'",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "class_action": {
+            "$comment": "Class action",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "costi_contabilizzati": {
+            "$comment": "Costi contabilizzati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "liste_di_attesa": {
+            "$comment": "Liste di attesa",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "servizi_in_rete": {
+            "$comment": "Servizi in rete",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "pagamenti": {
+            "$comment": "Pagamenti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dati_sui_pagamenti": {
+            "$comment": "Dati sui pagamenti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "tempestivita_dei_pagamenti": {
+            "$comment": "Indicatore di tempestivita' dei pagamenti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "pagamenti_informatici": {
+            "$comment": "Pagamenti informatici",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "opere_pubbliche": {
+            "$comment": "Opere pubbliche",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "nuclei_di_valutazione": {
+            "$comment": "Nuclei di valutazione e verifica degli investimenti pubblici",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "atti_programmazione_opere_pubbliche": {
+            "$comment": "Atti di programmazione delle opere pubbliche",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "tempi_costi_opere_pubbliche": {
+            "$comment": "Tempi costi e indicatori di realizzazione delle opere pubbliche",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "pianificazione_governo_territorio": {
+            "$comment": "Pianificazione e governo del territorio",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "informazioni_ambientali": {
+            "$comment": "Informazioni ambientali",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "strutture_sanitarie_accreditate": {
+            "$comment": "Strutture sanitarie accreditate",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "interventi_straordinari": {
+            "$comment": "Interventi straordinari e di emergenza",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "altri_contenuti": {
+            "$comment": "Altri contenuti",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "prevenzione_della_corruzione": {
+            "$comment": "Prevenzione della Corruzione",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "accessibilita_e_catalogo_dati": {
+            "$comment": "Accessibilita' e Catalogo dei dati, metadati e banche dati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "accesso_civico": {
+            "$comment": "Accesso civico",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dati_ulteriori": {
+            "$comment": "Dati ulteriori",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "societa_trasparente": {
+            "$comment": "Societa' Trasparente",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "piano_triennale_prevenzione_corruzione_e_trasparenza": {
+            "$comment": "Piano triennale per la prevenzione della corruzione e della trasparenza/MOG 231",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_dirigenziali_non_generali": {
+            "$comment": "Titolari di incarichi dirigenziali (dirigenti non generali)",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "selezione_del_personale": {
+            "$comment": "Selezione del personale",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "reclutamento_del_personale": {
+            "$comment": "Reclutamento del personale",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "bilancio": {
+            "$comment": "Bilancio",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "organo_controllo_oiv": {
+            "$comment": "Organo di controllo che svolge le funzioni di OIV",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "IBAN_e_pagamenti_informatici": {
+            "$comment": "IBAN e pagamenti informatici",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "piano_triennale_prevenzione_corruzione_e_trasparenza": {
+            "$comment": "Piano triennale per la prevenzione della corruzione e della trasparenza",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "oneri_informativi": {
+            "$comment": "Oneri informativi per cittadini e imprese",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_politici": {
+            "$comment": "Titolari di incarichi politici",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_amministrazione": {
+            "$comment": "Titolari di incarichi di amministrazione, di direzione o di governo",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_amministrazione_cessati": {
+            "$comment": "Titolari di incarichi di amministrazione, di direzione o di governo cessati dall'incarico",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "gruppi_consiliari": {
+            "$comment": "Rendiconti gruppi consiliari regionali o provinciali",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "incarichi_amministrativi_di_vertice": {
+            "$comment": "Incarichi amministrativi di vertice",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_dirigenziali": {
+            "$comment": "Titolari di incarichi dirigenziali",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "titolari_incarichi_dirigenziali_cessati": {
+            "$comment": "Titolari di incarichi dirigenziali cessati dall'incarico",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "posizioni_organizzative_non_dirigenziali": {
+            "$comment": "Posizioni organizzative non destinatarie di incarichi dirigenziali",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "personale_non_indeterminato": {
+            "$comment": "Personale non a tempo indeterminato",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "provvedimenti_organi_indirizzo": {
+            "$comment": "Provvedimenti organi di indirizzo",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "controlli_attivita_economiche": {
+            "$comment": "Controlli sulle attività economiche",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "controlli_attivita_amministrative": {
+            "$comment": "Controlli sull'attività amministrativa",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "piano_indicatori_e_bilancio": {
+            "$comment": "Piano degli indicatori e dei risultati attesi di bilancio",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "organi_controllo": {
+            "$comment": "Organi di controllo o altri con funzioni analoghe comunque denominati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "servizi_utenti_esterni": {
+            "$comment": "Servizi resi ad utenti esterni ove ve ne siano e non agli associati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "pagamenti_amministrazione": {
+            "$comment": "Pagamenti dell'amministrazione",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "dati_sui_pagamenti_servizio_sanitario": {
+            "$comment": "Dati sui pagamenti del servizio sanitario nazionale",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        },
+        "accessibilita_e_catalogo_dati": {
+            "$comment": "Accessibilita' e Catalogo dei dati, metadati e banche dati",
+            "$ref": "https://guida-servizi.anticorruzione.it/help/trasparenza/schemi/json/commons-v1.0.schema.json#/definitions/Url"
+        }
+    },
+    "oneOf": [
+        {
+            "required": [
+                "$schema",
+                "data_ultima_modifica",
+                "amministrazione_trasparente",
+                "disposizioni_generali",
+                "atti_generali",
+                "piao_yyyy",
+                "organizzazione",
+                "titolari_incarichi_politici",
+                "telefono_e_posta_elettronica",
+                "sanzioni_mancata_comunicazione_dati_org",
+                "articolazione_uffici",
+                "consulenti_collaboratori",
+                "titolari_incarichi_collaborazione_consulenza",
+                "personale",
+                "titolari_incarichi_dirigenziali",
+                "dirigenti_cessati",
+                "sanzioni_mancata_comunicazione_dati_pers",
+                "posizioni_organizzative",
+                "dotazione_organica",
+                "personale_non_indeterminato",
+                "tassi_di_assenza",
+                "incarichi_conferiti_e_autorizzati_ai_dipendenti",
+                "contrattazione_collettiva",
+                "contrattazione_integrativa",
+                "oiv",
+                "bandi_di_concorso",
+                "performance",
+                "ammontare_complessivo_dei_premi",
+                "dati_relativi_ai_premi",
+                "enti_controllati",
+                "enti_pubblici_vigilati",
+                "societa_partecipate",
+                "enti_diritto_privato_controllati",
+                "rappresentazione_grafica",
+                "attivita_e_procedimenti",
+                "tipologie_di_procedimento",
+                "dichiarazioni_sostitutive",
+                "provvedimenti",
+                "provvedimenti_organo_indirizzo_politico",
+                "provvedimenti_dirigenti_amministrativi",
+                "bandi_gara_e_contratti",
+                "sovvenzioni",
+                "criteri_e_modalita",
+                "atti_di_concessione",
+                "bilanci",
+                "bilancio_preventivo_e_consuntivo",
+                "piano_indicatori_e_bilancio",
+                "beni_immobili",
+                "patrimonio_immobiliare",
+                "canoni_locazione_o_affitto",
+                "controlli_e_rilievi",
+                "organismi_indipendenti_valutazione",
+                "corte_dei_conti",
+                "organi_revisione_amministrativa_e_contabile",
+                "servizi_erogati",
+                "servizi_e_standard_di_qualita",
+                "class_action",
+                "costi_contabilizzati",
+                "liste_di_attesa",
+                "servizi_in_rete",
+                "pagamenti",
+                "dati_sui_pagamenti",
+                "tempestivita_dei_pagamenti",
+                "pagamenti_informatici",
+                "opere_pubbliche",
+                "nuclei_di_valutazione",
+                "atti_programmazione_opere_pubbliche",
+                "tempi_costi_opere_pubbliche",
+                "pianificazione_governo_territorio",
+                "informazioni_ambientali",
+                "strutture_sanitarie_accreditate",
+                "interventi_straordinari",
+                "altri_contenuti",
+                "prevenzione_della_corruzione",
+                "accessibilita_e_catalogo_dati",
+                "accesso_civico",
+                "dati_ulteriori"
+            ]
+        },
+        {
+            "required": [
+                "$schema",
+                "data_ultima_modifica",
+                "societa_trasparente",
+                "disposizioni_generali",
+                "atti_generali",
+                "piano_triennale_prevenzione_corruzione_e_trasparenza",
+                "organizzazione",
+                "titolari_incarichi_politici",
+                "telefono_e_posta_elettronica",
+                "sanzioni_mancata_comunicazione_dati_org",
+                "articolazione_uffici",
+                "consulenti_collaboratori",
+                "titolari_incarichi_collaborazione_consulenza",
+                "personale",
+                "titolari_incarichi_dirigenziali",
+                "titolari_incarichi_dirigenziali_non_generali",
+                "dirigenti_cessati",
+                "dotazione_organica",
+                "tassi_di_assenza",
+                "incarichi_conferiti_e_autorizzati_ai_dipendenti",
+                "contrattazione_collettiva",
+                "contrattazione_integrativa",
+                "selezione_del_personale",
+                "reclutamento_del_personale",
+                "performance",
+                "ammontare_complessivo_dei_premi",
+                "enti_controllati",
+                "societa_partecipate",
+                "enti_diritto_privato_controllati",
+                "rappresentazione_grafica",
+                "attivita_e_procedimenti",
+                "tipologie_di_procedimento",
+                "bandi_gara_e_contratti",
+                "sovvenzioni",
+                "criteri_e_modalita",
+                "atti_di_concessione",
+                "bilanci",
+                "bilancio",
+                "provvedimenti",
+                "beni_immobili",
+                "patrimonio_immobiliare",
+                "canoni_locazione_o_affitto",
+                "controlli_e_rilievi",
+                "organo_controllo_oiv",
+                "organi_revisione_amministrativa_e_contabile",
+                "corte_dei_conti",
+                "servizi_erogati",
+                "servizi_e_standard_di_qualita",
+                "class_action",
+                "costi_contabilizzati",
+                "liste_di_attesa",
+                "servizi_in_rete",
+                "pagamenti",
+                "dati_sui_pagamenti",
+                "tempestivita_dei_pagamenti",
+                "IBAN_e_pagamenti_informatici",
+                "opere_pubbliche",
+                "atti_programmazione_opere_pubbliche",
+                "tempi_costi_opere_pubbliche",
+                "informazioni_ambientali",
+                "altri_contenuti",
+                "prevenzione_della_corruzione",
+                "accessibilita_e_catalogo_dati",
+                "accesso_civico",
+                "dati_ulteriori"
+            ]
+        },
+        {
+            "required": [
+                "$schema",
+                "data_ultima_modifica",
+                "amministrazione_trasparente",
+                "attivita_e_procedimenti",
+                "tipologie_di_procedimento",
+                "bandi_gara_e_contratti",
+                "sovvenzioni",
+                "criteri_e_modalita",
+                "atti_di_concessione",
+                "bilanci",
+                "servizi_erogati",
+                "servizi_e_standard_di_qualita",
+                "class_action",
+                "costi_contabilizzati",
+                "pagamenti",
+                "IBAN_e_pagamenti_informatici",
+                "opere_pubbliche",
+                "atti_programmazione_opere_pubbliche",
+                "tempi_costi_opere_pubbliche",
+                "informazioni_ambientali",
+                "altri_contenuti",
+                "accesso_civico",
+                "dati_ulteriori"
+            ]
+        },
+        {
+            "required": [
+                "$schema",
+                "data_ultima_modifica",
+                "amministrazione_trasparente",
+                "disposizioni_generali",
+                "piano_triennale_prevenzione_corruzione_e_trasparenza",
+                "atti_generali",
+                "oneri_informativi",
+                "organizzazione",
+                "articolazione_uffici",
+                "titolari_incarichi_politici",
+                "titolari_incarichi_amministrazione",
+                "titolari_incarichi_amministrazione_cessati",
+                "sanzioni_mancata_comunicazione_dati_org",
+                "gruppi_consiliari",
+                "consulenti_collaboratori",
+                "titolari_incarichi_collaborazione_consulenza",
+                "personale",
+                "incarichi_amministrativi_di_vertice",
+                "titolari_incarichi_dirigenziali",
+                "titolari_incarichi_dirigenziali_cessati",
+                "sanzioni_mancata_comunicazione_dati_pers",
+                "posizioni_organizzative_non_dirigenziali",
+                "dotazione_organica",
+                "personale_non_indeterminato",
+                "tassi_di_assenza",
+                "incarichi_conferiti_e_autorizzati_ai_dipendenti",
+                "contrattazione_collettiva",
+                "contrattazione_integrativa",
+                "oiv",
+                "bandi_di_concorso",
+                "bandi_di_concorso_l2",
+                "performance",
+                "performance_l2",
+                "enti_controllati",
+                "enti_pubblici_vigilati",
+                "societa_partecipate",
+                "enti_diritto_privato_controllati",
+                "rappresentazione_grafica",
+                "attivita_e_procedimenti",
+                "tipologie_di_procedimento",
+                "dichiarazioni_sostitutive",
+                "provvedimenti",
+                "provvedimenti_organi_indirizzo",
+                "provvedimenti_dirigenti_amministrativi",
+                "controlli_attivita_economiche",
+                "controlli_attivita_amministrative",
+                "bandi_gara_e_contratti",
+                "sovvenzioni",
+                "criteri_e_modalita",
+                "atti_di_concessione",
+                "bilanci",
+                "bilancio_preventivo_e_consuntivo",
+                "piano_indicatori_e_bilancio",
+                "beni_immobili",
+                "patrimonio_immobiliare",
+                "canoni_locazione_o_affitto",
+                "controlli_e_rilievi",
+                "organi_controllo",
+                "organi_revisione_amministrativa_e_contabile",
+                "corte_dei_conti",
+                "servizi_erogati",
+                "servizi_utenti_esterni",
+                "pagamenti_amministrazione",
+                "dati_sui_pagamenti",
+                "dati_sui_pagamenti_servizio_sanitario",
+                "tempestivita_dei_pagamenti",
+                "pagamenti_informatici",
+                "opere_pubbliche",
+                "nuclei_di_valutazione",
+                "atti_programmazione_opere_pubbliche",
+                "tempi_costi_opere_pubbliche",
+                "pianificazione_governo_territorio",
+                "informazioni_ambientali",
+                "strutture_sanitarie_accreditate",
+                "interventi_straordinari",
+                "altri_contenuti",
+                "prevenzione_della_corruzione",
+                "accesso_civico",
+                "accessibilita_e_catalogo_dati",
+                "dati_ulteriori"
+            ]
+        }
+    ]
+}

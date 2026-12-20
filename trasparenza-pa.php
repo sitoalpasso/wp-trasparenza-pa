@@ -3,7 +3,7 @@
  * Plugin Name:       Trasparenza PA
  * Plugin URI:        https://github.com/sitoalpasso/wp-trasparenza-pa
  * Description:       Obblighi di pubblicazione della sezione Amministrazione trasparente come dati strutturati conformi agli schemi standard.
- * Version:           0.4.0-alpha
+ * Version:           0.5.0-alpha
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  conformita-core
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Versione del componente.
  */
-const VERSIONE = '0.4.0-alpha';
+const VERSIONE = '0.5.0-alpha';
 
 /**
  * Versione minima di WordPress dichiarata.
@@ -136,6 +136,11 @@ const FILE_CORRISPONDENZE_CSV = __DIR__ . '/schemas/csv/corrispondenze.json';
  */
 const FILE_NOMI = __DIR__ . '/dati/nomi-file.json';
 
+/**
+ * Corrispondenza fra le voci del modello della mappa dei link dell'Autorita e le voci dell'albero.
+ */
+const FILE_AT_MAP = __DIR__ . '/dati/at-map/at-map.json';
+
 /*
  * La libreria di validazione, nella copia con i nomi prefissati. Se manca, il
  * motore degli schemi lo dice al primo uso invece di fermare il sito.
@@ -193,6 +198,9 @@ require_once __DIR__ . '/src/class-copie.php';
 require_once __DIR__ . '/src/class-file-pubblici.php';
 require_once __DIR__ . '/src/class-indirizzi-file.php';
 require_once __DIR__ . '/src/class-schermata-ritiro.php';
+require_once __DIR__ . '/src/class-cartella-sito.php';
+require_once __DIR__ . '/src/class-at-map.php';
+require_once __DIR__ . '/src/class-schermata-mappa-link.php';
 require_once __DIR__ . '/src/class-conservazione-scaduti.php';
 require_once __DIR__ . '/src/class-controllo-preventivo.php';
 
@@ -225,6 +233,8 @@ ConservazioneScaduti::aggancia();
 DatiPubblici::aggancia();
 IndirizziFile::aggancia();
 SchermataRitiro::aggancia();
+AtMap::aggancia();
+SchermataMappaLink::aggancia();
 ControlloPreventivo::aggancia();
 
 add_action( 'init', array( Permessi::class, 'da_init' ) );

@@ -43,7 +43,7 @@ final class ControlloRobots {
 	 *
 	 * @internal Per le prove.
 	 *
-	 * @param string|null $file Percorso, nullo per quello nella cartella di WordPress.
+	 * @param string|null $file Percorso, nullo per quello nella cartella che risponde alla radice del sito.
 	 */
 	public static function fissa_file( ?string $file ): void {
 		self::$file = $file;
@@ -158,7 +158,7 @@ final class ControlloRobots {
 	/**
 	 * Il testo del file che il sito manda ai motori.
 	 *
-	 * Il file vero nella cartella di WordPress, se c'e: il server manda quello.
+	 * Il file vero nella cartella che risponde alla radice del sito, se c'e: il server manda quello.
 	 * Altrimenti il file che WordPress costruisce in `do_robots()`, con il suo
 	 * filtro. L'azione `do_robotstxt` non si lancia: chi la usa lo fa per
 	 * rispondere alla richiesta del file, e puo mandare intestazioni o chiudere
@@ -167,7 +167,7 @@ final class ControlloRobots {
 	 * @return string|WP_Error
 	 */
 	public static function testo() {
-		$file = self::$file ?? ABSPATH . 'robots.txt';
+		$file = self::$file ?? CartellaSito::percorso() . 'robots.txt';
 
 		if ( file_exists( $file ) ) {
 			$testo = is_file( $file ) && is_readable( $file ) ? file_get_contents( $file ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale.

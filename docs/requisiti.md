@@ -161,8 +161,8 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
 | TRASP-20 | da fare | Formato aperto, niente PDF da scansione | specifiche tecniche ANAC |
 | TRASP-21 | fatto | Nomi dei file con le date, ultima versione e versioni precedenti | Guida ANAC, pagina Amministrazione trasparente e pagine degli schemi (rilette il 19/12/2026) |
-| TRASP-22 | da fare | File at_map validato | specifiche tecniche ANAC |
-| TRASP-23 | da fare | Direttiva ATmap nel robots, opzionale | specifiche tecniche ANAC (raccomandazione) |
+| TRASP-22 | fatto | File at_map validato | Guida ANAC, "La mappa dei link della sezione AT", e schema urlmap 2.0 (riletti il 20/12/2026) |
+| TRASP-23 | fatto | Direttiva ATmap nel robots, opzionale | Guida ANAC, stessa pagina (raccomandazione, riletta il 20/12/2026) |
 | TRASP-24 | da fare | HTTPS ovunque, senza filtri | specifiche tecniche ANAC |
 | TRASP-25 | fatto | Rinvii tracciati e verificati | art. 9-bis, d.l. 19/2026 conv. l. 50/2026, art. 8 |
 | TRASP-26 | fatto | Schemi versionati con la data ANAC | delibere ANAC 495/2024, 481/2025 |

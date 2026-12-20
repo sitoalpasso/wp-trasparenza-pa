@@ -80,9 +80,9 @@ sei settimane di calendario. Il punto 1 da solo richiede due settimane e mezza.
 
 - **Istruzioni operative ANAC sugli stati editoriali**: citate a memoria. Se la
   rilettura cambia i nomi o il numero degli stati, la PR 1b si adegua prima del codice.
-- **Schema ufficiale di `at_map`**: lo schema non ammette chiavi in più. Il nodo
-  dell'art. 23-bis resta fuori finché lo schema non lo prevede (riga TRASP-22 del
-  collaudo).
+- **Schema ufficiale di `at_map`**: lo schema non ammette chiavi in più. Superato il
+  20/12/2026: lo schema 2.0 prevede il nodo dell'art. 23-bis (scheda
+  `mappa-dei-link.md`).
 - **Seconda consegna**: era prevista a metà dicembre. Con questo piano la trasparenza
   arriva completa fra cinque e sei settimane, cioè fra la fine di gennaio e i primi di
   febbraio 2027. Prima di allora si può consegnare in prova quello che c'è, con i limiti
