@@ -76,9 +76,11 @@ identificazione (TRASP-02). Nessun noindex, nessun blocco nel robots, pagine in 
 - Tutto ciò che si pubblica è in **formato aperto** riutilizzabile (JSON, CSV, XML,
   PDF accessibile); vietati i PDF fatti di scansioni (TRASP-07, TRASP-20). L'export
   dichiara le condizioni di riutilizzo come parametro configurabile.
-- I file generati hanno **nomi parlanti** che contengono anno, data di prima
-  pubblicazione, data di ultima modifica e codice della sottosezione, nella forma
-  suggerita da ANAC, per esempio `art.31-cc-20260101-20260817.v1.0.csv` (TRASP-21).
+- I file generati hanno **nomi parlanti** che contengono l'obbligo, la data di prima
+  pubblicazione e la data di ultima modifica, nella forma degli indirizzi della Guida
+  ANAC, per esempio `art.31-20260101-20260817.csv` (per l'art. 13 in CSV anche il codice
+  del modello, `art.13-org-...`); l'ultima versione ha anche un nome fisso,
+  `art.31-latest.csv`, e le versioni precedenti restano raggiungibili (TRASP-21).
 
 ### Collegamenti invece di duplicati (TRASP-11, TRASP-22, TRASP-23, TRASP-25, TRASP-29)
 
@@ -158,7 +160,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-18 | da fare | Sottosezione accessibilità | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7; l. 4/2004, art. 3-quater |
 | TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
 | TRASP-20 | da fare | Formato aperto, niente PDF da scansione | specifiche tecniche ANAC |
-| TRASP-21 | da fare | Nomi dei file con date e versione | specifiche tecniche ANAC |
+| TRASP-21 | fatto | Nomi dei file con le date, ultima versione e versioni precedenti | Guida ANAC, pagina Amministrazione trasparente e pagine degli schemi (rilette il 19/12/2026) |
 | TRASP-22 | da fare | File at_map validato | specifiche tecniche ANAC |
 | TRASP-23 | da fare | Direttiva ATmap nel robots, opzionale | specifiche tecniche ANAC (raccomandazione) |
 | TRASP-24 | da fare | HTTPS ovunque, senza filtri | specifiche tecniche ANAC |

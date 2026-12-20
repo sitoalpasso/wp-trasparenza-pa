@@ -352,7 +352,8 @@ final class StatoDato {
 			return self::lettura_fallita();
 		}
 
-		$impronta = SchedaVoce::impronta( $testo );
+		$impronta  = SchedaVoce::impronta( $testo );
+		$preparata = null;
 
 		if ( in_array( $scelto, self::CONFORMI, true ) ) {
 			$conforme = self::conforme( $id, $testo, $impronta );
@@ -364,6 +365,43 @@ final class StatoDato {
 			if ( ! $conforme ) {
 				return self::esito( 'difforme', __( 'Stato del dato non salvato: un dato validato o pubblicabile provvisoriamente deve rispettare lo schema, e questo dato non lo rispetta o non è ancora stato controllato. Correggerlo e salvarlo, poi riprovare.', 'trasparenza-pa' ) );
 			}
+
+			// La versione che si pubblica si conserva: prima si controlla che il suo nome non sia gia usato.
+			$obbligo = self::unico( $id, SchedaVoce::META_OBBLIGO );
+
+			if ( is_wp_error( $obbligo ) ) {
+				return self::lettura_fallita();
+			}
+
+			$preparata = FilePubblici::prepara( $id, $obbligo, $versione, $testo );
+
+			if ( is_wp_error( $preparata ) && 'trasparenza_nome_doppio' === $preparata->get_error_code() ) {
+				/* translators: %s: motivo. */
+				return self::esito( 'nome', sprintf( __( 'Stato del dato non salvato: %s', 'trasparenza-pa' ), $preparata->get_error_message() ) );
+			}
+
+			if ( is_wp_error( $preparata ) ) {
+				return self::lettura_fallita();
+			}
+		}
+
+		$dettagli   = array(
+			'prima'    => $attuale['stato'],
+			'dopo'     => $scelto,
+			'motivo'   => $motivo,
+			'versione' => $versione,
+			// La firma dello stato che nasce: la data di aggiornamento del dato pubblicato si cerca con questa.
+			'firma'    => self::firma( $scelto, $motivo, $impronta, $versione ),
+		);
+		$sostituita = $preparata['sostituita'] ?? null;
+
+		if ( null !== $sostituita ) {
+			// La versione di oggi che la correzione sostituisce: nel registro restano le sue date, mai il contenuto.
+			$dettagli['sostituita']          = $sostituita['id'];
+			$dettagli['sostituita_versione'] = $sostituita['versione'];
+			$dettagli['sostituita_prima']    = $sostituita['prima'];
+			$dettagli['sostituita_ultima']   = $sostituita['ultima'];
+			$dettagli['sostituita_impronta'] = $sostituita['impronta'];
 		}
 
 		$traccia = conformita_core_registra_voce(
@@ -371,14 +409,7 @@ final class StatoDato {
 				'sezione'   => SEZIONE,
 				'contenuto' => $id,
 				'azione'    => self::AZIONE_REGISTRO,
-				'dettagli'  => array(
-					'prima'    => $attuale['stato'],
-					'dopo'     => $scelto,
-					'motivo'   => $motivo,
-					'versione' => $versione,
-					// La firma dello stato che nasce: la data di aggiornamento del dato pubblicato si cerca con questa.
-					'firma'    => self::firma( $scelto, $motivo, $impronta, $versione ),
-				),
+				'dettagli'  => $dettagli,
 			)
 		);
 
@@ -404,6 +435,24 @@ final class StatoDato {
 			}
 		}
 
+		$copia = null;
+
+		if ( isset( $preparata['copia'] ) ) {
+			$copia = Copie::aggiungi(
+				array_merge(
+					$preparata['copia'],
+					array(
+						'stato' => $scelto,
+						'firma' => self::firma( $scelto, $motivo, $impronta, $versione ),
+					)
+				)
+			);
+
+			if ( is_wp_error( $copia ) ) {
+				return self::esito( 'copia', __( 'Stato del dato non salvato: la copia del dato da conservare fra le versioni pubblicate non si è potuta scrivere, e una versione pubblicata senza copia si perderebbe al prossimo aggiornamento. Il registro delle modifiche contiene un cambio che non è avvenuto. Riprovare fra qualche minuto.', 'trasparenza-pa' ) );
+			}
+		}
+
 		$valore = (string) wp_json_encode(
 			array(
 				'stato'    => $scelto,
@@ -417,10 +466,23 @@ final class StatoDato {
 		update_post_meta( $id, self::META, wp_slash( $valore ) );
 
 		if ( Metadato::leggi( $id, self::META ) !== array( $valore ) ) {
+			// La copia di un passaggio non avvenuto non deve uscire come versione pubblicata.
+			if ( is_int( $copia ) ) {
+				Copie::togli( $copia );
+			}
+
 			return self::esito( 'scrittura', __( 'Lo stato del dato non si è potuto scrivere: resta quello di prima. Il registro delle modifiche contiene un cambio che non è avvenuto.', 'trasparenza-pa' ) );
 		}
 
-		$esito = self::esito( 'salvato', __( 'Stato del dato salvato.', 'trasparenza-pa' ) );
+		$avvisi = $preparata['avvisi'] ?? array();
+
+		if ( null !== $sostituita ) {
+			$avvisi[] = Copie::togli( $sostituita['id'] )
+				? __( 'La versione validata oggi con lo stesso nome è stata sostituita da questa.', 'trasparenza-pa' )
+				: __( 'Attenzione: la versione validata oggi con lo stesso nome non si è potuta togliere, e finché resta il nome con le date non porta a nessuno dei due file. Ritirarla da "Versioni pubblicate".', 'trasparenza-pa' );
+		}
+
+		$esito = self::esito( 'salvato', trim( __( 'Stato del dato salvato.', 'trasparenza-pa' ) . ' ' . implode( ' ', $avvisi ) ) );
 
 		if ( null !== $segnalazione ) {
 			$esito['segnalazione'] = $segnalazione;

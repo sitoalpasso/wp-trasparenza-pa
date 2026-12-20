@@ -1,0 +1,39 @@
+{
+	"formato": 1,
+	"fonte": {
+		"titolo": "ANAC, Guida Online del Portale Servizi, pagina Amministrazione trasparente (modalità di pubblicazione) e pagine degli schemi art. 13, art. 31 e art. 4-bis",
+		"pagine": [
+			"https://guida-servizi.anticorruzione.it/it/help/trasparenza/amministrazione-trasparente/",
+			"https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.13/",
+			"https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.31/",
+			"https://guida-servizi.anticorruzione.it/it/help/trasparenza/schemi/art.4-bis/"
+		],
+		"consultato_il": "2026-12-19"
+	},
+	"date": {
+		"prima": [ "intestazione", "dataPrimaPubblicazione" ],
+		"ultima": [ "intestazione", "dataUltimaModifica" ]
+	},
+	"obblighi": {
+		"art_13": {
+			"nome": "art.13",
+			"voci": [ "articolazione_uffici" ]
+		},
+		"art_31": {
+			"nome": "art.31",
+			"voci": [ "nuclei_di_valutazione", "organi_revisione_amministrativa_e_contabile", "corte_dei_conti" ]
+		},
+		"art_4_bis": {
+			"nome": "art.4-bis",
+			"voci": [ "dati_sui_pagamenti" ]
+		}
+	},
+	"csv": {
+		"art.13-org": { "nome": "art.13-org", "voce": "articolazione_uffici" },
+		"art.13-rif": { "nome": "art.13-rif", "voce": "articolazione_uffici" },
+		"art.31-oiv": { "nome": "art.31", "voce": "nuclei_di_valutazione" },
+		"art.31-or": { "nome": "art.31", "voce": "organi_revisione_amministrativa_e_contabile" },
+		"art.31-cc": { "nome": "art.31", "voce": "corte_dei_conti" },
+		"art.4-bis": { "nome": "art.4-bis", "voce": "dati_sui_pagamenti" }
+	}
+}

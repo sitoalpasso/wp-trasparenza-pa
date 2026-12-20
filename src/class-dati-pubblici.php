@@ -198,6 +198,30 @@ final class DatiPubblici {
 	}
 
 	/**
+	 * La voce, se e aperta al pubblico adesso: pubblicata, senza password, con la data da cui decorre l'obbligo e non scaduta.
+	 *
+	 * Vale per le versioni conservate, che non dipendono dallo stato del dato di adesso.
+	 *
+	 * @param int $voce Voce.
+	 * @return WP_Post|false|WP_Error
+	 */
+	public static function aperta( int $voce ) {
+		$articolo = get_post( $voce );
+
+		if ( ! $articolo instanceof WP_Post || TIPO_VOCE !== $articolo->post_type || 'publish' !== $articolo->post_status || '' !== $articolo->post_password ) {
+			return false;
+		}
+
+		$fine = conformita_core_fine_pubblicazione( $voce );
+
+		if ( is_wp_error( $fine ) ) {
+			return self::errore();
+		}
+
+		return '' !== $fine && ! conformita_core_scaduto( $voce ) ? $articolo : false;
+	}
+
+	/**
 	 * L'istante del passaggio che ha reso pubblicabile il dato di adesso, o nullo se non c'e.
 	 *
 	 * Conta l'ultimo passaggio a validato o provvisorio la cui firma coincide
@@ -245,8 +269,6 @@ final class DatiPubblici {
 	 * @return array<int, array<string, mixed>>|WP_Error
 	 */
 	public static function visibili( Alberatura $albero, array $nodi ) {
-		global $wpdb;
-
 		$obblighi = array();
 
 		foreach ( $nodi as $nodo ) {
@@ -257,11 +279,22 @@ final class DatiPubblici {
 			}
 		}
 
+		return self::visibili_obblighi( array_keys( $obblighi ) );
+	}
+
+	/**
+	 * I dati visibili di alcuni obblighi, dal piu recente.
+	 *
+	 * @param array<int, string> $obblighi Obblighi.
+	 * @return array<int, array<string, mixed>>|WP_Error
+	 */
+	public static function visibili_obblighi( array $obblighi ) {
+		global $wpdb;
+
 		if ( array() === $obblighi ) {
 			return array();
 		}
 
-		$obblighi   = array_keys( $obblighi );
 		$segnaposti = implode( ', ', array_fill( 0, count( $obblighi ), '%s' ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- serve sapere se la lettura e fallita, cosa che WP_Query non dice; i segnaposti sono uno per obbligo.
@@ -335,7 +368,17 @@ final class DatiPubblici {
 			return '';
 		}
 
-		$html = '';
+		$html   = '';
+		$elenco = FilePubblici::elenco( $modulo['obbligo'] );
+
+		// Le versioni che non si leggono sono un guasto, non un elenco vuoto.
+		if ( is_wp_error( $elenco ) ) {
+			return '<p class="trasparenza-pa-indisponibile" role="alert">' . esc_html__( 'I dati del modulo di questa voce non sono disponibili in questo momento. Riprovare più tardi.', 'trasparenza-pa' ) . '</p>';
+		}
+
+		$mostrate = array();
+
+		$html .= self::ultime( $modulo['obbligo'], $nodo, $elenco );
 
 		foreach ( $dati as $dato ) {
 			if ( $dato['obbligo'] !== $modulo['obbligo'] ) {
@@ -349,6 +392,9 @@ final class DatiPubblici {
 			}
 
 			$lettore = new ModuloSchema( $motore->catalogo()->contenuti( $dato['obbligo'], $dato['versione'] ), $versione['id'] );
+			$file    = self::file_di_adesso( $dato, $elenco );
+
+			$mostrate[ $dato['voce']->ID ] = true;
 
 			$html .= '<article class="trasparenza-pa-dato">';
 			$html .= '<h3>' . esc_html( get_the_title( $dato['voce'] ) ) . '</h3>';
@@ -360,7 +406,7 @@ final class DatiPubblici {
 			}
 
 			$html .= $lettore->lettura( json_decode( $dato['testo'], false ) );
-			$html .= '<p class="trasparenza-pa-scarico"><a href="' . esc_url( self::indirizzo( $dato['voce']->ID ) ) . '">' . esc_html__( 'Scarica il dato nel formato aperto (JSON)', 'trasparenza-pa' ) . '</a></p>';
+			$html .= '<p class="trasparenza-pa-scarico"><a href="' . esc_url( self::indirizzo_file( $dato, $file, '', $nodo ) ) . '">' . esc_html__( 'Scarica il dato nel formato aperto (JSON)', 'trasparenza-pa' ) . '</a></p>';
 
 			$tabelle = self::tabelle( $dato );
 
@@ -369,7 +415,7 @@ final class DatiPubblici {
 
 				foreach ( $tabelle as $id => $nome ) {
 					/* translators: %s: nome della tabella del modello dell'Autorita, per esempio "Pagamenti". */
-					$html .= '<li><a href="' . esc_url( self::indirizzo( $dato['voce']->ID, $id ) ) . '">' . esc_html( sprintf( __( 'Scarica in tabella (CSV, modello ANAC): %s', 'trasparenza-pa' ), $nome ) ) . '</a></li>';
+					$html .= '<li><a href="' . esc_url( self::indirizzo_file( $dato, $file, $id, $nodo ) ) . '">' . esc_html( sprintf( __( 'Scarica in tabella (CSV, modello ANAC): %s', 'trasparenza-pa' ), $nome ) ) . '</a></li>';
 				}
 
 				$html .= '</ul>';
@@ -378,10 +424,174 @@ final class DatiPubblici {
 			$html .= Riutilizzo::html();
 			/* translators: %s: data. */
 			$html .= '<p class="trasparenza-pa-aggiornamento">' . esc_html( sprintf( __( 'Aggiornato il %s', 'trasparenza-pa' ), ContenutiPubblici::giorno( (int) $dato['aggiornato'] ) ) ) . '</p>';
+			$html .= self::precedenti( $dato['voce']->ID, $elenco, $nodo, __( 'Versioni precedenti', 'trasparenza-pa' ) );
+			$html .= '</article>';
+		}
+
+		// Le voci il cui dato di adesso non si vede, con le versioni gia pubblicate.
+		foreach ( $elenco as $file ) {
+			if ( isset( $mostrate[ $file['voce']->ID ] ) ) {
+				continue;
+			}
+
+			$mostrate[ $file['voce']->ID ] = true;
+
+			$html .= '<article class="trasparenza-pa-dato trasparenza-pa-in-aggiornamento">';
+			$html .= '<h3>' . esc_html( get_the_title( $file['voce'] ) ) . '</h3>';
+			$html .= '<p>' . esc_html__( 'Il dato è in aggiornamento. Restano scaricabili le versioni già pubblicate.', 'trasparenza-pa' ) . '</p>';
+			$html .= self::precedenti( $file['voce']->ID, $elenco, $nodo, __( 'Versioni pubblicate', 'trasparenza-pa' ) );
+			$html .= Riutilizzo::html();
 			$html .= '</article>';
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Gli indirizzi fissi dell'ultima versione, per i file che stanno sotto questa voce dell'albero.
+	 *
+	 * @param string                           $obbligo Obbligo.
+	 * @param string                           $nodo    Voce dell'albero mostrata.
+	 * @param array<int, array<string, mixed>> $elenco  File pubblici dell'obbligo.
+	 * @return string
+	 */
+	private static function ultime( string $obbligo, string $nodo, array $elenco ): string {
+		$regole = NomiFile::caricate();
+
+		if ( is_wp_error( $regole ) || array() === $elenco ) {
+			return '';
+		}
+
+		$voci = array();
+
+		if ( in_array( $nodo, $regole->voci_obbligo( $obbligo ), true ) ) {
+			$voci[] = '';
+		}
+
+		foreach ( ModelliCsv::caricati()->identificativi() as $id ) {
+			if ( $nodo === $regole->voce_csv( $id ) && ( ModelliCsv::caricati()->modello( $id )['obbligo'] ?? null ) === $obbligo ) {
+				$voci[] = $id;
+			}
+		}
+
+		$collegamenti = array();
+
+		foreach ( $voci as $modello ) {
+			foreach ( $elenco as $file ) {
+				if ( '' !== $modello && null === FilePubblici::csv( $file, $modello ) ) {
+					continue;
+				}
+
+				$indirizzo = FilePubblici::indirizzo( $file, $modello, $nodo, true );
+
+				if ( null !== $indirizzo ) {
+					$collegamenti[ $indirizzo ] = (string) FilePubblici::nome( $file, $modello, true );
+				}
+
+				break;
+			}
+		}
+
+		if ( array() === $collegamenti ) {
+			return '';
+		}
+
+		$html = '<p class="trasparenza-pa-ultima">' . esc_html__( 'Ultima versione, sempre allo stesso indirizzo:', 'trasparenza-pa' ) . ' ';
+		$voci = array();
+
+		foreach ( $collegamenti as $indirizzo => $nome ) {
+			$voci[] = '<a href="' . esc_url( $indirizzo ) . '">' . esc_html( $nome ) . '</a>';
+		}
+
+		return $html . implode( ', ', $voci ) . '</p>';
+	}
+
+	/**
+	 * L'elenco delle versioni conservate di una voce, esclusa quella di adesso.
+	 *
+	 * @param int                              $voce   Voce.
+	 * @param array<int, array<string, mixed>> $elenco File pubblici dell'obbligo.
+	 * @param string                           $nodo   Voce dell'albero mostrata.
+	 * @param string                           $titolo Titolo dell'elenco.
+	 * @return string
+	 */
+	private static function precedenti( int $voce, array $elenco, string $nodo, string $titolo ): string {
+		$righe = '';
+
+		foreach ( $elenco as $file ) {
+			if ( $file['voce']->ID !== $voce || self::adesso( $file ) ) {
+				continue;
+			}
+
+			$json = FilePubblici::indirizzo( $file, '', $nodo );
+
+			if ( null === $json ) {
+				continue;
+			}
+
+			/* translators: 1: data di ultima modifica, 2: data di prima pubblicazione. */
+			$righe .= '<li>' . esc_html( sprintf( __( 'Versione del %1$s (prima pubblicazione %2$s)', 'trasparenza-pa' ), FilePubblici::giorno( $file['ultima'] ), FilePubblici::giorno( $file['prima'] ) ) );
+
+			if ( StatoDato::PROVVISORIO === $file['stato'] ) {
+				$righe .= ' ' . esc_html__( '(pubblicata provvisoriamente)', 'trasparenza-pa' );
+			}
+
+			$righe .= ': <a href="' . esc_url( $json ) . '">JSON</a>';
+
+			foreach ( self::conversioni( $file ) as $id => $testo ) {
+				$csv = is_string( $testo ) ? FilePubblici::indirizzo( $file, $id, $nodo ) : null;
+
+				if ( null !== $csv ) {
+					$righe .= ', <a href="' . esc_url( $csv ) . '">' . esc_html( (string) ModelliCsv::caricati()->modello( $id )['nome'] ) . ' (CSV)</a>';
+				}
+			}
+
+			$righe .= '</li>';
+		}
+
+		return '' === $righe ? '' : '<h4>' . esc_html( $titolo ) . '</h4><ul class="trasparenza-pa-versioni">' . $righe . '</ul>';
+	}
+
+	/**
+	 * Se un file dell'elenco e il dato visibile adesso della sua voce.
+	 *
+	 * @param array<string, mixed> $file File.
+	 * @return bool
+	 */
+	private static function adesso( array $file ): bool {
+		return ! empty( $file['adesso'] );
+	}
+
+	/**
+	 * Il file del dato di adesso fra quelli gia letti, o nullo.
+	 *
+	 * @param array<string, mixed>             $dato   Esame visibile.
+	 * @param array<int, array<string, mixed>> $elenco File pubblici dell'obbligo.
+	 * @return array<string, mixed>|null
+	 */
+	private static function file_di_adesso( array $dato, array $elenco ): ?array {
+		foreach ( $elenco as $file ) {
+			if ( self::adesso( $file ) && $file['voce']->ID === $dato['voce']->ID ) {
+				return $file;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * L'indirizzo del file di adesso con il nome datato, o quello con il numero della voce se le regole dei nomi mancano.
+	 *
+	 * @param array<string, mixed>      $dato    Esame visibile.
+	 * @param array<string, mixed>|null $file    File di adesso.
+	 * @param string                    $modello Modello CSV; vuoto per il JSON.
+	 * @param string                    $nodo    Voce dell'albero mostrata.
+	 * @return string
+	 */
+	private static function indirizzo_file( array $dato, ?array $file, string $modello, string $nodo ): string {
+		$indirizzo = null === $file ? null : FilePubblici::indirizzo( $file, $modello, $nodo );
+
+		return $indirizzo ?? self::indirizzo( $dato['voce']->ID, $modello );
 	}
 
 	/**
@@ -420,12 +630,12 @@ final class DatiPubblici {
 	}
 
 	/**
-	 * Il CSV di ogni modello del suo obbligo e della sua versione, per un dato visibile.
+	 * Il CSV di ogni modello del suo obbligo e della sua versione, per un dato visibile o una sua versione.
 	 *
-	 * @param array<string, mixed> $esame Esame visibile del dato.
+	 * @param array<string, mixed> $esame Dato con obbligo, versione e testo.
 	 * @return array<string, string|null|WP_Error> Testo, nullo senza righe, errore se un valore non si converte.
 	 */
-	private static function conversioni( array $esame ): array {
+	public static function conversioni( array $esame ): array {
 		$motore = SchedaVoce::motore();
 
 		if ( is_wp_error( $motore ) ) {
@@ -452,11 +662,11 @@ final class DatiPubblici {
 	/**
 	 * Il file di una voce, o nullo se la voce non si vede adesso.
 	 *
-	 * Il corpo e il dato salvato, tale e quale. Il nome e neutro, obbligo e
-	 * numero della voce: le regole sul nome dei file arrivano con il blocco 2.
+	 * Il corpo e il dato salvato, tale e quale. Il nome ha le date (TRASP-21);
+	 * se le regole dei nomi mancano, e neutro: obbligo e numero della voce.
 	 *
 	 * @param int $voce Voce.
-	 * @return array{nome: string, corpo: string}|null
+	 * @return array{nome: string, corpo: string, tipo: string}|null
 	 */
 	public static function consegna( int $voce ): ?array {
 		$esame = self::esame( $voce );
@@ -466,9 +676,24 @@ final class DatiPubblici {
 		}
 
 		return array(
-			'nome'  => sanitize_file_name( $esame['obbligo'] . '-' . $voce . '.json' ),
+			'nome'  => self::nome_file( $esame, '' ),
 			'corpo' => $esame['testo'],
+			'tipo'  => 'application/json',
 		);
+	}
+
+	/**
+	 * Il nome del file di adesso: con le date, o neutro se le regole dei nomi non lo danno.
+	 *
+	 * @param array<string, mixed> $esame   Esame visibile.
+	 * @param string               $modello Modello CSV; vuoto per il JSON.
+	 * @return string
+	 */
+	private static function nome_file( array $esame, string $modello ): string {
+		$file = FilePubblici::di_adesso( $esame );
+		$nome = null === $file || ! empty( $file['condiviso'] ) ? null : FilePubblici::nome( $file, $modello );
+
+		return $nome ?? sanitize_file_name( ( '' === $modello ? $esame['obbligo'] : $modello ) . '-' . $esame['voce']->ID . ( '' === $modello ? '.json' : '.csv' ) );
 	}
 
 	/**
@@ -514,7 +739,7 @@ final class DatiPubblici {
 		}
 
 		return array(
-			'nome'  => sanitize_file_name( $modello . '-' . $voce . '.csv' ),
+			'nome'  => self::nome_file( $esame, $modello ),
 			'corpo' => $testo,
 			'tipo'  => 'text/csv',
 		);
@@ -552,8 +777,18 @@ final class DatiPubblici {
 			return;
 		}
 
-		$consegna = self::risposta( $chiesto, get_query_var( self::PARAMETRO_CSV ) );
+		self::servi( self::risposta( $chiesto, get_query_var( self::PARAMETRO_CSV ) ) );
+	}
 
+	/**
+	 * Consegna un file, o risponde "non trovato" se e nullo.
+	 *
+	 * La stessa risposta per ogni indirizzo dei file: con il numero della
+	 * voce, sotto la voce dell'albero, con i parametri del nome.
+	 *
+	 * @param array{nome: string, corpo: string, tipo?: string}|null $consegna File.
+	 */
+	public static function servi( ?array $consegna ): void {
 		if ( null === $consegna ) {
 			global $wp_query;
 
@@ -602,6 +837,26 @@ final class DatiPubblici {
 		$esame = self::esame( (int) $voce );
 
 		echo esc_html( is_wp_error( $esame ) ? __( 'Non leggibile: riprovare fra qualche minuto.', 'trasparenza-pa' ) : self::descrivi( $esame['codice'] ) );
+
+		// Il nome del file, e perche non ha le date del dato se non le ha.
+		if ( ! is_wp_error( $esame ) && 'visibile' === $esame['codice'] ) {
+			$file = FilePubblici::di_adesso( $esame );
+			$nome = null === $file ? null : FilePubblici::nome( $file );
+
+			if ( null !== $nome ) {
+				/* translators: %s: nome del file. */
+				echo '<br>' . esc_html( sprintf( __( 'File: %s', 'trasparenza-pa' ), $nome ) );
+			}
+
+			if ( null !== $file && ! empty( $file['condiviso'] ) ) {
+				echo '<br>' . esc_html__( 'Questo nome è uguale a quello del file di un\'altra voce dello stesso obbligo: correggere nel dato le date di pubblicazione e validarlo di nuovo. Fino ad allora la pagina usa l\'indirizzo con il numero della voce.', 'trasparenza-pa' );
+			}
+
+			if ( null !== $file && ! $file['ente'] ) {
+				/* translators: %s: difetto delle date. */
+				echo '<br>' . esc_html( sprintf( __( 'Nome del file con la data della validazione: %s.', 'trasparenza-pa' ), $file['difetto'] ) );
+			}
+		}
 
 		// Un CSV che non si offre per un valore fuori forma lo dice qui, a chi puo correggere il dato.
 		if ( ! is_wp_error( $esame ) && 'visibile' === $esame['codice'] ) {

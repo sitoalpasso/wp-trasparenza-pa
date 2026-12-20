@@ -2,7 +2,7 @@
 /**
  * Il confronto con la versione installata.
  *
- * Righe di collaudo T-39 e T-162.
+ * Righe di collaudo T-39, T-162 e T-201.
  *
  * @package TrasparenzaPa
  */
@@ -88,6 +88,11 @@ final class Installazione {
 		RuoliRedazione::nasci();
 
 		if ( is_wp_error( Permessi::applica() ) ) {
+			return false;
+		}
+
+		// La tabella delle versioni pubblicate: senza, una validazione non si salva.
+		if ( ! Copie::crea() ) {
 			return false;
 		}
 

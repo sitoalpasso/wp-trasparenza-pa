@@ -15,6 +15,7 @@ use DateTimeImmutable;
 use TrasparenzaPa\Avvio;
 use TrasparenzaPa\Blocco;
 use TrasparenzaPa\DatiPubblici;
+use TrasparenzaPa\FilePubblici;
 use TrasparenzaPa\Installazione;
 use TrasparenzaPa\ModelliCsv;
 use TrasparenzaPa\PaginaPubblica;
@@ -38,6 +39,13 @@ use const TrasparenzaPa\TIPO_VOCE;
 class ScaricoCsvTest extends WP_UnitTestCase {
 
 	use AmbienteTrasparenza;
+
+	/**
+	 * Cambi fatti ai dati nella prova.
+	 *
+	 * @var int
+	 */
+	private $giri = 0;
 
 	/**
 	 * Responsabile della validazione.
@@ -186,7 +194,7 @@ class ScaricoCsvTest extends WP_UnitTestCase {
 		$this->invia(
 			$voce,
 			array(
-				SchedaVoce::CAMPO_DATO   => self::inviato( $esempio ),
+				SchedaVoce::CAMPO_DATO   => self::con_date_nuove( self::inviato( $esempio ), $voce ),
 				SchedaVoce::CAMPO_INTERO => '1',
 			)
 		);
@@ -208,7 +216,7 @@ class ScaricoCsvTest extends WP_UnitTestCase {
 	 * @param callable $cambia Riceve il dato in array e lo restituisce.
 	 */
 	private function cambia_dato( int $voce, callable $cambia ): void {
-		$dato  = $cambia( json_decode( (string) get_post_meta( $voce, SchedaVoce::META_DATO, true ), true ) );
+		$dato  = self::con_date_nuove( $cambia( json_decode( (string) get_post_meta( $voce, SchedaVoce::META_DATO, true ), true ) ), $voce, ++$this->giri );
 		$testo = (string) wp_json_encode( $dato, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 		update_post_meta( $voce, SchedaVoce::META_DATO, wp_slash( $testo ) );
@@ -260,7 +268,7 @@ class ScaricoCsvTest extends WP_UnitTestCase {
 		$consegna = DatiPubblici::consegna_csv( $voce, 'art.31-cc' );
 
 		$this->assertNotNull( $consegna );
-		$this->assertSame( 'art.31-cc-' . $voce . '.csv', $consegna['nome'] );
+		$this->assertMatchesRegularExpression( '/\Aart\.31-20200101-[0-9]{8}\.csv\z/', $consegna['nome'], 'Il nome della Guida: per l\'art. 31 senza il codice del modello.' );
 		$this->assertSame(
 			"\xEF\xBB\xBFDATA_PUBBLICAZIONE;OGGETTO;DOCUMENTO\r\n10/04/2026;Organizzazione;http://www.example.org/trasparenza/cdc/RilieviOrg.pdf\r\n10/05/2026;Entrambe;http://www.example.org/trasparenza/cdc/RilieviGen.pdf\r\n",
 			$consegna['corpo']
@@ -274,14 +282,17 @@ class ScaricoCsvTest extends WP_UnitTestCase {
 		$this->assertSame( 'text/csv; charset=UTF-8', $intestazioni['Content-Type'] );
 		$this->assertSame( 'nosniff', $intestazioni['X-Content-Type-Options'] );
 		$this->assertSame( 'no-store', $intestazioni['Cache-Control'] );
-		$this->assertSame( 'attachment; filename="art.31-cc-' . $voce . '.csv"', $intestazioni['Content-Disposition'] );
+		$this->assertSame( 'attachment; filename="' . $consegna['nome'] . '"', $intestazioni['Content-Disposition'] );
 		$this->assertArrayNotHasKey( 'X-Robots-Tag', $intestazioni );
 
 		// Nella pagina, accanto al JSON, il CSV del solo modello che ha righe.
 		$pagina = self::pagina( 'corte_dei_conti' );
 
-		$this->assertStringContainsString( '<a href="' . esc_url( DatiPubblici::indirizzo( $voce, 'art.31-cc' ) ) . '">' . esc_html( 'Scarica in tabella (CSV, modello ANAC): Rilievi della Corte dei conti' ) . '</a>', $pagina );
-		$this->assertStringNotContainsString( esc_url( DatiPubblici::indirizzo( $voce, 'art.31-oiv' ) ), $pagina );
+		$file = (array) FilePubblici::di_adesso( DatiPubblici::esame( $voce ) );
+
+		$this->assertStringContainsString( '<a href="' . esc_url( (string) FilePubblici::indirizzo( $file, 'art.31-cc', 'corte_dei_conti' ) ) . '">' . esc_html( 'Scarica in tabella (CSV, modello ANAC): Rilievi della Corte dei conti' ) . '</a>', $pagina );
+		$this->assertStringContainsString( 'trasparenza_file=corte_dei_conti&#038;trasparenza_nome=art.31-20200101-', $pagina, 'Sotto la voce della Corte dei conti.' );
+		$this->assertStringNotContainsString( 'trasparenza_file=nuclei_di_valutazione', $pagina, 'Nessun CSV del modello senza righe.' );
 		$this->assertSame( array( 'art.31-cc' => 'Rilievi della Corte dei conti' ), DatiPubblici::tabelle( DatiPubblici::esame( $voce ) ) );
 	}
 

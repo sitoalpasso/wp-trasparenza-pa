@@ -118,7 +118,7 @@ class SegnalazioneResponsabileTest extends WP_UnitTestCase {
 				'post_title'  => $titolo,
 			)
 		);
-		$testo = '{"a":"VALORE-DEL-DATO"}';
+		$testo = (string) wp_json_encode( self::con_date_nuove( array( 'a' => 'VALORE-DEL-DATO' ), $voce ), JSON_UNESCAPED_SLASHES );
 
 		update_post_meta( $voce, SchedaVoce::META_OBBLIGO, 'art_13' );
 		update_post_meta( $voce, SchedaVoce::META_VERSIONE, '1.0@2026-06-10' );
@@ -448,7 +448,7 @@ class SegnalazioneResponsabileTest extends WP_UnitTestCase {
 					array(
 						'stato'    => StatoDato::NON_PUBBLICABILE,
 						'motivo'   => 'x',
-						'impronta' => SchedaVoce::impronta( '{"a":"VALORE-DEL-DATO"}' ),
+						'impronta' => SchedaVoce::impronta( (string) get_post_meta( $terza, SchedaVoce::META_DATO, true ) ),
 						'versione' => '1.0@2026-06-10',
 					)
 				)

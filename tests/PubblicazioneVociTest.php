@@ -17,6 +17,7 @@ use TrasparenzaPa\CatalogoSchemi;
 use TrasparenzaPa\ChiusuraPubblicazione;
 use TrasparenzaPa\ContenutiPubblici;
 use TrasparenzaPa\DatiPubblici;
+use TrasparenzaPa\FilePubblici;
 use TrasparenzaPa\Installazione;
 use TrasparenzaPa\PaginaPubblica;
 use TrasparenzaPa\RuoliRedazione;
@@ -212,6 +213,10 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 	/**
 	 * Salva il dato del modulo come la schermata.
 	 *
+	 * L'esempio ufficiale prende date proprie della voce, perche piu voci
+	 * dello stesso esempio non abbiano lo stesso nome di file; un dato con le
+	 * date cambiate dalla prova resta com'e.
+	 *
 	 * @param int                  $voce Voce.
 	 * @param array<string, mixed> $dato Valori inviati.
 	 */
@@ -219,7 +224,7 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 		$this->invia(
 			$voce,
 			array(
-				SchedaVoce::CAMPO_DATO   => $dato,
+				SchedaVoce::CAMPO_DATO   => '22/05/2026' === ( $dato['intestazione']['dataUltimaModifica'] ?? null ) ? self::con_date_nuove( $dato, $voce ) : $dato,
 				SchedaVoce::CAMPO_INTERO => '1',
 			)
 		);
@@ -583,7 +588,10 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'senza_passaggio', DatiPubblici::esame( $voce )['codice'] );
 		$this->assertNull( DatiPubblici::consegna( $voce ) );
-		$this->assertStringNotContainsString( 'trasparenza-pa-dato', self::pagina( 'articolazione_uffici' ) );
+		$this->assertStringNotContainsString( '<article class="trasparenza-pa-dato">', self::pagina( 'articolazione_uffici' ) );
+
+		// La versione validata resta fra quelle pubblicate (scelta di TRASP-21, T-201).
+		$this->assertStringContainsString( 'trasparenza-pa-in-aggiornamento', self::pagina( 'articolazione_uffici' ) );
 	}
 
 	/**
@@ -713,7 +721,7 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 			$this->assertStringContainsString( esc_html( 'Dato raccolto con lo schema "Obblighi di pubblicazione concernenti l\'organizzazione delle pubbliche amministrazioni (art. 13 d.lgs. 33/2013)", versione 1.0 del 2026-06-10.' ), $pagina, $nodo );
 			$this->assertStringContainsString( '<th scope="row">' . esc_html( 'Nome e cognome del dirigente responsabile dell\'ufficio/altro' ) . '</th><td>nome e cognome</td>', $pagina, $nodo );
 			$this->assertStringContainsString( '<th scope="row">Denominazione ufficio</th><td>' . esc_html( 'denominazione del primo ufficio appartenente all\'Organo n.1' ) . '</td>', $pagina, $nodo );
-			$this->assertStringContainsString( '<a href="' . esc_url( DatiPubblici::indirizzo( $voce ) ) . '">', $pagina, $nodo );
+			$this->assertStringContainsString( '<a href="' . esc_url( (string) FilePubblici::indirizzo( (array) FilePubblici::di_adesso( DatiPubblici::esame( $voce ) ), '', $nodo ) ) . '">', $pagina, $nodo );
 			$this->assertStringContainsString( 'Aggiornato il ' . wp_date( 'Y-m-d', DatiPubblici::esame( $voce )['aggiornato'] ), $pagina, $nodo );
 			$this->assertStringNotContainsString( self::FRASE_PROVVISORIO, $pagina, $nodo );
 		}
@@ -732,6 +740,7 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 
 		$dato['orgPubblicheAmministrazioni']['organi'][0]['denominazione'] = '<script>alert(1)</script> & co.';
 		$dato['notaAggiunta'] = 'campo che lo schema non descrive';
+		$dato                 = self::con_date_nuove( $dato, $voce, 1 );
 		$testo                = (string) wp_json_encode( $dato, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 		// Scritto direttamente, con un controllo conforme e lo stato rivalidato su quel dato.
@@ -833,14 +842,14 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 
 		$this->assertNotNull( $consegna );
 		$this->assertSame( get_post_meta( $voce, SchedaVoce::META_DATO, true ), $consegna['corpo'] );
-		$this->assertSame( 'art_13-' . $voce . '.json', $consegna['nome'] );
+		$this->assertSame( 'art.13-20200101-' . wp_date( 'Ymd', time() - DAY_IN_SECONDS * ( 1000 + ( $voce % 400 ) * 3 ) ) . '.json', $consegna['nome'], 'Il nome con le date del dato (TRASP-21).' );
 
 		$intestazioni = DatiPubblici::intestazioni( $consegna['nome'] );
 
 		$this->assertSame( 'application/json; charset=UTF-8', $intestazioni['Content-Type'] );
 		$this->assertSame( 'nosniff', $intestazioni['X-Content-Type-Options'] );
 		$this->assertSame( 'no-store', $intestazioni['Cache-Control'] );
-		$this->assertSame( 'attachment; filename="art_13-' . $voce . '.json"', $intestazioni['Content-Disposition'] );
+		$this->assertSame( 'attachment; filename="' . $consegna['nome'] . '"', $intestazioni['Content-Disposition'] );
 		$this->assertArrayNotHasKey( 'X-Robots-Tag', $intestazioni, 'Il file si indicizza come il resto della sezione.' );
 		$this->assertSame( add_query_arg( DatiPubblici::PARAMETRO, $voce, home_url( '/' ) ), DatiPubblici::indirizzo( $voce ) );
 		$this->assertFalse( get_post_type_object( TIPO_VOCE )->show_in_rest, 'Il formato aperto passa solo dall\'indirizzo del plugin.' );
@@ -977,7 +986,7 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 			return (string) ob_get_clean();
 		};
 
-		$this->assertSame( esc_html( DatiPubblici::descrivi( 'visibile' ) ), $cella( $visibile ) );
+		$this->assertStringStartsWith( esc_html( DatiPubblici::descrivi( 'visibile' ) ) . '<br>File: art.13-', $cella( $visibile ) );
 		$this->assertSame( esc_html( DatiPubblici::descrivi( 'da_rivalidare' ) ), $cella( $cambiata ) );
 		$this->assertSame( esc_html( DatiPubblici::descrivi( 'non_pubblicata' ) ), $cella( $bozza ) );
 		$this->assertStringContainsString( 'validato di nuovo', DatiPubblici::descrivi( 'da_rivalidare' ) );
