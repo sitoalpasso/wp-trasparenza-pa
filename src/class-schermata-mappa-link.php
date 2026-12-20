@@ -2,7 +2,7 @@
 /**
  * La schermata della mappa dei link: indirizzo, stato e riga ATmap del robots.
  *
- * Righe di collaudo T-206..T-207.
+ * Righe di collaudo T-206..T-207 e T-212.
  *
  * @package TrasparenzaPa
  */
@@ -222,7 +222,9 @@ final class SchermataMappaLink {
 		$html .= wp_nonce_field( self::AZIONE, '_wpnonce', true, false );
 		$html .= '<p><label><input type="checkbox" name="' . esc_attr( self::CAMPO ) . '" value="1"' . checked( $accesa, '1', false ) . '> ' . esc_html( sprintf( /* translators: %s: riga. */ __( 'Aggiungere la riga "%s"', 'trasparenza-pa' ), AtMap::riga() ) ) . '</label></p>';
 		$html .= get_submit_button( __( 'Salva', 'trasparenza-pa' ) );
-		$html .= '</form></div>';
+		$html .= '</form>';
+		$html .= ControlloAccesso::riquadro();
+		$html .= '</div>';
 
 		return $html;
 	}

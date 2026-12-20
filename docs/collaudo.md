@@ -55,7 +55,7 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-21 | fatto | Nome, indirizzo e versioni dei file di una voce su modulo (righe T-199..T-202) | nome con l'obbligo e le due date del dato come negli indirizzi della Guida ANAC, nome fisso dell'ultima versione, versioni precedenti scaricabili e ritirabili con un motivo |
 | TRASP-22 | fatto | Si genera l'at_map (righe T-203..T-205, T-207) | valida contro lo schema ufficiale 2.0; ogni URL dichiarato porta alla sua voce. Lo schema 2.0 ammette il nodo dell'art. 23-bis, che compare; le voci dell'albero fuori dal modello no |
 | TRASP-23 | fatto | Riga ATmap nel robots (righe T-206..T-207) | prodotta solo se attivata, e la documentazione la chiama raccomandazione |
-| TRASP-24 | da fare | Richiesta anonima esterna su ogni URL dell'at_map | HTTPS, risposta piena, nessun filtro |
+| TRASP-24 | fatto | Richiesta anonima su ogni URL dell'at_map, fatta dal sito a se stesso (righe T-209..T-213) | HTTPS, risposta piena, nessun filtro; ogni scarto detto in bacheca. La richiesta da un altro server resta fuori dal plugin: la schermata la consiglia |
 | TRASP-25 | fatto | Voce-rinvio con collegamento rotto (righe T-163..T-166) | esito negativo registrato con data, voce segnalata |
 | TRASP-26 | fatto | Dato pubblicato con schema v1.0, arrivo di una v1.1 (righe T-31, T-34, T-37, T-42, T-44; la versione come data più impronta, righe T-193..T-195) | la v1.1 si affianca, il dato v1.0 resta valido e leggibile |
 | TRASP-27 | fatto | Sottosezione dichiarata non applicabile (righe T-13..T-15, T-48) | stampa carattere per carattere la dicitura obbligata; lo stato sospeso esiste; la sottosezione vuota senza stato è segnalata |
@@ -514,6 +514,21 @@ facoltativa. Terzo passo del punto 2 del piano, TRASP-22 e TRASP-23. Scheda:
 | T-206 | fatto | Riga ATmap spenta, accesa, accesa con la mappa che non esce; robots.txt scritto a mano, senza e con la riga | spenta all'inizio; accesa, la riga con l'indirizzo assoluto; senza mappa niente riga; il file scritto a mano non si cambia e la bacheca dà la riga da copiare, che sparisce dagli avvisi quando c'è |
 | T-207 | fatto | Schermata "Mappa dei link"; salvataggio con nonce sbagliato, senza stato di partenza, in conflitto, riuscito acceso e spento, con il registro che non accetta, di chi non amministra la sezione; senza pagina della sezione | la schermata dà l'indirizzo e dice se la mappa esce; ogni rifiuto non cambia niente; due cambi, due tracce nel registro; senza sezione dice perché la mappa non esce |
 | T-208 | fatto | Indirizzo del sito uguale a quello di WordPress; WordPress in una sottocartella con il sito servito dalla radice o da un'altra cartella; sottocartella che non si riconosce nel percorso, indirizzi slegati o che cominciano con le stesse lettere | i file chiesti alla radice (`at_map.json`, `robots.txt`) si cercano nella cartella che risponde all'indirizzo del sito: quella di WordPress o quella sopra la sottocartella; nei casi dubbi quella di WordPress |
+
+### Accesso libero in HTTPS (righe T-209..T-213)
+
+Il sito chiede a se stesso, come un visitatore anonimo, la mappa dei link e ogni indirizzo
+che contiene, una volta al giorno e con il pulsante "Controlla adesso"; i file dei dati e la
+mappa si possono leggere da altri siti. Quarto passo del punto 2 del piano, TRASP-24.
+Scheda: `docs/implementazione/accesso-https.md`.
+
+| # | Stato | Il test, in parole | Esito atteso |
+|---|---|---|---|
+| T-209 | fatto | Sito in `http://` e in `https://`, senza e con la pagina della sezione; bacheca in HTTPS con il sito in `http://`; chi non amministra | avviso in bacheca e nella schermata solo con il sito in `http://` e la pagina della sezione scelta, anche se la bacheca è in HTTPS, e allora il pulsante trova ogni indirizzo in `http://` senza chiederlo; niente avvisi per chi non amministra |
+| T-210 | fatto | Tutti gli indirizzi a 200; risposte 401, 403, 429, 503, rinvio alla pagina di accesso, 500, 404, `X-Robots-Tag` con `noindex` o `none`, con il solo `noarchive`; nessuna risposta; risposte mancanti per alcuni; mappa che non esce | esito buono senza avviso; ogni scarto con il suo motivo nella schermata, avviso in bacheca con il numero e il collegamento; `noarchive` non è uno scarto; nessuna risposta: "non verificabile", senza avviso; alcune mancanti: incompleto, senza avviso finché non c'è un blocco vero |
+| T-211 | fatto | Parametri delle richieste, anche con chi preme collegato; indirizzi di un altro sito, senza HTTPS, non indirizzi; sito in `http://`; tempo finito; tempo massimo di PHP assente, largo, di 20 e di 12 secondi | si chiedono solo la mappa e i suoi indirizzi, nel sito, in HTTPS, senza credenziali, con tempo massimo, senza seguire rinvii e leggendo al massimo 64 KB; gli altri non si chiedono e si segnalano; oltre il minuto, o oltre il tempo massimo di PHP meno l'ultima richiesta e 10 secondi di margine, gli indirizzi restanti restano "non controllati" e l'esito si salva come incompleto |
+| T-212 | fatto | Pulsante con nonce sbagliato, mancante o di un'altra azione, di chi non amministra, riuscito, con l'esito che non si scrive; esito che non si legge o scritto male; esito di più di due giorni; compito giornaliero pianificato, già in coda, eseguito, alla disattivazione, con la sezione non avviata | ogni rifiuto non chiede niente; riuscito: esito conservato; non scritto: resta quello di prima e lo si dice; non letto o scritto male: bacheca e schermata lo dicono, non "nessun controllo"; esito vecchio: avviso di compito forse fermo; un solo compito giornaliero, tolto alla disattivazione, niente con la sezione non avviata |
+| T-213 | fatto | Intestazioni dei file JSON e CSV e della mappa, calcolate e mandate davvero; pagina della sezione | `Access-Control-Allow-Origin: *` sui file e sulla mappa, senza credenziali, mandata dall'unico punto da cui escono i file; nessun altro punto del codice la manda, e la pagina no |
 
 ## Collaudo congiunto con l'albo pretorio (righe T-148..T-151, T-168..T-169)
 

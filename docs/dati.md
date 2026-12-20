@@ -50,6 +50,11 @@ fuori da `schemas/` perché non è lo schema di un dato su modulo. Le sole cose 
 sono l'impronta del contenuto con il giorno in cui è cambiato
 (`trasparenza_pa_data_at_map`) e la scelta della riga ATmap (`trasparenza_pa_riga_atmap`,
 cambiata solo dalla schermata "Mappa dei link", con traccia `riga_atmap` nel registro).
+L'esito dell'ultimo controllo dell'accesso libero sta in `trasparenza_pa_esito_accesso`
+(momento, stato, indirizzi controllati e, per ciascun indirizzo bloccato, motivo e codice o
+campo della risposta, mai il testo della pagina); si riscrive a ogni controllo, dal compito
+giornaliero `trasparenza_pa_controllo_accesso` o dal pulsante, e non è l'unica copia di
+niente. I file dei dati e la mappa escono con `Access-Control-Allow-Origin: *`.
 
 ## Le risposte alle domande di controllo
 

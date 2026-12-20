@@ -3,7 +3,7 @@
  * Plugin Name:       Trasparenza PA
  * Plugin URI:        https://github.com/sitoalpasso/wp-trasparenza-pa
  * Description:       Obblighi di pubblicazione della sezione Amministrazione trasparente come dati strutturati conformi agli schemi standard.
- * Version:           0.5.0-alpha
+ * Version:           0.6.0-alpha
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  conformita-core
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Versione del componente.
  */
-const VERSIONE = '0.5.0-alpha';
+const VERSIONE = '0.6.0-alpha';
 
 /**
  * Versione minima di WordPress dichiarata.
@@ -201,10 +201,12 @@ require_once __DIR__ . '/src/class-schermata-ritiro.php';
 require_once __DIR__ . '/src/class-cartella-sito.php';
 require_once __DIR__ . '/src/class-at-map.php';
 require_once __DIR__ . '/src/class-schermata-mappa-link.php';
+require_once __DIR__ . '/src/class-controllo-accesso.php';
 require_once __DIR__ . '/src/class-conservazione-scaduti.php';
 require_once __DIR__ . '/src/class-controllo-preventivo.php';
 
 add_action( 'plugins_loaded', array( Avvio::class, 'da_plugins_loaded' ) );
+register_deactivation_hook( __FILE__, array( ControlloAccesso::class, 'da_disattivazione' ) );
 add_action( 'init', array( TipoVoce::class, 'da_init' ), 5 );
 add_action( 'init', array( TipoContenuto::class, 'da_init' ), 5 );
 add_action( 'init', array( Installazione::class, 'da_init' ), 6 );
@@ -235,6 +237,7 @@ IndirizziFile::aggancia();
 SchermataRitiro::aggancia();
 AtMap::aggancia();
 SchermataMappaLink::aggancia();
+ControlloAccesso::aggancia();
 ControlloPreventivo::aggancia();
 
 add_action( 'init', array( Permessi::class, 'da_init' ) );

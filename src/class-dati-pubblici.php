@@ -31,6 +31,20 @@ defined( 'ABSPATH' ) || exit;
 final class DatiPubblici {
 
 	/**
+	 * Intestazioni mandate con l'ultimo file.
+	 *
+	 * @var array<string, string>
+	 */
+	private static $mandate = array();
+
+	/**
+	 * Al posto della fine della richiesta, per le prove.
+	 *
+	 * @var callable|null
+	 */
+	private static $fine = null;
+
+	/**
 	 * Parametro dell'indirizzo che chiede il file di una voce.
 	 */
 	const PARAMETRO = 'trasparenza_dato';
@@ -750,6 +764,8 @@ final class DatiPubblici {
 	 *
 	 * Niente `X-Robots-Tag`: il file si indicizza come il resto della sezione.
 	 * `no-store`, perche un dato tolto non resti scaricabile da una copia.
+	 * Lettura permessa da ogni altro sito (TRASP-24, T-213): il file e pubblico,
+	 * in sola lettura e senza credenziali, quindi non espone niente.
 	 *
 	 * @param string $nome Nome del file, gia ripulito.
 	 * @param string $tipo Tipo del contenuto, senza la codifica.
@@ -757,10 +773,11 @@ final class DatiPubblici {
 	 */
 	public static function intestazioni( string $nome, string $tipo = 'application/json' ): array {
 		return array(
-			'Content-Type'           => $tipo . '; charset=UTF-8',
-			'X-Content-Type-Options' => 'nosniff',
-			'Cache-Control'          => 'no-store',
-			'Content-Disposition'    => 'attachment; filename="' . $nome . '"',
+			'Content-Type'                => $tipo . '; charset=UTF-8',
+			'X-Content-Type-Options'      => 'nosniff',
+			'Cache-Control'               => 'no-store',
+			'Content-Disposition'         => 'attachment; filename="' . $nome . '"',
+			'Access-Control-Allow-Origin' => '*',
 		);
 	}
 
@@ -799,14 +816,62 @@ final class DatiPubblici {
 			return;
 		}
 
+		self::manda( self::intestazioni( $consegna['nome'], $consegna['tipo'] ?? 'application/json' ), $consegna['corpo'] );
+	}
+
+	/**
+	 * L'unico punto da cui escono i file della sezione: intestazioni, testo, fine della richiesta.
+	 *
+	 * Le intestazioni mandate restano leggibili dalle prove, che sulla riga di
+	 * comando non le vedrebbero (T-213).
+	 *
+	 * @param array<string, string> $intestazioni Intestazioni.
+	 * @param string                $corpo        Testo del file, gia controllato da chi chiama.
+	 */
+	public static function manda( array $intestazioni, string $corpo ): void {
 		status_header( 200 );
 
-		foreach ( self::intestazioni( $consegna['nome'], $consegna['tipo'] ?? 'application/json' ) as $nome => $valore ) {
-			header( $nome . ': ' . $valore );
+		self::$mandate = array();
+
+		foreach ( $intestazioni as $nome => $valore ) {
+			self::$mandate[ $nome ] = $valore;
+
+			// Con l'uscita gia partita PHP le scarterebbe con un avviso: succede solo nelle prove.
+			if ( ! headers_sent() ) {
+				header( $nome . ': ' . $valore );
+			}
 		}
 
-		echo $consegna['corpo']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- il file e il dato salvato o la sua tabella, servito come allegato JSON o CSV con nosniff.
+		echo $corpo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- il dato salvato, la sua tabella o la mappa dei link, serviti come JSON o CSV con nosniff.
+
+		if ( null !== self::$fine ) {
+			call_user_func( self::$fine );
+
+			return;
+		}
+
 		exit;
+	}
+
+	/**
+	 * Le intestazioni mandate con l'ultimo file.
+	 *
+	 * @internal
+	 * @return array<string, string>
+	 */
+	public static function mandate(): array {
+		return self::$mandate;
+	}
+
+	/**
+	 * Le prove fissano cosa succede al posto della fine della richiesta, o tornano a `exit`.
+	 *
+	 * @internal
+	 * @param callable|null $fine Chiamata al posto di `exit`.
+	 */
+	public static function fissa_fine( ?callable $fine ): void {
+		self::$fine    = $fine;
+		self::$mandate = array();
 	}
 
 	/**

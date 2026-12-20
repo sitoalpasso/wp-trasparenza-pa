@@ -429,6 +429,23 @@ final class AtMap {
 	}
 
 	/**
+	 * Le intestazioni della mappa.
+	 *
+	 * Lettura permessa da ogni altro sito (TRASP-24, T-213), come per i file
+	 * dei dati: la mappa e pubblica e in sola lettura.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function intestazioni(): array {
+		return array(
+			'Content-Type'                => 'application/json; charset=UTF-8',
+			'X-Content-Type-Options'      => 'nosniff',
+			'Cache-Control'               => 'no-cache',
+			'Access-Control-Allow-Origin' => '*',
+		);
+	}
+
+	/**
 	 * Aggancio a `template_redirect`: consegna la mappa, o "non trovato".
 	 */
 	public static function da_template_redirect(): void {
@@ -444,13 +461,7 @@ final class AtMap {
 			return;
 		}
 
-		status_header( 200 );
-		header( 'Content-Type: application/json; charset=UTF-8' );
-		header( 'X-Content-Type-Options: nosniff' );
-		header( 'Cache-Control: no-cache' );
-
-		echo $consegna['corpo']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON costruito qui e controllato contro lo schema, servito con nosniff.
-		exit;
+		DatiPubblici::manda( self::intestazioni(), $consegna['corpo'] );
 	}
 
 	/**
