@@ -3,7 +3,7 @@
  * Plugin Name:       Trasparenza PA
  * Plugin URI:        https://github.com/sitoalpasso/wp-trasparenza-pa
  * Description:       Obblighi di pubblicazione della sezione Amministrazione trasparente come dati strutturati conformi agli schemi standard.
- * Version:           0.6.0-alpha
+ * Version:           0.7.0-alpha
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  conformita-core
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Versione del componente.
  */
-const VERSIONE = '0.6.0-alpha';
+const VERSIONE = '0.7.0-alpha';
 
 /**
  * Versione minima di WordPress dichiarata.
@@ -45,7 +45,7 @@ const PHP_MINIMO = '8.1';
  * comune e non la sua versione, perche accetta slug e non vincoli di versione:
  * il vincolo di versione vive qui e si verifica a ogni avvio.
  */
-const CORE_API_RICHIESTA = '1.14.0';
+const CORE_API_RICHIESTA = '1.20.0';
 
 /**
  * Nome visibile del componente, come compare negli avvisi della bacheca.
@@ -202,6 +202,7 @@ require_once __DIR__ . '/src/class-cartella-sito.php';
 require_once __DIR__ . '/src/class-at-map.php';
 require_once __DIR__ . '/src/class-schermata-mappa-link.php';
 require_once __DIR__ . '/src/class-controllo-accesso.php';
+require_once __DIR__ . '/src/class-indizi-pdf.php';
 require_once __DIR__ . '/src/class-conservazione-scaduti.php';
 require_once __DIR__ . '/src/class-controllo-preventivo.php';
 

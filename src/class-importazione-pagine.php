@@ -443,6 +443,39 @@ final class ImportazionePagine {
 	 * @return array<int, array{pagina: int, titolo: string, percorso: string, esito: string, allegato: int|null, motivo: string}>|WP_Error
 	 */
 	public static function copia( int $radice, array $normali, array $confermati, Alberatura $albero, string $oggi, array $domini = array() ) {
+		$righe = self::copia_nel_blocco( $radice, $normali, $confermati, $albero, $oggi, $domini );
+
+		if ( is_wp_error( $righe ) ) {
+			return $righe;
+		}
+
+		// Gli indizi dei PDF copiati si leggono a blocco lasciato: la lettura puo durare e non deve fermare gli altri salvataggi della sezione.
+		foreach ( $righe as $numero => $riga ) {
+			if ( 'copiato' === $riga['esito'] && null !== $riga['allegato'] ) {
+				$indizi = IndiziPdf::testo( (int) $riga['allegato'] );
+
+				if ( '' !== $indizi ) {
+					/* translators: %s: indizi di accessibilita del PDF. */
+					$righe[ $numero ]['motivo'] = sprintf( __( 'Attenzione: %s', 'trasparenza-pa' ), $indizi );
+				}
+			}
+		}
+
+		return $righe;
+	}
+
+	/**
+	 * La copia vera e propria, con il blocco della sezione preso.
+	 *
+	 * @param int                      $radice     Pagina d'ingresso.
+	 * @param array<int|string, mixed> $normali    Percorsi scelti per pagina.
+	 * @param array<int|string, mixed> $confermati Percorsi scelti per pagina, con la conferma.
+	 * @param Alberatura               $albero     Albero in vigore.
+	 * @param string                   $oggi       Oggi, AAAA-MM-GG nel fuso del sito.
+	 * @param array<int, string>       $domini     Altri indirizzi dello stesso sito.
+	 * @return array<int, array{pagina: int, titolo: string, percorso: string, esito: string, allegato: int|null, motivo: string}>|WP_Error
+	 */
+	private static function copia_nel_blocco( int $radice, array $normali, array $confermati, Alberatura $albero, string $oggi, array $domini ) {
 		if ( ! Blocco::prendi() ) {
 			return new WP_Error( 'trasparenza_importazione_occupato', __( 'Niente copiato: un altro salvataggio della sezione è in corso. Riprovare fra qualche secondo.', 'trasparenza-pa' ) );
 		}

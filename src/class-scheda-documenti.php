@@ -159,6 +159,8 @@ final class SchedaDocumenti {
 				$html     .= '<li>';
 				$html     .= is_string( $indirizzo ) && $si_apre ? '<a href="' . esc_url( $indirizzo ) . '">' . esc_html( $nome ) . '</a>' : esc_html( $nome );
 
+				$html .= IndiziPdf::html( $allegato );
+
 				if ( $togliere ) {
 					$html .= ' <label><input type="checkbox" name="' . esc_attr( self::CAMPO_TOGLI ) . '[]" value="' . esc_attr( (string) $allegato ) . '"> ' . esc_html__( 'Togli', 'trasparenza-pa' ) . '</label>';
 				}
@@ -317,10 +319,22 @@ final class SchedaDocumenti {
 		}
 
 		try {
-			return self::deposita_nel_blocco( $id, $file, $origine );
+			$esito = self::deposita_nel_blocco( $id, $file, $origine );
 		} finally {
 			Blocco::rilascia();
 		}
+
+		// Il PDF si legge una volta, adesso, fuori dal blocco: chi salva in parallelo non aspetta la lettura (T-215).
+		if ( 'salvato' === $esito['codice'] && isset( $esito['allegato'] ) ) {
+			$indizi = IndiziPdf::testo( (int) $esito['allegato'] );
+
+			if ( '' !== $indizi ) {
+				/* translators: 1: messaggio del caricamento, 2: indizi trovati e frase di chiusura. */
+				$esito['messaggio'] = sprintf( __( '%1$s Attenzione: %2$s', 'trasparenza-pa' ), $esito['messaggio'], $indizi );
+			}
+		}
+
+		return $esito;
 	}
 
 	/**

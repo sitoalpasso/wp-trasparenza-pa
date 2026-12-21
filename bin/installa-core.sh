@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-CORE_REVISIONE="${CORE_REVISIONE:-4f477b4612868478b3ac4ed8a8d9c093cc296bcf}"
+CORE_REVISIONE="${CORE_REVISIONE:-9fdef3b6692a62f591e384f0cb26bcecd037b3bc}"
 CORE_ORIGINE="${CORE_ORIGINE:-https://github.com/sitoalpasso/wp-conformita-core.git}"
 WP_CORE_DIR="${WP_CORE_DIR:-/tmp/wordpress}"
 DESTINAZIONE="${WP_CORE_DIR}/wp-content/plugins/conformita-core"

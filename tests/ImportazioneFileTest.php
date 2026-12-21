@@ -564,6 +564,62 @@ class ImportazioneFileTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * T-214. Un PDF copiato con un difetto porta l'avviso nella riga del rapporto e nella schermata; l'esito si scrive a blocco lasciato.
+	 */
+	public function test_t214_avvisi_dei_pdf_copiati() {
+		$this->porta( array( 'Bandi di concorso' => 'bandi' ) );
+		$bandi = $this->pagine['Bandi di concorso'];
+
+		// Un'altra richiesta, con la sua connessione, prova a prendere il blocco quando l'esito si scrive.
+		$durante = null;
+		$altra   = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$altra->set_prefix( $GLOBALS['wpdb']->prefix );
+		$spia = static function ( $valore, $oggetto, $chiave ) use ( &$durante, $altra ) {
+			if ( \TrasparenzaPa\IndiziPdf::META !== $chiave ) {
+				return $valore;
+			}
+
+			$principale      = $GLOBALS['wpdb'];
+			$GLOBALS['wpdb'] = $altra; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- la connessione di un'altra richiesta.
+
+			try {
+				$durante = conformita_core_prendi_lucchetto( Blocco::nome(), 0 );
+
+				if ( $durante ) {
+					conformita_core_lascia_lucchetto( Blocco::nome() );
+				}
+			} finally {
+				$GLOBALS['wpdb'] = $principale; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- si rimette quella del sito.
+			}
+
+			return $valore;
+		};
+		add_filter( 'update_post_metadata', $spia, 10, 3 );
+		$esito = SchermataImportazione::salva_file( $this->richiesta( array( $bandi => array( $this->percorsi['entro'] ) ) ) );
+		remove_filter( 'update_post_metadata', $spia, 10 );
+
+		$this->assertSame( 'copiato', $esito['codice'] );
+		$this->assertTrue( $durante, 'Quando l\'esito della lettura si scrive, il blocco della sezione è libero.' );
+
+		// Il PDF di prova non ha struttura: l'indizio arriva nella riga e nella schermata.
+		$riga   = $esito['righe'][0];
+		$indizi = \TrasparenzaPa\IndiziPdf::testo( (int) $riga['allegato'] );
+		$this->assertStringContainsString( conformita_core_testo_indizio_pdf( 'non_taggato' ), $indizi );
+		$this->assertSame( 'copiato', $riga['esito'] );
+		$this->assertSame( 'Attenzione: ' . $indizi, $riga['motivo'] );
+
+		SchermataImportazione::conserva_esito( $esito );
+		$html = SchermataImportazione::html(
+			array(
+				'page'                              => SchermataImportazione::PAGINA,
+				SchermataImportazione::CAMPO_RADICE => (string) $this->radice,
+				'_wpnonce'                          => wp_create_nonce( SchermataImportazione::AZIONE ),
+			)
+		);
+		$this->assertStringContainsString( esc_html( 'copiato. Attenzione: ' . $indizi ), $html );
+	}
+
+	/**
 	 * T-137. File oltre il termine ordinario e senza data: solo con la conferma.
 	 */
 	public function test_t137_oltre_il_termine_solo_con_conferma() {

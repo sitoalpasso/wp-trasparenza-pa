@@ -41,6 +41,10 @@ visione d'insieme e si aggiorna nello stesso commit che introduce un dato nuovo.
 | Registro degli accessi | opzione `trasparenza_pa_registro_accessi`: l'ultimo numero dato, l'istante dell'ultimo cambio e le righe, ciascuna con numero, tipo dell'accesso, argomento, data della richiesta, esito e data della decisione, senza dati di chi chiede. Ogni aggiunta, correzione o rimozione lascia una voce `registro_accessi` nel registro di core con operazione, numero e nomi dei campi cambiati; la rimozione anche tipo, date ed esito della riga tolta, la correzione i valori di prima dei campi cambiati fra questi; mai l'argomento. Togliere una riga chiede una conferma | chi ha il permesso `trasparenza_pa_amministrazione`, dalla schermata "Registro degli accessi"; nessun modulo pubblico |
 | Decorrenza dell'obbligo e scadenza quinquennale | metadato della voce; la scadenza si calcola dalla decorrenza, non dalla data di caricamento | il sistema, dalla decorrenza indicata dal redattore |
 
+Ogni PDF allegato porta il metadato `_trasparenza_pa_indizi_pdf` con l'esito della
+lettura fatta al caricamento (controllato o no, il motivo, l'elenco degli indizi): mai il
+contenuto del file. Si riscrive solo se manca o è scritto male.
+
 **3. I file generati**: gli export in formato aperto e l'`at_map`, prodotti dal sistema
 con nomi che contengono date, versione e codice della sottosezione. Si rigenerano dai
 dati: non sono mai l'unica copia di niente. L'`at_map` si scrive dalla corrispondenza

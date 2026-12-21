@@ -39,7 +39,7 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-06 | in corso | Si aggiunge uno schema come solo file di definizione (righe T-33, T-41; la tabella pubblica si costruisce dallo schema della versione, riga T-189) | funziona senza modifiche al PHP |
 | TRASP-06 | fatto | [attacco, statico] si cercano i nomi dei campi degli schemi nei sorgenti PHP (riga T-32) | assenti |
 | TRASP-07 | fatto | Si scarica il dato di una voce su modulo in JSON e nei modelli CSV dell'Autorità; si sceglie la condizione di riutilizzo (righe T-190, T-196..T-198) | formato aperto, condizioni di riutilizzo come parametro con valori chiusi, dichiarate vicino agli scarichi e nella pagina iniziale |
-| TRASP-20 | da fare | Si carica un PDF fatto di scansione | nessun PDF da scansione |
+| TRASP-20 | fatto | Si carica un PDF fatto di scansione (righe T-214..T-216) | chi carica è avvisato subito, con la frase che dice come rimediare; il PDF da scansione non si può riconoscere con certezza, quindi l'avviso è un indizio e la pubblicazione resta possibile (piano approvato). La lettura del file è quella del componente comune |
 | TRASP-08 | in corso | Dato con obbligo decorrente nell'anno X (righe T-63..T-66 per i contenuti delle voci); atto che produce effetti oltre (righe T-81..T-83); dati di titolari e consulenti (righe T-84..T-89) | scadenza al 31 dicembre di X+5; casi a cavallo d'anno inclusi; oltre, fino all'ultimo giorno degli effetti, mai prima di quella di legge; per titolari e consulenti, tre anni dopo la cessazione; per i dati patrimoniali, il giorno della cessazione |
 | TRASP-09 | in corso | Dato scaduto, cron fermo, tutti i percorsi C-10..C-21 (riga T-156); cestino, cancellazione e cambio di stato (righe T-157..T-158) | fuori dalla sezione, non cancellato, in archivio controllato |
 | TRASP-10 | in corso | Ogni sottosezione e ogni voce (righe T-71..T-74 per i contenuti delle voci, T-119 e T-120 per il registro degli accessi) | data di ultimo aggiornamento esposta |
@@ -47,7 +47,7 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-12 | fatto | Dati dell'accesso civico e registro degli accessi (righe T-99..T-120) | a chi si chiede, con recapiti, e a chi ci si rivolge se la risposta non arriva o se è un rifiuto; registro degli accessi pubblicato senza dati personali. Nessun modulo di invio nel componente: la richiesta arriva per i canali dell'ente, il collegamento al suo modulo è facoltativo |
 | TRASP-13 | fatto | Responsabile della trasparenza (righe T-54..T-58) | indicato da chi ha il permesso della sezione, con nome e recapiti controllati; mostrato nella voce prevista dall'Allegato 1 della delibera ANAC 1310/2016; se manca, chi può rimediare lo vede |
 | TRASP-14 | da fare | Campo PIAO | configurabile e mostrato dove previsto |
-| TRASP-15 | da fare | Si carica un PDF che sembra una scansione | avviso al redattore, dichiarato come indizio |
+| TRASP-15 | fatto | Si carica un PDF che sembra una scansione, senza struttura, senza titolo o senza lingua (righe T-214..T-217) | avviso al redattore nel messaggio del caricamento e nel riquadro dei documenti, dichiarato come indizio; non sulla pagina pubblica |
 | TRASP-16 | fatto | Flusso di pubblicazione senza la conferma sui dati personali (righe T-159..T-160) | non si conclude |
 | TRASP-17 | fatto | Collaudo congiunto con l'albo (righe T-148..T-151); lo stesso documento caricato una volta per sezione, con l'atto tolto dall'albo, scaduto o oscurato (righe T-168..T-169) | politiche invertite entrambe corrette; ogni copia con la sua vita, la copia della trasparenza invariata |
 | TRASP-18 | da fare | Sottosezione "Altri contenuti - Accessibilità" | presente con dichiarazione e obiettivi |
@@ -530,6 +530,19 @@ Scheda: `docs/implementazione/accesso-https.md`.
 | T-212 | fatto | Pulsante con nonce sbagliato, mancante o di un'altra azione, di chi non amministra, riuscito, con l'esito che non si scrive; esito che non si legge o scritto male; esito di più di due giorni; compito giornaliero pianificato, già in coda, eseguito, alla disattivazione, con la sezione non avviata | ogni rifiuto non chiede niente; riuscito: esito conservato; non scritto: resta quello di prima e lo si dice; non letto o scritto male: bacheca e schermata lo dicono, non "nessun controllo"; esito vecchio: avviso di compito forse fermo; un solo compito giornaliero, tolto alla disattivazione, niente con la sezione non avviata |
 | T-213 | fatto | Intestazioni dei file JSON e CSV e della mappa, calcolate e mandate davvero; pagina della sezione | `Access-Control-Allow-Origin: *` sui file e sulla mappa, senza credenziali, mandata dall'unico punto da cui escono i file; nessun altro punto del codice la manda, e la pagina no |
 
+### Avvisi sui PDF caricati (righe T-214..T-217)
+
+Il PDF si legge una volta al caricamento, con la lettura del componente comune
+(interfaccia 1.20.0), e l'esito resta con l'allegato. Quinto passo del punto 2 del piano,
+TRASP-20 e TRASP-15. Scheda: `docs/implementazione/indizi-pdf.md`.
+
+| # | Stato | Il test, in parole | Esito atteso |
+|---|---|---|---|
+| T-214 | fatto | PDF senza difetti; con un solo difetto ciascuno (scansione, senza struttura, senza titolo, senza lingua); cifrato; caricato dall'importazione; momento della lettura | nessun avviso per quello buono; per gli altri l'indizio conservato con l'allegato e, nel messaggio del caricamento, la sua frase e "la pubblicazione resta possibile"; cifrato: non controllato, con il motivo; dal deposito che si fa dentro il blocco della sezione nessuna lettura; l'importazione legge i PDF copiati dopo aver lasciato il blocco e mette l'avviso nella riga del rapporto e nella schermata; dal riquadro la lettura avviene con il blocco già lasciato |
+| T-215 | fatto | File cambiato sul disco dopo il caricamento; allegato senza esito, come quelli di prima; esito scritto male | il riquadro mostra l'esito conservato senza rileggere; senza esito si legge alla prima apertura e si conserva; scritto male si rilegge |
+| T-216 | fatto | Riquadro con un PDF da scansione e uno buono; pubblicazione del contenuto; dove si usano gli avvisi | avviso solo sotto il PDF con indizi, con la frase di chiusura; la pubblicazione riesce e l'avviso resta nel riquadro; nessun altro punto del codice li mostra, quindi non la pagina pubblica |
+| T-217 | fatto | Allegato che non è un PDF; interfaccia richiesta | nessun avviso e nessun esito conservato; interfaccia del componente comune almeno 1.20.0 |
+
 ## Collaudo congiunto con l'albo pretorio (righe T-148..T-151, T-168..T-169)
 
 Con entrambi i plugin attivi: le pagine della trasparenza sono indicizzabili e in
@@ -629,4 +642,4 @@ Scheda: `docs/implementazione/lucchetti-comuni.md`.
 
 | Riga | Stato | Caso | Atteso |
 |---|---|---|---|
-| T-167 | fatto | Banca dati a blocco unico imitata: salvataggio con il blocco della sezione e, dentro, il lucchetto di un altro componente preso e lasciato; blocco preso da un'altra richiesta; presa e rilascio; interfaccia richiesta | dopo il lucchetto dell'altro componente il blocco resta chiuso per un'altra richiesta, e si apre solo al rilascio del salvataggio; con il blocco tenuto da un'altra richiesta la presa non riesce dopo l'attesa; la presa passa dal componente comune; interfaccia `1.14.0` |
+| T-167 | fatto | Banca dati a blocco unico imitata: salvataggio con il blocco della sezione e, dentro, il lucchetto di un altro componente preso e lasciato; blocco preso da un'altra richiesta; presa e rilascio; interfaccia richiesta | dopo il lucchetto dell'altro componente il blocco resta chiuso per un'altra richiesta, e si apre solo al rilascio del salvataggio; con il blocco tenuto da un'altra richiesta la presa non riesce dopo l'attesa; la presa passa dal componente comune; interfaccia almeno `1.14.0` |

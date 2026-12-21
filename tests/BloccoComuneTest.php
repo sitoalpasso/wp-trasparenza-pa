@@ -152,9 +152,9 @@ class BloccoComuneTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * T-167: interfaccia richiesta.
+	 * T-167: interfaccia richiesta, almeno la prima con i lucchetti comuni.
 	 */
 	public function test_t167_interfaccia(): void {
-		$this->assertSame( '1.14.0', \TrasparenzaPa\CORE_API_RICHIESTA );
+		$this->assertTrue( version_compare( \TrasparenzaPa\CORE_API_RICHIESTA, '1.14.0', '>=' ) );
 	}
 }

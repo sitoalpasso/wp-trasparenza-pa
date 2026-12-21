@@ -183,10 +183,13 @@ class AvvioTest extends WP_UnitTestCase {
 	 * @return array<string, array<int, mixed>>
 	 */
 	public function casi_di_compatibilita(): array {
+		// Le versioni vicine a quella richiesta, cosi i casi restano veri quando la richiesta sale.
+		list( $maggiore, $minore ) = array_map( 'intval', explode( '.', \TrasparenzaPa\CORE_API_RICHIESTA ) );
+
 		return array(
-			'versione inferiore, stesso numero maggiore' => array( '1.13.0', false ),
-			'numero maggiore diverso'                    => array( '2.0.0', false ),
-			'versione superiore, stesso numero maggiore' => array( '1.15.0', true ),
+			'versione inferiore, stesso numero maggiore' => array( $maggiore . '.' . ( $minore - 1 ) . '.0', false ),
+			'numero maggiore diverso'                    => array( ( $maggiore + 1 ) . '.0.0', false ),
+			'versione superiore, stesso numero maggiore' => array( $maggiore . '.' . ( $minore + 1 ) . '.0', true ),
 		);
 	}
 

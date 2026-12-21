@@ -154,12 +154,12 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-12 | fatto | Accesso civico con registro | art. 5 |
 | TRASP-13 | fatto | RPCT indicato | art. 43 |
 | TRASP-14 | da fare | PIAO al posto del vecchio piano autonomo | d.l. 80/2021 art. 6 |
-| TRASP-15 | da fare | Documenti accessibili | l. 4/2004 |
+| TRASP-15 | fatto | Documenti accessibili: avviso al caricamento dei PDF senza struttura, titolo o lingua, come indizio | l. 4/2004, art. 2, c. 1, lett. a) (riletta il 20/12/2026); Guida ANAC, PDF/UA consigliato (riletta il 20/12/2026) |
 | TRASP-16 | fatto | Minimizzazione dei dati personali | GDPR art. 5 |
 | TRASP-17 | fatto | Separazione dall'albo, politiche opposte, una copia del documento per sezione | d.lgs. 33/2013 |
 | TRASP-18 | da fare | Sottosezione accessibilità | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7; l. 4/2004, art. 3-quater |
 | TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
-| TRASP-20 | da fare | Formato aperto, niente PDF da scansione | specifiche tecniche ANAC |
+| TRASP-20 | fatto | Formato aperto, niente PDF da scansione: avviso al caricamento, come indizio | Guida ANAC, pagina Amministrazione trasparente, parte sui formati (riletta il 20/12/2026); d.lgs. 82/2005, art. 1, c. 1, lett. l-bis) (riletto il 20/12/2026) |
 | TRASP-21 | fatto | Nomi dei file con le date, ultima versione e versioni precedenti | Guida ANAC, pagina Amministrazione trasparente e pagine degli schemi (rilette il 19/12/2026) |
 | TRASP-22 | fatto | File at_map validato | Guida ANAC, "La mappa dei link della sezione AT", e schema urlmap 2.0 (riletti il 20/12/2026) |
 | TRASP-23 | fatto | Direttiva ATmap nel robots, opzionale | Guida ANAC, stessa pagina (raccomandazione, riletta il 20/12/2026) |
