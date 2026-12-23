@@ -669,28 +669,31 @@ class AccessoCivicoTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * T-99: la versione 2026-10-30-2 dell'albero e in vigore e porta la collocazione dei dati dell'accesso civico.
+	 * T-99: la versione 2026-10-30-2 dell'albero porta la collocazione dei dati dell'accesso civico, che le versioni dopo conservano.
 	 */
 	public function test_t99_versione_con_la_collocazione(): void {
 		$cartella = dirname( \TrasparenzaPa\FILE_ALBERATURA );
 		$vecchio  = $cartella . '/2026-10-30.json';
 
-		$this->assertSame( '2026-10-30-2.json', basename( \TrasparenzaPa\FILE_ALBERATURA ), 'La versione in vigore e la 2026-10-30-2.' );
+		$file = $cartella . '/2026-10-30-2.json';
+
+		$this->assertFileExists( $file, 'La versione 2026-10-30-2 resta accanto a quelle che la seguono (T-218).' );
 		$this->assertSame( '5dda6b36b7768a8dd9b2f99667d83d7d3072f7daeffd54be298c0c5e749451c7', hash_file( 'sha256', $vecchio ), 'La versione 2026-10-30 non si modifica.' );
 
 		$prima = json_decode( (string) file_get_contents( $vecchio ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale del componente.
-		$ora   = json_decode( (string) file_get_contents( \TrasparenzaPa\FILE_ALBERATURA ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale del componente.
+		$ora   = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale del componente.
 
 		$this->assertSame( '2026-10-30-2', $ora['versione'], 'Il nome del file dice la versione.' );
 		$this->assertSame( 'accesso_civico', $ora['collocazioni']['accesso_civico'] );
 		$this->assertSame( 'anac_1310_2016_all_1', $ora['fonte_collocazioni']['accesso_civico'] );
 
-		$albero = Alberatura::carica( \TrasparenzaPa\FILE_ALBERATURA );
+		$albero = Alberatura::carica( $file );
 
 		$this->assertInstanceOf( Alberatura::class, $albero );
 		$this->assertSame( 'Accesso civico', $albero->voce( (string) $albero->collocazione( AccessoCivico::DATO ) )['nome'] );
 		$this->assertSame( 'prevenzione_della_corruzione', $albero->collocazione( 'responsabile_trasparenza' ), 'La collocazione del responsabile resta.' );
 		$this->assertNull( Alberatura::carica( $vecchio )->collocazione( AccessoCivico::DATO ), 'La versione vecchia resta leggibile, senza la collocazione.' );
+		$this->assertSame( 'accesso_civico', Alberatura::carica( \TrasparenzaPa\FILE_ALBERATURA )->collocazione( AccessoCivico::DATO ), 'La versione in vigore la conserva.' );
 
 		unset( $ora['versione'], $ora['collocazioni']['accesso_civico'], $ora['fonte_collocazioni']['accesso_civico'], $prima['versione'] );
 

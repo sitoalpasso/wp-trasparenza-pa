@@ -3,7 +3,7 @@
  * Plugin Name:       Trasparenza PA
  * Plugin URI:        https://github.com/sitoalpasso/wp-trasparenza-pa
  * Description:       Obblighi di pubblicazione della sezione Amministrazione trasparente come dati strutturati conformi agli schemi standard.
- * Version:           0.7.0-alpha
+ * Version:           0.8.0-alpha
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  conformita-core
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Versione del componente.
  */
-const VERSIONE = '0.7.0-alpha';
+const VERSIONE = '0.8.0-alpha';
 
 /**
  * Versione minima di WordPress dichiarata.
@@ -104,7 +104,7 @@ const FILE_PRINCIPALE = __FILE__;
  * Finche manca, la sezione non si mostra e chi amministra il sito vede un
  * avviso.
  */
-const FILE_ALBERATURA = __DIR__ . '/dati/alberatura/2026-10-30-2.json';
+const FILE_ALBERATURA = __DIR__ . '/dati/alberatura/2026-12-23.json';
 
 /**
  * Identificativo del tipo di contenuto della voce di trasparenza.
@@ -174,6 +174,8 @@ require_once __DIR__ . '/src/class-responsabile.php';
 require_once __DIR__ . '/src/class-schermata-responsabile.php';
 require_once __DIR__ . '/src/class-riutilizzo.php';
 require_once __DIR__ . '/src/class-schermata-riutilizzo.php';
+require_once __DIR__ . '/src/class-piao.php';
+require_once __DIR__ . '/src/class-schermata-piao.php';
 require_once __DIR__ . '/src/class-rinvii.php';
 require_once __DIR__ . '/src/class-verifica-rinvii.php';
 require_once __DIR__ . '/src/class-schermata-rinvii.php';
@@ -222,6 +224,8 @@ PaginaPubblica::aggancia();
 SchermataStati::aggancia();
 SchermataResponsabile::aggancia();
 SchermataRiutilizzo::aggancia();
+SchermataPiao::aggancia();
+Piao::aggancia();
 SchermataRinvii::aggancia();
 SchermataAccessoCivico::aggancia();
 SchermataRegistroAccessi::aggancia();

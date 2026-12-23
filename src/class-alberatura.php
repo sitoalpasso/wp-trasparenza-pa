@@ -108,6 +108,13 @@ final class Alberatura {
 	private $rinvii;
 
 	/**
+	 * La voce del PIAO e le voci dei piani che il PIAO assorbe, per piano adottato; nullo se il file non la dice.
+	 *
+	 * @var array{voce: string, fonte: string, assorbite: array<string, array{fonte: string, voci: array<int, string>}>}|null
+	 */
+	private $piao;
+
+	/**
 	 * Costruito solo da `carica()`, a controlli superati.
 	 *
 	 * @param array<string, array{id: string, nome: string, padre: string|null, riferimento: string}> $voci     Voci.
@@ -119,8 +126,9 @@ final class Alberatura {
 	 * @param array<string, array{obbligo: string, nome: string}>                                     $moduli       Voci coperte da un modulo.
 	 * @param array<string, array{regola: string, nome: string, anni: int, patrimoniali: int|null}>   $cessazione   Voci legate alla cessazione.
 	 * @param array<string, array<string, mixed>>                                                     $rinvii       Banche dati a cui si rinvia.
+	 * @param array<string, mixed>|null                                                               $piao         Voce del PIAO e piani assorbiti.
 	 */
-	private function __construct( array $voci, string $radice, string $versione, array $diciture, array $collocazioni, ?int $durata_anni, array $moduli, array $cessazione, array $rinvii ) {
+	private function __construct( array $voci, string $radice, string $versione, array $diciture, array $collocazioni, ?int $durata_anni, array $moduli, array $cessazione, array $rinvii, ?array $piao ) {
 		$this->voci         = $voci;
 		$this->radice       = $radice;
 		$this->versione     = $versione;
@@ -130,6 +138,7 @@ final class Alberatura {
 		$this->moduli       = $moduli;
 		$this->cessazione   = $cessazione;
 		$this->rinvii       = $rinvii;
+		$this->piao         = $piao;
 	}
 
 	/**
@@ -381,7 +390,97 @@ final class Alberatura {
 			return $rinvii;
 		}
 
-		return new self( $voci, $radice, $versione, array_intersect_key( $diciture, array_flip( self::DICITURE ) ), $collocazioni, $durata_anni, $moduli, $cessazione, $rinvii );
+		$piao = self::piao_da_dati( $dati, $voci, $radice, $padri, $fonti );
+
+		if ( is_wp_error( $piao ) ) {
+			return $piao;
+		}
+
+		return new self( $voci, $radice, $versione, array_intersect_key( $diciture, array_flip( self::DICITURE ) ), $collocazioni, $durata_anni, $moduli, $cessazione, $rinvii, $piao );
+	}
+
+	/**
+	 * Legge e controlla la voce del PIAO e le voci dei piani che assorbe.
+	 *
+	 * Facoltativa nel formato, come i rinvii. La voce e senza sottovoci, con la
+	 * fonte fra le fonti del file; per ogni piano adottato, un elenco di voci
+	 * senza sottovoci, diverse dalla voce del PIAO e senza ripetizioni, con la
+	 * sua fonte. Il file non sa quali piani l'ente puo dichiarare: lo sa la
+	 * classe del PIAO, che usa solo le chiavi che conosce. Un elenco dubbio
+	 * rende il file illeggibile: un collegamento sbagliato direbbe che un piano
+	 * sta nel PIAO quando non e cosi. Riga T-218.
+	 *
+	 * @param array<string, mixed>                $dati   Dati del file.
+	 * @param array<string, array<string, mixed>> $voci   Voci.
+	 * @param string                              $radice Radice.
+	 * @param array<string, int>                  $padri  Voci con sottovoci.
+	 * @param array<int|string, string>           $fonti  Chiavi delle fonti.
+	 * @return array{voce: string, fonte: string, assorbite: array<string, array{fonte: string, voci: array<int, string>}>}|WP_Error|null
+	 */
+	private static function piao_da_dati( array $dati, array $voci, string $radice, array $padri, array $fonti ) {
+		if ( ! array_key_exists( 'piao', $dati ) ) {
+			return null;
+		}
+
+		$piao = $dati['piao'];
+
+		if ( ! is_array( $piao ) || array( 'assorbite', 'fonte', 'voce' ) !== self::chiavi_ordinate( $piao ) ) {
+			return self::errore_piao();
+		}
+
+		$foglia = static function ( $voce ) use ( $voci, $radice, $padri ): bool {
+			return is_string( $voce ) && isset( $voci[ $voce ] ) && $voce !== $radice && ! isset( $padri[ $voce ] );
+		};
+
+		if ( ! $foglia( $piao['voce'] ) || ! is_string( $piao['fonte'] ) || ! in_array( $piao['fonte'], $fonti, true ) || ! is_array( $piao['assorbite'] ) ) {
+			return self::errore_piao();
+		}
+
+		$assorbite = array();
+
+		foreach ( $piao['assorbite'] as $piano => $elenco ) {
+			if ( ! is_string( $piano ) || 1 !== preg_match( '/^[a-z0-9_]{1,80}$/', $piano ) || ! is_array( $elenco ) || array( 'fonte', 'voci' ) !== self::chiavi_ordinate( $elenco ) ) {
+				return self::errore_piao();
+			}
+
+			if ( ! is_string( $elenco['fonte'] ) || ! in_array( $elenco['fonte'], $fonti, true ) || ! is_array( $elenco['voci'] ) || array() === $elenco['voci'] || ! array_is_list( $elenco['voci'] ) ) {
+				return self::errore_piao();
+			}
+
+			foreach ( $elenco['voci'] as $voce ) {
+				if ( ! $foglia( $voce ) || $voce === $piao['voce'] ) {
+					return self::errore_piao();
+				}
+			}
+
+			if ( count( array_unique( $elenco['voci'] ) ) !== count( $elenco['voci'] ) ) {
+				return self::errore_piao();
+			}
+
+			$assorbite[ $piano ] = array(
+				'fonte' => $elenco['fonte'],
+				'voci'  => $elenco['voci'],
+			);
+		}
+
+		return array(
+			'voce'      => $piao['voce'],
+			'fonte'     => $piao['fonte'],
+			'assorbite' => $assorbite,
+		);
+	}
+
+	/**
+	 * Le chiavi di un elenco, in ordine alfabetico.
+	 *
+	 * @param array<int|string, mixed> $elenco Elenco.
+	 * @return array<int, int|string>
+	 */
+	private static function chiavi_ordinate( array $elenco ): array {
+		$chiavi = array_keys( $elenco );
+		sort( $chiavi );
+
+		return $chiavi;
 	}
 
 	/**
@@ -624,6 +723,34 @@ final class Alberatura {
 		unset( $rinvio['voci'] );
 
 		return $rinvio;
+	}
+
+	/**
+	 * La voce in cui si pubblica il PIAO, o nullo se il file non la dice.
+	 *
+	 * @return string|null
+	 */
+	public function voce_piao(): ?string {
+		return null === $this->piao ? null : $this->piao['voce'];
+	}
+
+	/**
+	 * Le voci dei piani che il PIAO assorbe per il piano adottato, nell'ordine del file.
+	 *
+	 * @param string $piano Piano adottato.
+	 * @return array<int, string>
+	 */
+	public function assorbite_dal_piao( string $piano ): array {
+		return null === $this->piao || ! isset( $this->piao['assorbite'][ $piano ] ) ? array() : $this->piao['assorbite'][ $piano ]['voci'];
+	}
+
+	/**
+	 * Errore della voce del PIAO.
+	 *
+	 * @return WP_Error
+	 */
+	private static function errore_piao(): WP_Error {
+		return self::errore( 'trasparenza_albero_piao', __( 'La voce del PIAO nel file dell\'albero deve indicare una voce senza sottovoci e una fonte fra le fonti del file e, per ogni piano adottato, una fonte e voci senza sottovoci diverse da quella del PIAO, senza ripetizioni.', 'trasparenza-pa' ) );
 	}
 
 	/**

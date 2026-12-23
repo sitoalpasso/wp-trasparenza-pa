@@ -153,7 +153,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-11 | da fare | Collegamento ammesso se porta al dato vero | art. 9 |
 | TRASP-12 | fatto | Accesso civico con registro | art. 5 |
 | TRASP-13 | fatto | RPCT indicato | art. 43 |
-| TRASP-14 | da fare | PIAO al posto del vecchio piano autonomo | d.l. 80/2021 art. 6 |
+| TRASP-14 | fatto | PIAO al posto del vecchio piano autonomo, solo se l'ente dichiara di adottarlo | d.l. 80/2021, art. 6; d.P.R. 81/2022, art. 1; d.m. 132/2022, artt. 3, 6, 7 e 8; l. 190/2012, art. 1, c. 2-bis (riletti il 21/12/2026) |
 | TRASP-15 | fatto | Documenti accessibili: avviso al caricamento dei PDF senza struttura, titolo o lingua, come indizio | l. 4/2004, art. 2, c. 1, lett. a) (riletta il 20/12/2026); Guida ANAC, PDF/UA consigliato (riletta il 20/12/2026) |
 | TRASP-16 | fatto | Minimizzazione dei dati personali | GDPR art. 5 |
 | TRASP-17 | fatto | Separazione dall'albo, politiche opposte, una copia del documento per sezione | d.lgs. 33/2013 |

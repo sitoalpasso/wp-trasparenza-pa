@@ -240,6 +240,9 @@ final class PaginaPubblica {
 			$html .= '<p class="trasparenza-pa-dicitura">' . esc_html( $albero->dicitura( $stato ) ) . '</p>';
 		}
 
+		// Il PIAO: la frase sulla sua voce e il collegamento dalle voci dei piani che assorbe, secondo il piano dichiarato.
+		$html .= Piao::html( $albero, $voce, $base );
+
 		// Il responsabile si mostra nella voce che il file dell'albero indica, qualunque ne sia lo stato.
 		if ( $albero->collocazione( Responsabile::DATO ) === $voce ) {
 			$html .= Responsabile::html();
