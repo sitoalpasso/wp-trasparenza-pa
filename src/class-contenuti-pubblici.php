@@ -201,6 +201,20 @@ final class ContenutiPubblici {
 			return $html;
 		}
 
+		// Nella sottosezione Accessibilita i contenuti con gli obiettivi vengono prima, ciascuno con la sua etichetta.
+		$etichette = array();
+
+		foreach ( $propri as $chiave => $riga ) {
+			$etichette[ $chiave ] = Accessibilita::etichetta( $albero, $voce, $riga['contenuto'] );
+		}
+
+		uksort(
+			$propri,
+			static function ( $a, $b ) use ( $etichette ): int {
+				return (int) ( '' === $etichette[ $a ] ) <=> (int) ( '' === $etichette[ $b ] );
+			}
+		);
+
 		$documenti = array();
 
 		foreach ( $propri as $chiave => $riga ) {
@@ -220,6 +234,7 @@ final class ContenutiPubblici {
 
 			$html .= '<article class="trasparenza-pa-contenuto">';
 			$html .= '<h3>' . esc_html( get_the_title( $contenuto ) ) . '</h3>';
+			$html .= $etichette[ $chiave ];
 			$html .= wpautop( wp_kses_post( $contenuto->post_content ) );
 
 			if ( array() !== $documenti[ $chiave ] ) {

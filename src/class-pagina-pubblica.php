@@ -253,6 +253,9 @@ final class PaginaPubblica {
 			$html .= RegistroAccessi::html();
 		}
 
+		// La dichiarazione di accessibilita e gli obiettivi su Form AGID, nella voce della sottosezione.
+		$html .= Accessibilita::html( $albero, $voce );
+
 		$html .= Rinvii::html( $albero, $voce );
 		$html .= ContenutiPubblici::html( $albero, $voce );
 

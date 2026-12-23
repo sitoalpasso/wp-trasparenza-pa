@@ -213,18 +213,20 @@ class PiaoTest extends WP_UnitTestCase {
 	public function test_t218_albero_con_il_piao(): void {
 		$cartella = dirname( FILE_ALBERATURA );
 		$vecchio  = $cartella . '/2026-10-30-2.json';
+		$file     = $cartella . '/2026-12-23.json';
 
-		$this->assertSame( '2026-12-23.json', basename( FILE_ALBERATURA ) );
+		$this->assertSame( 'b76527dde82e25bd02d69b23fb4b1e29772bdf66cb672a6803c801fefba3d097', hash_file( 'sha256', $file ), 'La versione 2026-12-23 non si modifica.' );
 		$this->assertSame( '72bd9379d518d712c9e435bf133958240c9c8e420c5afd6ac62097b4cec862e5', hash_file( 'sha256', $vecchio ), 'La versione 2026-10-30-2 non si modifica.' );
 
 		$prima = json_decode( (string) file_get_contents( $vecchio ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale del componente.
-		$ora   = json_decode( (string) file_get_contents( FILE_ALBERATURA ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale del componente.
+		$ora   = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- file locale del componente.
 
 		$this->assertSame( '2026-12-23', $ora['versione'] );
 		$nuove = array_values( array_diff( array_column( $ora['fonti'], 'chiave' ), array_column( $prima['fonti'], 'chiave' ) ) );
 		$this->assertSame( array( 'dl_80_2021_art_6', 'dpr_81_2022_art_1', 'dm_132_2022' ), $nuove );
 
-		$albero = Alberatura::carica( FILE_ALBERATURA );
+		$albero = Alberatura::carica( $file );
+		$this->assertSame( self::PIANO, Alberatura::carica( FILE_ALBERATURA )->voce_piao(), 'La versione in vigore conserva il PIAO.' );
 
 		$this->assertInstanceOf( Alberatura::class, $albero );
 		$this->assertSame( self::PIANO, $albero->voce_piao() );

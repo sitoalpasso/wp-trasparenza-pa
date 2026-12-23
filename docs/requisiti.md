@@ -115,7 +115,10 @@ PDF sospetti (TRASP-15). La sezione convive con l'albo pretorio: cicli di vita
 indipendenti, configurazioni di indicizzazione opposte, stesso documento pubblicabile in
 entrambe con una copia per sezione, ciascuna con la sua vita: quando l'atto lascia l'albo o
 la sua copia viene oscurata, la copia della trasparenza resta com'è (TRASP-17). Esiste la sottosezione "Altri contenuti -
-Accessibilità" con obiettivi annuali e dichiarazione (TRASP-18).
+Accessibilità" con obiettivi annuali e dichiarazione (TRASP-18): l'ente indica l'indirizzo
+della dichiarazione, l'ultimo riesame con la sua scadenza annuale e se pubblica gli
+obiettivi; gli obiettivi stanno in un contenuto con la casella apposta o in un collegamento
+all'applicazione dell'AgID, e la bacheca ricorda le due scadenze.
 
 ## Cosa resta all'ente
 
@@ -157,7 +160,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-15 | fatto | Documenti accessibili: avviso al caricamento dei PDF senza struttura, titolo o lingua, come indizio | l. 4/2004, art. 2, c. 1, lett. a) (riletta il 20/12/2026); Guida ANAC, PDF/UA consigliato (riletta il 20/12/2026) |
 | TRASP-16 | fatto | Minimizzazione dei dati personali | GDPR art. 5 |
 | TRASP-17 | fatto | Separazione dall'albo, politiche opposte, una copia del documento per sezione | d.lgs. 33/2013 |
-| TRASP-18 | da fare | Sottosezione accessibilità | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7; l. 4/2004, art. 3-quater |
+| TRASP-18 | fatto | Sottosezione accessibilità: dichiarazione, riesame annuale e obiettivi, dichiarati dall'ente | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7; l. 4/2004, art. 3-quater; pagine AgID sulla dichiarazione e sugli obiettivi (rilette il 23/12/2026) |
 | TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
 | TRASP-20 | fatto | Formato aperto, niente PDF da scansione: avviso al caricamento, come indizio | Guida ANAC, pagina Amministrazione trasparente, parte sui formati (riletta il 20/12/2026); d.lgs. 82/2005, art. 1, c. 1, lett. l-bis) (riletto il 20/12/2026) |
 | TRASP-21 | fatto | Nomi dei file con le date, ultima versione e versioni precedenti | Guida ANAC, pagina Amministrazione trasparente e pagine degli schemi (rilette il 19/12/2026) |
