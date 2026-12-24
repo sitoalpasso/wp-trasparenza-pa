@@ -3,7 +3,7 @@
  * Plugin Name:       Trasparenza PA
  * Plugin URI:        https://github.com/sitoalpasso/wp-trasparenza-pa
  * Description:       Obblighi di pubblicazione della sezione Amministrazione trasparente come dati strutturati conformi agli schemi standard.
- * Version:           0.10.0-alpha
+ * Version:           0.11.0-alpha
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  conformita-core
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Versione del componente.
  */
-const VERSIONE = '0.10.0-alpha';
+const VERSIONE = '0.11.0-alpha';
 
 /**
  * Versione minima di WordPress dichiarata.
@@ -182,6 +182,8 @@ require_once __DIR__ . '/src/class-riquadro-obiettivi.php';
 require_once __DIR__ . '/src/class-rinvii.php';
 require_once __DIR__ . '/src/class-verifica-rinvii.php';
 require_once __DIR__ . '/src/class-schermata-rinvii.php';
+require_once __DIR__ . '/src/class-collegamenti.php';
+require_once __DIR__ . '/src/class-schermata-collegamenti.php';
 require_once __DIR__ . '/src/class-accesso-civico.php';
 require_once __DIR__ . '/src/class-schermata-accesso-civico.php';
 require_once __DIR__ . '/src/class-registro-accessi.php';
@@ -234,6 +236,7 @@ RiquadroObiettivi::aggancia();
 Accessibilita::aggancia();
 Piao::aggancia();
 SchermataRinvii::aggancia();
+SchermataCollegamenti::aggancia();
 SchermataAccessoCivico::aggancia();
 SchermataRegistroAccessi::aggancia();
 SchermataImportazione::aggancia();

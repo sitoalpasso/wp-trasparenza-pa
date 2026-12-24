@@ -514,10 +514,15 @@ class RinviiDichiaratiTest extends WP_UnitTestCase {
 	public function test_t96_schermata(): void {
 		SchermataRinvii::salva( $this->richiesta( 'zeta_uno', $this->valido() ) );
 
-		$html = $this->schermata();
+		$tutta = $this->schermata();
 
-		$this->assertStringContainsString( '<h2>Voce Zeta &gt; Voce Zeta Uno</h2>', $html );
-		$this->assertStringContainsString( '<h2>Voce Alfa</h2>', $html );
+		// La parte dei rinvii, prima di quella dei collegamenti, che elenca tutte le voci.
+		$this->assertStringContainsString( '<h2 id="collegamenti">', $tutta );
+		$html = substr( $tutta, 0, (int) strpos( $tutta, '<h2 id="collegamenti">' ) );
+
+		$this->assertStringContainsString( '<h2>Rinvii alle banche dati</h2>', $html );
+		$this->assertStringContainsString( '<h3>Voce Zeta &gt; Voce Zeta Uno</h3>', $html );
+		$this->assertStringContainsString( '<h3>Voce Alfa</h3>', $html );
 		$this->assertStringNotContainsString( 'Voce Zeta Due', $html, 'Senza banche dati la voce non si elenca.' );
 		$this->assertStringContainsString( '<option value="banca_uno" selected>Banca Uno (tenuta da Titolare Uno)</option>', $html );
 		$this->assertStringContainsString( '<option value="banca_due">Banca Due (tenuta da Titolare Due), solo enti finti</option>', $html );

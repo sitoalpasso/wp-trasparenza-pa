@@ -162,9 +162,10 @@ final class ContenutiPubblici {
 	 *
 	 * @param Alberatura $albero Albero.
 	 * @param string     $voce   Voce esistente.
+	 * @param int|null   $altro  Istante di un altro cambio della voce da contare nella data, per esempio del collegamento.
 	 * @return string
 	 */
-	public static function html( Alberatura $albero, string $voce ): string {
+	public static function html( Alberatura $albero, string $voce, ?int $altro = null ): string {
 		$sotto = self::sottoalbero( $albero, $voce );
 		$tutti = self::visibili( $albero, $sotto );
 		$dati  = DatiPubblici::visibili( $albero, $sotto );
@@ -177,6 +178,10 @@ final class ContenutiPubblici {
 
 		foreach ( $dati as $dato ) {
 			$ultimo = max( (int) $ultimo, (int) $dato['aggiornato'] );
+		}
+
+		if ( null !== $altro ) {
+			$ultimo = max( (int) $ultimo, $altro );
 		}
 
 		// Senza niente da mostrare resta solo, se c'e, l'avviso di un modulo sospeso.
@@ -262,7 +267,7 @@ final class ContenutiPubblici {
 	 *
 	 * @return string
 	 */
-	private static function indisponibile(): string {
+	public static function indisponibile(): string {
 		return '<p class="trasparenza-pa-indisponibile" role="alert">' . esc_html__( 'I contenuti di questa voce non sono disponibili in questo momento. Riprovare più tardi.', 'trasparenza-pa' ) . '</p>';
 	}
 

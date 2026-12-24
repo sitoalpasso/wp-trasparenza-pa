@@ -256,8 +256,25 @@ final class PaginaPubblica {
 		// La dichiarazione di accessibilita e gli obiettivi su Form AGID, nella voce della sottosezione.
 		$html .= Accessibilita::html( $albero, $voce );
 
-		$html .= Rinvii::html( $albero, $voce );
-		$html .= ContenutiPubblici::html( $albero, $voce );
+		$rinvio       = Rinvii::html( $albero, $voce );
+		$collegamento = Collegamenti::stato( $albero, $voce );
+
+		// La data guarda i collegamenti che si vedono nella voce e in quelle sotto; se uno non si e potuto controllare, la data non si sa.
+		$cambio    = Collegamenti::aggiornato_in( $albero, ContenutiPubblici::sottoalbero( $albero, $voce ) );
+		$contenuti = is_wp_error( $cambio ) ? ContenutiPubblici::indisponibile() : ContenutiPubblici::html( $albero, $voce, $cambio );
+
+		// La frase del collegamento cambia se la voce ha anche altro: contenuti propri o un rinvio.
+		$propri   = null === $collegamento ? false : Collegamenti::propri( $albero, $voce );
+		$riquadro = Collegamenti::html( $albero, $voce, $base, $collegamento, '' !== $rinvio || true === $propri );
+
+		// Un avviso solo, non due uguali.
+		if ( ContenutiPubblici::indisponibile() === $riquadro && ContenutiPubblici::indisponibile() === $contenuti ) {
+			$riquadro = '';
+		}
+
+		$html .= $rinvio;
+		$html .= $riquadro;
+		$html .= $contenuti;
 
 		$figli = $albero->figli( $voce );
 

@@ -76,8 +76,8 @@ final class SchermataRinvii {
 
 		add_submenu_page(
 			SchermataStati::PAGINA,
-			__( 'Rinvii alle banche dati', 'trasparenza-pa' ),
-			__( 'Rinvii alle banche dati', 'trasparenza-pa' ),
+			__( 'Rinvii', 'trasparenza-pa' ),
+			__( 'Rinvii', 'trasparenza-pa' ),
 			Permessi::AMMINISTRAZIONE,
 			self::PAGINA,
 			array( self::class, 'mostra' )
@@ -270,7 +270,9 @@ final class SchermataRinvii {
 			wp_die( esc_html__( 'Non avete il permesso di dichiarare i rinvii alle banche dati.', 'trasparenza-pa' ), '', array( 'response' => 403 ) );
 		}
 
-		echo '<div class="wrap"><h1>' . esc_html__( 'Rinvii alle banche dati', 'trasparenza-pa' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Rinvii', 'trasparenza-pa' ) . '</h1>';
+		echo '<p>' . esc_html__( 'Qui si dichiara quando una voce è assolta altrove: con un rinvio a una banca dati nazionale o con un collegamento a un\'altra parte del sito. Una voce può avere tutti e due, e anche contenuti propri.', 'trasparenza-pa' ) . ' <a href="#collegamenti">' . esc_html__( 'Vai ai collegamenti', 'trasparenza-pa' ) . '</a></p>';
+		echo '<h2>' . esc_html__( 'Rinvii alle banche dati', 'trasparenza-pa' ) . '</h2>';
 
 		$chiave = self::ESITO . get_current_user_id();
 		$esito  = get_transient( $chiave );
@@ -342,7 +344,7 @@ final class SchermataRinvii {
 			echo '<div class="trasparenza-pa-da-guardare notice notice-error inline"><p><strong>' . esc_html__( 'Rinvii da guardare', 'trasparenza-pa' ) . '</strong></p><ul>' . implode( '', $da_guardare ) . '</ul></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ogni voce costruita con escaping qui sopra.
 		}
 
-		echo $moduli . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con escaping in modulo() e qui sopra.
+		echo $moduli . SchermataCollegamenti::sezione( $albero ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- costruito con escaping in modulo(), in SchermataCollegamenti::sezione() e qui sopra.
 	}
 
 	/**
@@ -358,7 +360,7 @@ final class SchermataRinvii {
 	 */
 	private static function modulo( Alberatura $albero, string $voce, array $banche, array $valori, array $partenza, array $attuale ): string {
 		$id   = 'trasparenza-pa-rinvio-' . $voce;
-		$html = '<h2>' . esc_html( self::percorso( $albero, $voce ) ) . '</h2>';
+		$html = '<h3>' . esc_html( self::percorso( $albero, $voce ) ) . '</h3>';
 
 		if ( Rinvii::vuoto() !== $attuale && is_wp_error( Rinvii::controlla( $albero, $voce, $attuale ) ) ) {
 			$html .= '<div class="notice notice-warning inline"><p>' . esc_html__( 'Il rinvio conservato per questa voce non vale più con l\'albero in vigore, e la pagina pubblica non lo mostra: sceglierne un altro o toglierlo.', 'trasparenza-pa' ) . '</p></div>';

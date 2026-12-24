@@ -150,7 +150,20 @@ final class VerificaRinvii {
 	 * @return array{testo: string, da_guardare: string}
 	 */
 	public static function esito( string $voce, array $rinvio ): array {
-		$letto = conformita_core_collegamento( SEZIONE, self::chiave( $voce ) );
+		return self::esito_per( self::chiave( $voce ), $rinvio['indirizzo'] );
+	}
+
+	/**
+	 * L'esito della verifica di un indirizzo affidato con una chiave, per la schermata.
+	 *
+	 * Serve anche ai collegamenti interni, che usano lo stesso verificatore.
+	 *
+	 * @param string $chiave    Chiave presso il verificatore.
+	 * @param string $indirizzo Indirizzo che dovrebbe essere affidato.
+	 * @return array{testo: string, da_guardare: string}
+	 */
+	public static function esito_per( string $chiave, string $indirizzo ): array {
+		$letto = conformita_core_collegamento( SEZIONE, $chiave );
 
 		if ( is_wp_error( $letto ) ) {
 			$testo = __( 'L\'esito dell\'ultimo controllo non si è potuto leggere dalla banca dati.', 'trasparenza-pa' );
@@ -161,7 +174,7 @@ final class VerificaRinvii {
 			);
 		}
 
-		if ( ! is_array( $letto ) || $letto['indirizzo'] !== $rinvio['indirizzo'] ) {
+		if ( ! is_array( $letto ) || $letto['indirizzo'] !== $indirizzo ) {
 			$testo = __( 'Non ancora affidato alla verifica periodica: si riprova alla prossima apertura di questa schermata.', 'trasparenza-pa' );
 
 			return array(

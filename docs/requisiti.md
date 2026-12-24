@@ -154,7 +154,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-08 | in corso | Durata quinquennale calcolata dall'obbligo | art. 8 |
 | TRASP-09 | in corso | Scaduto: fuori dalla sezione, mai cancellato | art. 8 |
 | TRASP-10 | in corso | Data di ultimo aggiornamento visibile | art. 6 |
-| TRASP-11 | da fare | Collegamento ammesso se porta al dato vero | art. 9 |
+| TRASP-11 | fatto | Collegamento ammesso se porta al dato vero: indirizzo del sito o dei domini dichiarati dall'ente, o altra voce con qualcosa di suo, niente catene, ricontrollato in lettura | d.lgs. 33/2013, art. 9, c. 1 (riletto su Normattiva il 24/12/2026); PNA 2025, parr. 2.2 e 2.5.6 |
 | TRASP-12 | fatto | Accesso civico con registro | art. 5 |
 | TRASP-13 | fatto | RPCT indicato | art. 43 |
 | TRASP-14 | fatto | PIAO al posto del vecchio piano autonomo, solo se l'ente dichiara di adottarlo | d.l. 80/2021, art. 6; d.P.R. 81/2022, art. 1; d.m. 132/2022, artt. 3, 6, 7 e 8; l. 190/2012, art. 1, c. 2-bis (riletti il 21/12/2026) |
