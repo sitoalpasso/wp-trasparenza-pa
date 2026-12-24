@@ -156,7 +156,7 @@ final class SchermataPiao {
 		$attuale = (string) $conservata;
 
 		if ( $nuova === $attuale ) {
-			return self::esito( 'salvato', __( 'Nessun cambio.', 'trasparenza-pa' ) );
+			return self::esito( 'salvato', __( 'Nessun cambio.', 'trasparenza-pa' ) . Istanti::se_manca( 'piano' ) );
 		}
 
 		if ( $attuale !== $partenza ) {
@@ -180,6 +180,12 @@ final class SchermataPiao {
 				/* translators: %s: motivo riportato dal registro. */
 				sprintf( __( 'Niente salvato: il registro delle modifiche non ha accettato il cambio, e un cambio senza traccia nel registro non si fa. Motivo: %s', 'trasparenza-pa' ), $traccia->get_error_message() )
 			);
+		}
+
+		$giorno = Istanti::prepara( 'piano', $nuova, $attuale );
+
+		if ( is_wp_error( $giorno ) ) {
+			return self::esito( 'scrittura', $giorno->get_error_message() );
 		}
 
 		update_option( Piao::OPZIONE, $nuova, true );

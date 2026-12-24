@@ -145,7 +145,8 @@ final class ContenutiPubblici {
 		$ultimo = null;
 
 		foreach ( $contenuti as $riga ) {
-			$istante = (int) get_post_modified_time( 'U', true, $riga['contenuto'] );
+			// Un contenuto programmato cambia il giorno in cui esce, non quello in cui si e modificato.
+			$istante = max( (int) get_post_modified_time( 'U', true, $riga['contenuto'] ), (int) get_post_time( 'U', true, $riga['contenuto'] ) );
 			$ultimo  = null === $ultimo ? $istante : max( $ultimo, $istante );
 		}
 
@@ -177,7 +178,8 @@ final class ContenutiPubblici {
 		$ultimo = self::ultimo_aggiornamento( $tutti );
 
 		foreach ( $dati as $dato ) {
-			$ultimo = max( (int) $ultimo, (int) $dato['aggiornato'] );
+			// Validato e pubblicato dopo: la voce e cambiata il giorno della pubblicazione.
+			$ultimo = max( (int) $ultimo, (int) $dato['aggiornato'], (int) get_post_time( 'U', true, $dato['voce'] ) );
 		}
 
 		if ( null !== $altro ) {
@@ -254,8 +256,7 @@ final class ContenutiPubblici {
 				$html .= '</ul>';
 			}
 
-			/* translators: %s: data. */
-			$html .= '<p class="trasparenza-pa-aggiornamento">' . esc_html( sprintf( __( 'Aggiornato il %s', 'trasparenza-pa' ), self::giorno( (int) get_post_modified_time( 'U', true, $contenuto ) ) ) ) . '</p>';
+			$html .= self::date( (int) get_post_time( 'U', true, $contenuto ), (int) get_post_modified_time( 'U', true, $contenuto ) );
 			$html .= '</article>';
 		}
 
@@ -349,6 +350,37 @@ final class ContenutiPubblici {
 		return ! is_wp_error( $collocazione )
 			&& 1 === count( $collocazione )
 			&& in_array( $collocazione[0], SchedaContenuto::voci_ammesse( $albero ), true );
+	}
+
+	/**
+	 * La riga con le date di un contenuto o di un dato: prima pubblicazione nella sezione e, se e un altro giorno, ultimo aggiornamento.
+	 *
+	 * Delibera ANAC 1310/2016, par. 3: la data di aggiornamento distinta da
+	 * quella della prima pubblicazione. Senza la prima resta solo l'aggiornamento.
+	 * L'aggiornamento si scrive solo se viene dopo la pubblicazione, un altro
+	 * giorno: un contenuto programmato ha la modifica prima della pubblicazione.
+	 *
+	 * @param int|null $pubblicato Istante della prima pubblicazione nella sezione.
+	 * @param int      $aggiornato Istante dell'ultimo aggiornamento.
+	 * @return string
+	 */
+	public static function date( ?int $pubblicato, int $aggiornato ): string {
+		$giorno = self::giorno( $aggiornato );
+
+		if ( null === $pubblicato || $pubblicato <= 0 ) {
+			/* translators: %s: data. */
+			return '<p class="trasparenza-pa-aggiornamento">' . esc_html( sprintf( __( 'Aggiornato il %s', 'trasparenza-pa' ), $giorno ) ) . '</p>';
+		}
+
+		$prima = self::giorno( $pubblicato );
+
+		return '<p class="trasparenza-pa-aggiornamento">' . esc_html(
+			$prima === $giorno || $aggiornato < $pubblicato
+				/* translators: %s: data. */
+				? sprintf( __( 'Pubblicato in questa sezione il %s', 'trasparenza-pa' ), $prima )
+				/* translators: 1: data della prima pubblicazione, 2: data dell'ultimo aggiornamento. */
+				: sprintf( __( 'Pubblicato in questa sezione il %1$s, aggiornato il %2$s', 'trasparenza-pa' ), $prima, $giorno )
+		) . '</p>';
 	}
 
 	/**

@@ -226,7 +226,7 @@ final class SchermataAccessoCivico {
 		}
 
 		if ( array() === $campi ) {
-			return self::esito( 'salvato', __( 'Nessun dato cambiato.', 'trasparenza-pa' ) );
+			return self::esito( 'salvato', __( 'Nessun dato cambiato.', 'trasparenza-pa' ) . Istanti::se_manca( 'accesso_civico' ) );
 		}
 
 		$traccia = conformita_core_registra_voce(
@@ -247,6 +247,12 @@ final class SchermataAccessoCivico {
 				array(),
 				$dati
 			);
+		}
+
+		$giorno = Istanti::prepara( 'accesso_civico', $dati, $prima );
+
+		if ( is_wp_error( $giorno ) ) {
+			return self::esito( 'scrittura', $giorno->get_error_message(), array(), $dati );
 		}
 
 		update_option( AccessoCivico::OPZIONE, $dati, false );

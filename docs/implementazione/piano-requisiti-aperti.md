@@ -66,7 +66,7 @@ Due PR, circa 3 giorni.
 |---|---|---|---|
 | 4a | Controllo della denominazione esatta e del collegamento dalla pagina iniziale, con avviso in bacheca: il menu è del tema, il plugin controlla e segnala. Con l'avviso, un blocco "Amministrazione trasparente" pronto da mettere nella pagina iniziale o nel piè di pagina, così si rimedia in un passo | TRASP-01 | art. 9 d.lgs. 33/2013 (verificata) |
 | 4b | Voce assolta per collegamento a una pagina dell'ente: il collegamento si registra e si verifica come i rinvii alle banche dati | TRASP-11 | art. 9 d.lgs. 33/2013 (verificata) |
-| 4d | Chiusura degli "in corso": per TRASP-02, 03, 08, 09, 10 le prove ci sono e girano verdi in locale; mancano il giro CI e, dove serve, le righe che coprono ogni sottosezione. Una PR di sole prove e stati | TRASP-02, 03, 08, 09, 10 | quelle già scritte in tabella |
+| 4d | Chiusura degli "in corso": per TRASP-02, 03, 08, 09, 10 le prove ci sono e girano verdi in locale; mancano il giro CI e, dove serve, le righe che coprono ogni sottosezione. Una PR di sole prove e stati | TRASP-02, 03, 08, 09, 10 | scheda `chiusura-in-corso.md` |
 
 Tre PR, circa 4 giorni. TRASP-05, 06, 19 e 26 si chiudono già con il punto 1; TRASP-15
 entra nella PR 2e.

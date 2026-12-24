@@ -178,7 +178,7 @@ final class SchermataRinvii {
 		$attuale = $conservati[ $voce ] ?? Rinvii::vuoto();
 
 		if ( $attuale === $dati ) {
-			return self::esito( 'salvato', __( 'Nessun cambio nel rinvio.', 'trasparenza-pa' ), $voce );
+			return self::esito( 'salvato', __( 'Nessun cambio nel rinvio.', 'trasparenza-pa' ) . Istanti::se_manca( Istanti::rinvio( $voce ) ), $voce );
 		}
 
 		if ( $attuale !== $partenza ) {
@@ -229,6 +229,12 @@ final class SchermataRinvii {
 			$nuovi[ $voce ] = $dati;
 		}
 
+		$giorno = Istanti::prepara( Istanti::rinvio( $voce ), $dati, $attuale );
+
+		if ( is_wp_error( $giorno ) ) {
+			return self::esito( 'scrittura', $giorno->get_error_message(), $voce, $dati, $partenza );
+		}
+
 		update_option( Rinvii::OPZIONE, $nuovi, false );
 
 		wp_cache_delete( 'alloptions', 'options' );
@@ -240,7 +246,7 @@ final class SchermataRinvii {
 			return self::esito( 'scrittura', __( 'Il rinvio non si è potuto scrivere: resta quello di prima. Il registro delle modifiche contiene un cambio che non è avvenuto.', 'trasparenza-pa' ), $voce, $dati, $partenza );
 		}
 
-		$messaggio = $vuoto === $dati ? __( 'Rinvio tolto.', 'trasparenza-pa' ) : __( 'Rinvio salvato.', 'trasparenza-pa' );
+		$messaggio = ( $vuoto === $dati ? __( 'Rinvio tolto.', 'trasparenza-pa' ) : __( 'Rinvio salvato.', 'trasparenza-pa' ) );
 		$affidato  = VerificaRinvii::affida( $voce, $dati );
 
 		/*

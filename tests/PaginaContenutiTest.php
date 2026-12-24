@@ -354,38 +354,46 @@ class PaginaContenutiTest extends WP_UnitTestCase {
 	 * T-72: la data di ogni contenuto, della sua voce e di ogni voce sopra, nel fuso del sito.
 	 */
 	public function test_t72_date_di_aggiornamento(): void {
-		$this->contenuto( array(), 'zeta_uno', '2099-12-31', '2026-02-01 10:00:00' );
+		// Pubblicati il 1 gennaio, modificati dopo.
+		$p = 'Pubblicato in questa sezione il 2026-01-01';
+		$g = array( 'post_date' => '2026-01-01 10:00:00' );
+
+		$this->contenuto( $g, 'zeta_uno', '2099-12-31', '2026-02-01 10:00:00' );
 		// Alle 23:30 in UTC a Roma e gia il giorno dopo.
-		$this->contenuto( array(), 'zeta_uno', '2099-12-31', '2026-03-09 23:30:00' );
-		$this->contenuto( array(), 'zeta_due', '2099-12-31', '2026-04-20 10:00:00' );
-		$this->contenuto( array(), 'alfa', '2099-12-31', '2026-01-05 10:00:00' );
+		$this->contenuto( $g, 'zeta_uno', '2099-12-31', '2026-03-09 23:30:00' );
+		$this->contenuto( $g, 'zeta_due', '2099-12-31', '2026-04-20 10:00:00' );
+		$this->contenuto( $g, 'alfa', '2099-12-31', '2026-01-05 10:00:00' );
 
 		$this->assertSame(
-			array( 'Ultimo aggiornamento: 2026-03-10', 'Aggiornato il 2026-03-10', 'Aggiornato il 2026-02-01' ),
+			array( 'Ultimo aggiornamento: 2026-03-10', $p . ', aggiornato il 2026-03-10', $p . ', aggiornato il 2026-02-01' ),
 			$this->date( $this->pagina( 'zeta_uno' ) )
 		);
-		$this->assertSame( array( 'Ultimo aggiornamento: 2026-04-20', 'Aggiornato il 2026-04-20' ), $this->date( $this->pagina( 'zeta_due' ) ) );
+		$this->assertSame( array( 'Ultimo aggiornamento: 2026-04-20', $p . ', aggiornato il 2026-04-20' ), $this->date( $this->pagina( 'zeta_due' ) ) );
 		$this->assertSame( array( 'Ultimo aggiornamento: 2026-04-20' ), $this->date( $this->pagina( 'zeta' ) ), 'La voce sopra prende la data piu recente fra quelle sotto.' );
 		$this->assertSame( array( 'Ultimo aggiornamento: 2026-04-20' ), $this->date( $this->pagina( 'radice' ) ) );
-		$this->assertSame( array( 'Ultimo aggiornamento: 2026-01-05', 'Aggiornato il 2026-01-05' ), $this->date( $this->pagina( 'alfa' ) ) );
+		$this->assertSame( array( 'Ultimo aggiornamento: 2026-01-05', $p . ', aggiornato il 2026-01-05' ), $this->date( $this->pagina( 'alfa' ) ) );
 	}
 
 	/**
 	 * T-72: niente data dove non c'e niente di visibile; i contenuti nascosti non spostano la data.
 	 */
 	public function test_t72_date_solo_dai_visibili(): void {
+		// Pubblicati il 1 gennaio, modificati dopo.
+		$p = 'Pubblicato in questa sezione il 2026-01-01';
+		$g = array( 'post_date' => '2026-01-01 10:00:00' );
+
 		$this->assertSame( array(), $this->date( $this->pagina( 'zeta' ) ), 'Voce vuota: nessuna data.' );
 
-		$this->contenuto( array( 'post_status' => 'draft' ), 'zeta_uno', '2099-12-31', '2026-05-01 10:00:00' );
-		$this->contenuto( array(), 'zeta_uno', '2000-01-01', '2026-05-02 10:00:00' );
+		$this->contenuto( array( 'post_status' => 'draft' ) + $g, 'zeta_uno', '2099-12-31', '2026-05-01 10:00:00' );
+		$this->contenuto( $g, 'zeta_uno', '2000-01-01', '2026-05-02 10:00:00' );
 
 		$this->assertSame( array(), $this->date( $this->pagina( 'zeta' ) ) );
 		$this->assertSame( array(), $this->date( $this->pagina( 'zeta_uno' ) ) );
 
-		$this->contenuto( array(), 'zeta_uno', '2099-12-31', '2026-02-01 10:00:00' );
+		$this->contenuto( $g, 'zeta_uno', '2099-12-31', '2026-02-01 10:00:00' );
 
 		$this->assertSame( array( 'Ultimo aggiornamento: 2026-02-01' ), $this->date( $this->pagina( 'zeta' ) ) );
-		$this->assertSame( array( 'Ultimo aggiornamento: 2026-02-01', 'Aggiornato il 2026-02-01' ), $this->date( $this->pagina( 'zeta_uno' ) ) );
+		$this->assertSame( array( 'Ultimo aggiornamento: 2026-02-01', $p . ', aggiornato il 2026-02-01' ), $this->date( $this->pagina( 'zeta_uno' ) ) );
 	}
 
 	/**

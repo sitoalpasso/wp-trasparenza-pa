@@ -63,6 +63,16 @@ citate per estremi:
 L'elenco completo dei requisiti implementati, con fonte e criterio di verifica per
 ciascuno, sara pubblicato in `docs/requisiti.md`.
 
+## Limiti dichiarati
+
+- Tutta la sezione si lascia indicizzare dai motori di ricerca, come chiede l'art. 9,
+  c. 1, del d.lgs. 33/2013: il componente non ha un modo per escludere un singolo
+  contenuto. Prima di caricarli, i dati personali non pertinenti e i dati sensibili o
+  giudiziari non indispensabili vanno resi non intelligibili (art. 7-bis, c. 4). Un dato
+  sensibile o giudiziario indispensabile, che si pubblica ma non si fa indicizzare
+  (art. 7-bis, c. 1; linee guida del Garante n. 243/2014, par. 8), non va pubblicato con
+  questo componente.
+
 ## Requisiti tecnici
 
 - WordPress 6.5 o superiore

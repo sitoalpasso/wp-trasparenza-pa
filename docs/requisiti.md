@@ -145,15 +145,15 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | ID | Stato | In una riga | Fonte principale |
 |---|---|---|---|
 | TRASP-01 | fatto | Denominazione esatta, nelle due grafie della legge e del PNA 2025, e link in home: titolo della pagina della sezione e collegamento dalla pagina iniziale controllati, codice breve pronto con la grafia della legge | d.lgs. 33/2013, art. 9, c. 1 (riletto su Normattiva il 23/12/2026); PNA 2025, parte speciale trasparenza (delibera ANAC 19 del 28/01/2026), par. 2.5.3 (riletto in PDF il 24/12/2026) |
-| TRASP-02 | in corso | Accesso senza autenticazione | art. 9 |
-| TRASP-03 | in corso | Indicizzazione consentita e non ostacolata | art. 9 |
+| TRASP-02 | fatto | Accesso senza autenticazione | art. 9 |
+| TRASP-03 | fatto | Indicizzazione consentita e non ostacolata | art. 9 |
 | TRASP-04 | fatto | Albero conforme all'Allegato A | Allegato A, delibera ANAC 1310/2016, d.lgs. 103/2024 |
-| TRASP-05 | in corso | Schemi obbligatori per artt. 4-bis, 13, 31 | art. 48, delibere ANAC 495/2024 e 481/2025 |
-| TRASP-06 | in corso | Estensibilità dichiarativa ai nuovi schemi | delibere ANAC 495/2024 e 497/2025 |
+| TRASP-05 | fatto | Schemi obbligatori per artt. 4-bis, 13, 31 | art. 48, delibere ANAC 495/2024 e 481/2025 |
+| TRASP-06 | fatto | Estensibilità dichiarativa ai nuovi schemi | delibere ANAC 495/2024 e 497/2025 |
 | TRASP-07 | fatto | Formato aperto e riutilizzabile | art. 7 |
-| TRASP-08 | in corso | Durata quinquennale calcolata dall'obbligo | art. 8 |
-| TRASP-09 | in corso | Scaduto: fuori dalla sezione, mai cancellato | art. 8 |
-| TRASP-10 | in corso | Data di ultimo aggiornamento visibile | art. 6 |
+| TRASP-08 | fatto | Durata quinquennale calcolata dall'obbligo | art. 8 |
+| TRASP-09 | fatto | Scaduto: fuori dalla sezione, mai cancellato | art. 8 |
+| TRASP-10 | fatto | Data di ultimo aggiornamento visibile | art. 6 |
 | TRASP-11 | fatto | Collegamento ammesso se porta al dato vero: indirizzo del sito o dei domini dichiarati dall'ente, o altra voce con qualcosa di suo, niente catene, ricontrollato in lettura | d.lgs. 33/2013, art. 9, c. 1 (riletto su Normattiva il 24/12/2026); PNA 2025, parr. 2.2 e 2.5.6 |
 | TRASP-12 | fatto | Accesso civico con registro | art. 5 |
 | TRASP-13 | fatto | RPCT indicato | art. 43 |
@@ -162,7 +162,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-16 | fatto | Minimizzazione dei dati personali | GDPR art. 5 |
 | TRASP-17 | fatto | Separazione dall'albo, politiche opposte, una copia del documento per sezione | d.lgs. 33/2013 |
 | TRASP-18 | fatto | Sottosezione accessibilità: dichiarazione, riesame annuale e obiettivi, dichiarati dall'ente | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7; l. 4/2004, art. 3-quater; pagine AgID sulla dichiarazione e sugli obiettivi (rilette il 23/12/2026) |
-| TRASP-19 | in corso | Tracciamento delle modifiche | art. 6 |
+| TRASP-19 | fatto | Tracciamento delle modifiche | art. 6 |
 | TRASP-20 | fatto | Formato aperto, niente PDF da scansione: avviso al caricamento, come indizio | Guida ANAC, pagina Amministrazione trasparente, parte sui formati (riletta il 20/12/2026); d.lgs. 82/2005, art. 1, c. 1, lett. l-bis) (riletto il 20/12/2026) |
 | TRASP-21 | fatto | Nomi dei file con le date, ultima versione e versioni precedenti | Guida ANAC, pagina Amministrazione trasparente e pagine degli schemi (rilette il 19/12/2026) |
 | TRASP-22 | fatto | File at_map validato | Guida ANAC, "La mappa dei link della sezione AT", e schema urlmap 2.0 (riletti il 20/12/2026) |
@@ -171,5 +171,5 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 | TRASP-25 | fatto | Rinvii tracciati e verificati | art. 9-bis, d.l. 19/2026 conv. l. 50/2026, art. 8 |
 | TRASP-26 | fatto | Schemi versionati con la data ANAC | delibere ANAC 495/2024, 481/2025 |
 | TRASP-27 | fatto | Stato dell'obbligo a tre valori, dicitura esatta | schemi ANAC |
-| TRASP-28 | in corso | Stati editoriali con segnalazione al RPCT | istruzioni operative ANAC |
+| TRASP-28 | fatto | Stati editoriali con segnalazione al RPCT | istruzioni operative ANAC |
 | TRASP-29 | fatto | Titolare dell'accesso civico sulle voci-rinvio | art. 9-bis commi 3 e 4 |

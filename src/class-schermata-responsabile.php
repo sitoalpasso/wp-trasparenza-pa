@@ -226,7 +226,7 @@ final class SchermataResponsabile {
 		}
 
 		if ( array() === $campi ) {
-			return self::esito( 'salvato', __( 'Nessun dato cambiato.', 'trasparenza-pa' ) );
+			return self::esito( 'salvato', __( 'Nessun dato cambiato.', 'trasparenza-pa' ) . Istanti::se_manca( 'responsabile' ) );
 		}
 
 		$traccia = conformita_core_registra_voce(
@@ -247,6 +247,12 @@ final class SchermataResponsabile {
 				array(),
 				$dati
 			);
+		}
+
+		$giorno = Istanti::prepara( 'responsabile', $dati, $prima );
+
+		if ( is_wp_error( $giorno ) ) {
+			return self::esito( 'scrittura', $giorno->get_error_message(), array(), $dati );
 		}
 
 		update_option( Responsabile::OPZIONE, $dati, false );

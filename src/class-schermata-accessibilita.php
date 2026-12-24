@@ -272,7 +272,7 @@ final class SchermataAccessibilita {
 		}
 
 		if ( $nuovi === $conservati ) {
-			return self::esito( 'salvato', __( 'Nessun cambio.', 'trasparenza-pa' ) );
+			return self::esito( 'salvato', __( 'Nessun cambio.', 'trasparenza-pa' ) . Istanti::se_manca( 'accessibilita' ) );
 		}
 
 		if ( self::impronta( $conservati ) !== $partenza ) {
@@ -296,6 +296,12 @@ final class SchermataAccessibilita {
 				/* translators: %s: motivo riportato dal registro. */
 				sprintf( __( 'Niente salvato: il registro delle modifiche non ha accettato il cambio, e un cambio senza traccia nel registro non si fa. Motivo: %s', 'trasparenza-pa' ), $traccia->get_error_message() )
 			);
+		}
+
+		$giorno = Istanti::prepara( 'accessibilita', $nuovi, $conservati );
+
+		if ( is_wp_error( $giorno ) ) {
+			return self::esito( 'scrittura', $giorno->get_error_message() );
 		}
 
 		update_option( Accessibilita::OPZIONE, $nuovi, false );

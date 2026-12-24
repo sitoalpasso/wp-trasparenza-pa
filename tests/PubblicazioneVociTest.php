@@ -595,6 +595,214 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * T-246: prima pubblicazione del dato: il primo passaggio conforme, o la pubblicazione della voce se viene dopo; aggiornamento solo se successivo.
+	 */
+	public function test_t246_prima_pubblicazione_del_dato(): void {
+		global $wpdb;
+
+		$voce = $this->voce();
+
+		$this->porta( $voce, StatoDato::VALIDATO );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $voce, '2099-12-31' ) );
+
+		$passaggi = self::passaggi( $voce );
+
+		// Validato il 1 marzo, pubblicato il 10 marzo.
+		self::sposta_nel_registro( $passaggi[0]['id'], '2026-03-01 10:00:00' );
+		wp_publish_post( $voce );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- la prova fissa il giorno della pubblicazione.
+		$wpdb->update(
+			$wpdb->posts,
+			array(
+				'post_date'     => '2026-03-10 11:00:00',
+				'post_date_gmt' => '2026-03-10 10:00:00',
+			),
+			array( 'ID' => $voce )
+		);
+		clean_post_cache( $voce );
+
+		$pagina = self::pagina( 'articolazione_uffici' );
+
+		$this->assertStringContainsString( 'Pubblicato in questa sezione il ' . wp_date( 'Y-m-d', strtotime( '2026-03-10 10:00:00 UTC' ) ) . '</p>', $pagina, 'La voce e uscita dopo la validazione: vale il giorno in cui e uscita, senza un aggiornamento prima.' );
+		$this->assertStringContainsString( 'Ultimo aggiornamento: ' . wp_date( 'Y-m-d', strtotime( '2026-03-10 10:00:00 UTC' ) ), $pagina );
+
+		// Validato di nuovo il 1 maggio: aggiornato dopo la pubblicazione.
+		$this->porta( $voce, StatoDato::PROVVISORIO, 'Manca un ufficio.' );
+		$this->porta( $voce, StatoDato::VALIDATO );
+
+		$passaggi = self::passaggi( $voce );
+
+		self::sposta_nel_registro( $passaggi[1]['id'], '2026-04-01 10:00:00' );
+		self::sposta_nel_registro( $passaggi[2]['id'], '2026-05-01 10:00:00' );
+
+		$this->assertStringContainsString( 'Pubblicato in questa sezione il ' . wp_date( 'Y-m-d', strtotime( '2026-03-10 10:00:00 UTC' ) ) . ', aggiornato il ' . wp_date( 'Y-m-d', strtotime( '2026-05-01 10:00:00 UTC' ) ), self::pagina( 'articolazione_uffici' ) );
+	}
+
+	/**
+	 * T-246: un passaggio scritto nel registro e non avvenuto non e la prima pubblicazione; un ritorno in bozza non la sposta.
+	 */
+	public function test_t246_passaggio_non_riuscito(): void {
+		global $wpdb;
+
+		$voce = $this->voce();
+
+		// Primo tentativo: la riga nel registro si scrive, lo stato no.
+		$rifiuta = static function ( $esito, $oggetto, $chiave ) {
+			return StatoDato::META === $chiave ? false : $esito;
+		};
+
+		add_filter( 'update_post_metadata', $rifiuta, 10, 3 );
+		add_filter( 'add_post_metadata', $rifiuta, 10, 3 );
+
+		$attuale = StatoDato::stato( $voce );
+		$esito   = StatoDato::applica(
+			$voce,
+			array(
+				StatoDato::CAMPO_NONCE           => wp_create_nonce( StatoDato::azione_nonce( $voce ) ),
+				StatoDato::CAMPO                 => StatoDato::VALIDATO,
+				StatoDato::CAMPO_MOTIVO          => '',
+				StatoDato::CAMPO_PARTENZA        => $attuale['firma'],
+				StatoDato::CAMPO_MOSTRATO        => $attuale['stato'],
+				StatoDato::CAMPO_MOTIVO_MOSTRATO => $attuale['motivo'],
+			)
+		);
+
+		remove_filter( 'update_post_metadata', $rifiuta, 10 );
+		remove_filter( 'add_post_metadata', $rifiuta, 10 );
+
+		$this->assertNotSame( 'salvato', $esito['codice'] );
+		$this->assertSame( StatoDato::BOZZA, StatoDato::stato( $voce )['stato'] );
+		$this->assertCount( 1, self::passaggi( $voce ), 'La riga del tentativo resta.' );
+
+		// Secondo tentativo, uguale, un altro giorno: riesce.
+		$this->porta( $voce, StatoDato::VALIDATO );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $voce, '2099-12-31' ) );
+		wp_publish_post( $voce );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- la prova fissa il giorno della pubblicazione prima dei passaggi.
+		$wpdb->update(
+			$wpdb->posts,
+			array(
+				'post_date'     => '2026-01-01 11:00:00',
+				'post_date_gmt' => '2026-01-01 10:00:00',
+			),
+			array( 'ID' => $voce )
+		);
+		clean_post_cache( $voce );
+
+		$passaggi = self::passaggi( $voce );
+
+		self::sposta_nel_registro( $passaggi[0]['id'], '2026-03-01 10:00:00' );
+		self::sposta_nel_registro( $passaggi[1]['id'], '2026-04-01 10:00:00' );
+
+		$aprile = 'Pubblicato in questa sezione il ' . wp_date( 'Y-m-d', strtotime( '2026-04-01 10:00:00 UTC' ) );
+
+		$this->assertStringContainsString( $aprile . '</p>', self::pagina( 'articolazione_uffici' ), 'Il tentativo fallito di marzo non conta.' );
+
+		// Il dato cambia (ritorno in bozza) e si valida di nuovo: la prima pubblicazione resta aprile.
+		$dato = self::dato_inviato();
+
+		$dato['intestazione']['dataUltimaModifica'] = '23/05/2026';
+
+		$this->salva_dato( $voce, $dato );
+		$this->assertSame( StatoDato::BOZZA, StatoDato::stato( $voce )['stato'] );
+		$this->porta( $voce, StatoDato::VALIDATO );
+
+		$passaggi = self::passaggi( $voce );
+
+		$this->assertCount( 4, $passaggi );
+		self::sposta_nel_registro( $passaggi[2]['id'], '2026-05-01 10:00:00' );
+		self::sposta_nel_registro( $passaggi[3]['id'], '2026-05-02 10:00:00' );
+
+		$this->assertStringContainsString( $aprile . ', aggiornato il ' . wp_date( 'Y-m-d', strtotime( '2026-05-02 10:00:00 UTC' ) ), self::pagina( 'articolazione_uffici' ) );
+
+		// Senza un passaggio che si possa provare, nessuna data di prima pubblicazione.
+		$wpdb->delete( $wpdb->prefix . 'conformita_core_registro', array( 'id' => $passaggi[2]['id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- la prova toglie il ritorno in bozza: il passaggio di aprile non si prova piu.
+		$wpdb->delete( $wpdb->prefix . 'conformita_core_registro', array( 'id' => $passaggi[1]['id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- e quello riuscito di aprile.
+
+		$this->assertStringNotContainsString( 'Pubblicato in questa sezione il ' . wp_date( 'Y-m-d', strtotime( '2026-03-01 10:00:00 UTC' ) ), self::pagina( 'articolazione_uffici' ), 'Il tentativo di marzo non diventa la prima pubblicazione.' );
+	}
+
+	/**
+	 * T-246: il passaggio che rende pubblico il dato e l'ultimo dei passaggi letti: si prova con quello che segue.
+	 */
+	public function test_t246_ultimo_dei_passaggi_letti(): void {
+		global $wpdb;
+
+		$voce = $this->voce();
+
+		// Tentativi scritti nel registro e mai avvenuti, fino a riempire i passaggi letti meno uno.
+		for ( $i = 1; $i < DatiPubblici::PASSAGGI_LETTI; $i++ ) {
+			$this->assertIsInt(
+				conformita_core_registra_voce(
+					array(
+						'sezione'   => \TrasparenzaPa\SEZIONE,
+						'contenuto' => $voce,
+						'azione'    => StatoDato::AZIONE_REGISTRO,
+						'dettagli'  => array(
+							'prima' => StatoDato::BOZZA,
+							'dopo'  => StatoDato::PROVVISORIO,
+							'firma' => 'tentativo-' . $i,
+						),
+					)
+				)
+			);
+		}
+
+		$this->porta( $voce, StatoDato::VALIDATO );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $voce, '2099-12-31' ) );
+		wp_publish_post( $voce );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- la prova fissa il giorno della pubblicazione prima dei passaggi.
+		$wpdb->update(
+			$wpdb->posts,
+			array(
+				'post_date'     => '2026-01-01 11:00:00',
+				'post_date_gmt' => '2026-01-01 10:00:00',
+			),
+			array( 'ID' => $voce )
+		);
+		clean_post_cache( $voce );
+
+		// Il dato cambia e si valida di nuovo: la firma di adesso non e piu quella del passaggio di marzo.
+		$dato = self::dato_inviato();
+
+		$dato['intestazione']['dataUltimaModifica'] = '23/05/2026';
+
+		$this->salva_dato( $voce, $dato );
+		$this->porta( $voce, StatoDato::VALIDATO );
+
+		$passaggi = self::passaggi( $voce );
+
+		$this->assertCount( DatiPubblici::PASSAGGI_LETTI + 2, $passaggi );
+		foreach ( $passaggi as $n => $passaggio ) {
+			$istante = $n < DatiPubblici::PASSAGGI_LETTI - 1 ? sprintf( '2026-02-01 10:%02d:00', $n ) : array( '2026-03-01 10:00:00', '2026-04-01 10:00:00', '2026-05-01 10:00:00' )[ $n - DatiPubblici::PASSAGGI_LETTI + 1 ];
+
+			self::sposta_nel_registro( $passaggio['id'], $istante );
+		}
+
+		$this->assertStringContainsString( 'Pubblicato in questa sezione il ' . wp_date( 'Y-m-d', strtotime( '2026-03-01 10:00:00 UTC' ) ) . ', aggiornato il ', self::pagina( 'articolazione_uffici' ) );
+	}
+
+	/**
+	 * T-248: una voce con un dato valido, scaduta: esce dalla sezione perche scaduta, e si conserva.
+	 */
+	public function test_t248_dato_valido_scaduto(): void {
+		$voce = $this->pubblicata();
+
+		$this->assertSame( 'visibile', DatiPubblici::esame( $voce )['codice'] );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $voce, '2000-01-01' ) );
+		$this->assertSame( 'scaduta', DatiPubblici::esame( $voce )['codice'] );
+		$this->assertStringNotContainsString( '<article class="trasparenza-pa-dato">', self::pagina( 'articolazione_uffici' ) );
+		$this->assertNull( DatiPubblici::consegna( $voce ) );
+
+		$this->assertFalse( current_user_can( 'delete_post', $voce ) );
+		$this->assertFalse( wp_trash_post( $voce ) );
+		$this->assertFalse( wp_delete_post( $voce, true ) );
+
+		clean_post_cache( $voce );
+		$this->assertSame( 'publish', get_post_status( $voce ), 'Conservata, non cancellata.' );
+	}
+
+	/**
 	 * T-188: si leggono solo i passaggi piu recenti; uno piu vecchio chiede di validare di nuovo.
 	 */
 	public function test_t188_solo_i_passaggi_recenti(): void {
@@ -722,7 +930,7 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 			$this->assertStringContainsString( '<th scope="row">' . esc_html( 'Nome e cognome del dirigente responsabile dell\'ufficio/altro' ) . '</th><td>nome e cognome</td>', $pagina, $nodo );
 			$this->assertStringContainsString( '<th scope="row">Denominazione ufficio</th><td>' . esc_html( 'denominazione del primo ufficio appartenente all\'Organo n.1' ) . '</td>', $pagina, $nodo );
 			$this->assertStringContainsString( '<a href="' . esc_url( (string) FilePubblici::indirizzo( (array) FilePubblici::di_adesso( DatiPubblici::esame( $voce ) ), '', $nodo ) ) . '">', $pagina, $nodo );
-			$this->assertStringContainsString( 'Aggiornato il ' . wp_date( 'Y-m-d', DatiPubblici::esame( $voce )['aggiornato'] ), $pagina, $nodo );
+			$this->assertStringContainsString( 'Pubblicato in questa sezione il ' . wp_date( 'Y-m-d', DatiPubblici::esame( $voce )['aggiornato'] ), $pagina, $nodo );
 			$this->assertStringNotContainsString( self::FRASE_PROVVISORIO, $pagina, $nodo );
 		}
 

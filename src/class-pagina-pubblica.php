@@ -210,6 +210,9 @@ final class PaginaPubblica {
 	 * @return string
 	 */
 	public static function disegna( Alberatura $albero, string $voce, string $base ): string {
+		// Le impostazioni si leggono una volta per pagina, da capo.
+		Istanti::azzera();
+
 		$radice = $albero->radice();
 		$dati   = (array) $albero->voce( $voce );
 		$html   = '<div class="trasparenza-pa">';
@@ -240,27 +243,38 @@ final class PaginaPubblica {
 			$html .= '<p class="trasparenza-pa-dicitura">' . esc_html( $albero->dicitura( $stato ) ) . '</p>';
 		}
 
+		// I riquadri composti dalle impostazioni, ciascuno con il giorno del suo ultimo cambio.
+		$istanti = Istanti::della_voce( $albero, $voce, $base );
+
 		// Il PIAO: la frase sulla sua voce e il collegamento dalle voci dei piani che assorbe, secondo il piano dichiarato.
-		$html .= Piao::html( $albero, $voce, $base );
+		$piano = Piao::html( $albero, $voce, $base );
+		$html .= '' === $piano ? '' : $piano . Istanti::riga( $istanti['piano'] ?? null );
 
 		// Il responsabile si mostra nella voce che il file dell'albero indica, qualunque ne sia lo stato.
 		if ( $albero->collocazione( Responsabile::DATO ) === $voce ) {
-			$html .= Responsabile::html();
+			$responsabile = Responsabile::html();
+			$html        .= '' === $responsabile ? '' : $responsabile . Istanti::riga( $istanti['responsabile'] ?? null );
 		}
 
 		if ( $albero->collocazione( AccessoCivico::DATO ) === $voce ) {
-			$html .= AccessoCivico::html();
-			$html .= RegistroAccessi::html();
+			$accesso = AccessoCivico::html();
+			$html   .= '' === $accesso ? '' : $accesso . Istanti::riga( $istanti['accesso_civico'] ?? null );
+			$html   .= RegistroAccessi::html();
 		}
 
 		// La dichiarazione di accessibilita e gli obiettivi su Form AGID, nella voce della sottosezione.
-		$html .= Accessibilita::html( $albero, $voce );
+		$accessibilita = Accessibilita::html( $albero, $voce );
+		$html         .= '' === $accessibilita ? '' : $accessibilita . Istanti::riga( $istanti['accessibilita'] ?? null );
 
 		$rinvio       = Rinvii::html( $albero, $voce );
+		$rinvio       = '' === $rinvio ? '' : $rinvio . Istanti::riga( $istanti['rinvio'] ?? null );
 		$collegamento = Collegamenti::stato( $albero, $voce );
 
 		// La data guarda i collegamenti che si vedono nella voce e in quelle sotto; se uno non si e potuto controllare, la data non si sa.
-		$cambio    = Collegamenti::aggiornato_in( $albero, ContenutiPubblici::sottoalbero( $albero, $voce ) );
+		$sotto     = ContenutiPubblici::sottoalbero( $albero, $voce );
+		$cambio    = Collegamenti::aggiornato_in( $albero, $sotto );
+		$riquadri  = is_wp_error( $cambio ) ? $cambio : Istanti::aggiornato_in( $albero, $sotto, $base );
+		$cambio    = is_wp_error( $riquadri ) || null === $cambio ? $riquadri : max( $cambio, (int) $riquadri );
 		$contenuti = is_wp_error( $cambio ) ? ContenutiPubblici::indisponibile() : ContenutiPubblici::html( $albero, $voce, $cambio );
 
 		// La frase del collegamento cambia se la voce ha anche altro: contenuti propri o un rinvio.

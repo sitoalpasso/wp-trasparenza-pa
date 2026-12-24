@@ -239,9 +239,9 @@ final class DatiPubblici {
 	 * L'istante del passaggio che ha reso pubblicabile il dato di adesso, o nullo se non c'e.
 	 *
 	 * Conta l'ultimo passaggio a validato o provvisorio la cui firma coincide
-	 * con quella dello stato attuale, non l'ultimo passaggio qualsiasi. Il
-	 * componente comune restituisce un elenco vuoto anche quando la lettura
-	 * fallisce: si guarda anche l'errore della banca dati.
+	 * con quella dello stato attuale, non l'ultimo passaggio qualsiasi. Una
+	 * lettura fallita del registro e un errore del componente comune; l'errore
+	 * della banca dati si guarda in piu, come seconda difesa.
 	 *
 	 * @param int    $voce  Voce.
 	 * @param string $firma Firma dello stato attuale.
@@ -270,6 +270,69 @@ final class DatiPubblici {
 			if ( in_array( $dettagli['dopo'] ?? null, StatoDato::CONFORMI, true ) && is_string( $dettagli['firma'] ?? null ) && hash_equals( $firma, $dettagli['firma'] ) && $riga['istante'] instanceof \DateTimeInterface ) {
 				return $riga['istante']->getTimestamp();
 			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * L'istante del primo passaggio a validato o provvisorio avvenuto davvero: la prima pubblicazione del dato, nullo se non si trova.
+	 *
+	 * Si guardano i primi passaggi in ordine di scrittura; se fra questi
+	 * nessuno rende pubblicabile il dato, resta la sola data di aggiornamento.
+	 * La riga del registro si scrive prima dello stato e resta se lo stato non
+	 * si scrive: un passaggio e avvenuto se quello dopo parte dal suo stato di
+	 * arrivo o, se e l'ultimo, se la sua firma e quella dello stato di adesso.
+	 * Un passaggio che non si puo provare non da una data.
+	 *
+	 * @param int $voce Voce.
+	 * @return int|null|WP_Error
+	 */
+	private static function prima_pubblicazione( int $voce ) {
+		global $wpdb;
+
+		$righe = conformita_core_voci_registro(
+			array(
+				'sezione'    => SEZIONE,
+				'contenuto'  => $voce,
+				'azione'     => StatoDato::AZIONE_REGISTRO,
+				'ordine'     => 'crescente',
+				// Uno in piu: il passaggio che segue l'ultimo dei letti dice se quello e avvenuto.
+				'per_pagina' => self::PASSAGGI_LETTI + 1,
+			)
+		);
+
+		if ( is_wp_error( $righe ) || ! is_array( $righe ) || '' !== $wpdb->last_error ) {
+			return self::errore();
+		}
+
+		$righe = array_values( $righe );
+
+		foreach ( array_slice( $righe, 0, self::PASSAGGI_LETTI ) as $i => $riga ) {
+			$dettagli = is_array( $riga['dettagli'] ?? null ) ? $riga['dettagli'] : array();
+			$dopo     = $dettagli['dopo'] ?? null;
+
+			if ( ! in_array( $dopo, StatoDato::CONFORMI, true ) || ! $riga['istante'] instanceof \DateTimeInterface ) {
+				continue;
+			}
+
+			if ( isset( $righe[ $i + 1 ] ) ) {
+				$seguente = is_array( $righe[ $i + 1 ]['dettagli'] ?? null ) ? $righe[ $i + 1 ]['dettagli'] : array();
+
+				if ( ( $seguente['prima'] ?? null ) === $dopo ) {
+					return $riga['istante']->getTimestamp();
+				}
+
+				continue;
+			}
+
+			$attuale = StatoDato::stato( $voce );
+
+			if ( is_wp_error( $attuale ) ) {
+				return self::errore();
+			}
+
+			return is_string( $dettagli['firma'] ?? null ) && hash_equals( (string) $attuale['firma'], $dettagli['firma'] ) ? $riga['istante']->getTimestamp() : null;
 		}
 
 		return null;
@@ -436,8 +499,15 @@ final class DatiPubblici {
 			}
 
 			$html .= Riutilizzo::html();
-			/* translators: %s: data. */
-			$html .= '<p class="trasparenza-pa-aggiornamento">' . esc_html( sprintf( __( 'Aggiornato il %s', 'trasparenza-pa' ), ContenutiPubblici::giorno( (int) $dato['aggiornato'] ) ) ) . '</p>';
+			$prima = self::prima_pubblicazione( $dato['voce']->ID );
+
+			if ( is_wp_error( $prima ) ) {
+				return ContenutiPubblici::indisponibile();
+			}
+
+			// La voce si puo pubblicare dopo la validazione: la prima pubblicazione e la piu recente delle due.
+			$prima = null === $prima ? null : max( $prima, (int) get_post_time( 'U', true, $dato['voce'] ) );
+			$html .= ContenutiPubblici::date( $prima, max( (int) $dato['aggiornato'], (int) $prima ) );
 			$html .= self::precedenti( $dato['voce']->ID, $elenco, $nodo, __( 'Versioni precedenti', 'trasparenza-pa' ) );
 			$html .= '</article>';
 		}
