@@ -34,7 +34,7 @@ mancano.
 |---|---|---|---|---|
 | R1 | I soggetti erogatori forniscono e aggiornano periodicamente una dichiarazione di accessibilità dei loro siti, pubblicata sul sito | l. 4/2004, art. 3-quater, cc. 1 e 4 | riletta su Normattiva il 23/12/2026 | obbligo |
 | R2 | Il modello della dichiarazione è quello delle linee guida AgID | l. 4/2004, art. 3-quater, c. 3 | riletta su Normattiva il 23/12/2026 | obbligo |
-| R3 | La dichiarazione si redige e si pubblica solo con l'applicazione https://form.agid.gov.it; il collegamento che l'applicazione restituisce va nel piè di pagina del sito | pagina AgID "Dichiarazione di accessibilità" (aggiornata il 29/05/2023) | riletta sul sito AgID il 23/12/2026; le linee guida in PDF non sono state rilette | obbligo secondo AgID |
+| R3 | La dichiarazione si redige e si pubblica solo con l'applicazione https://form.agid.gov.it; il collegamento che l'applicazione restituisce va nel piè di pagina del sito | pagina AgID "Dichiarazione di accessibilità" (aggiornata il 29/05/2023) | riletta sul sito AgID il 23/12/2026; confermata dalle linee guida in PDF (par. 4.1), rilette il 23/12/2026 | obbligo secondo AgID |
 | R4 | Entro il 23 settembre di ogni anno la dichiarazione si riesamina e, se serve, si aggiorna; vale dal 24 settembre al 23 settembre dell'anno dopo | stessa pagina AgID | riletta il 23/12/2026 | obbligo secondo AgID |
 | R5 | Entro il 31 marzo di ogni anno le pubbliche amministrazioni dell'art. 1, c. 2, del d.lgs. 165/2001 pubblicano sul sito gli obiettivi di accessibilità dell'anno e lo stato di attuazione del piano per il telelavoro | d.l. 179/2012 conv. l. 221/2012, art. 9, c. 7 | riletta su Normattiva il 23/12/2026 | obbligo, solo per quelle amministrazioni |
 | R5-bis | Per definire e pubblicare gli obiettivi l'AgID mette a disposizione la stessa applicazione Form AGID; molti enti quindi pubblicano un collegamento e non un documento | pagina AgID "Obiettivi di accessibilità" (aggiornata il 29/05/2023) | riletta il 23/12/2026: l'applicazione è "disponibile" a supporto, non obbligatoria | consiglio |
@@ -144,16 +144,20 @@ mancano.
 - d.l. 80/2021, art. 6, c. 1 (esclusione delle scuole): riletto su Normattiva il
   23/12/2026.
 - AgID, pagine "Dichiarazione di accessibilità" e "Obiettivi di accessibilità",
-  aggiornate il 29/05/2023: rilette il 23/12/2026. Le Linee guida sull'accessibilità
-  degli strumenti informatici (cap. 4, par. 2) sono citate da quella pagina e non sono
-  state rilette nel testo.
+  aggiornate il 29/05/2023: rilette il 23/12/2026.
+- AgID, Linee guida sull'accessibilità degli strumenti informatici, versione rettificata
+  del 21/12/2022, parr. 4.1 e 4.2: rilette in PDF il 23/12/2026.
 
 ## 6. Gap dichiarati
 
-- Le linee guida AgID in PDF non sono state rilette: R3 e R4 vengono dalle pagine del
-  sito AgID che le riassumono. Le pagine sono del 2023: non c'è una fonte più recente in
-  conflitto, ma un aggiornamento delle linee guida andrebbe ricontrollato.
-- Nessuna riga di collaudo è scritta finché le scelte non sono approvate.
+- Nessuno. Le Linee guida AgID sull'accessibilità degli strumenti informatici (versione
+  rettificata del 21/12/2022) sono state rilette in PDF il 23/12/2026, dopo l'unione:
+  il par. 4.1 conferma R3 e R4 (dichiarazione solo sulla piattaforma AgID, collegamento
+  nel piè di pagina con la dicitura "Dichiarazione di accessibilità", riesame entro il 23
+  settembre, validità dal 24 settembre al 23 settembre dopo) e il par. 4.2 conferma R5 e
+  R5-bis (obiettivi e telelavoro entro il 31 marzo, solo per le amministrazioni dell'art.
+  1, c. 2, del d.lgs. 165/2001; l'applicazione AgID come supporto). Nessuna modifica al
+  codice.
 
 ## 7. Decisioni
 

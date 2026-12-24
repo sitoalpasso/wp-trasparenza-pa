@@ -143,7 +143,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 
 | ID | Stato | In una riga | Fonte principale |
 |---|---|---|---|
-| TRASP-01 | da fare | Denominazione esatta e link in home | d.lgs. 33/2013 art. 9 |
+| TRASP-01 | fatto | Denominazione esatta e link in home: titolo della pagina della sezione e collegamento dalla pagina iniziale controllati, codice breve pronto | d.lgs. 33/2013, art. 9, c. 1 (riletto su Normattiva il 23/12/2026) |
 | TRASP-02 | in corso | Accesso senza autenticazione | art. 9 |
 | TRASP-03 | in corso | Indicizzazione consentita e non ostacolata | art. 9 |
 | TRASP-04 | fatto | Albero conforme all'Allegato A | Allegato A, delibera ANAC 1310/2016, d.lgs. 103/2024 |

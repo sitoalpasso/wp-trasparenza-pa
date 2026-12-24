@@ -223,6 +223,7 @@ final class SchermataMappaLink {
 		$html .= '<p><label><input type="checkbox" name="' . esc_attr( self::CAMPO ) . '" value="1"' . checked( $accesa, '1', false ) . '> ' . esc_html( sprintf( /* translators: %s: riga. */ __( 'Aggiungere la riga "%s"', 'trasparenza-pa' ), AtMap::riga() ) ) . '</label></p>';
 		$html .= get_submit_button( __( 'Salva', 'trasparenza-pa' ) );
 		$html .= '</form>';
+		$html .= PaginaIniziale::riquadro();
 		$html .= ControlloAccesso::riquadro();
 		$html .= '</div>';
 

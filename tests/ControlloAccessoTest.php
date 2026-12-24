@@ -459,7 +459,10 @@ class ControlloAccessoTest extends WP_UnitTestCase {
 		);
 		$this->richieste = array();
 		$this->assertSame( 'salvato', ControlloAccesso::premi( array( '_wpnonce' => wp_create_nonce( ControlloAccesso::AZIONE ) ) )['codice'] );
-		$this->assertCount( 2, $this->richieste, 'Con 5 secondi: inizio, poi due richieste a 2 e 4 secondi.' );
+		$casa = home_url( '/' );
+		$this->assertSame( $casa, $this->richieste[0]['indirizzo'], 'Il pulsante chiede prima la pagina iniziale, fuori dal tempo degli indirizzi (T-233).' );
+		$this->assertCount( 1, wp_list_filter( $this->richieste, array( 'indirizzo' => $casa ) ) );
+		$this->assertCount( 2, wp_list_filter( $this->richieste, array( 'indirizzo' => $casa ), 'NOT' ), 'Con 5 secondi: inizio, poi due richieste a 2 e 4 secondi.' );
 		$this->assertSame( 'incompleto', ControlloAccesso::esito()['stato'] );
 	}
 

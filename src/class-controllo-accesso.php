@@ -3,6 +3,7 @@
  * Il controllo dell'accesso libero in HTTPS agli indirizzi della sezione.
  *
  * Righe di collaudo T-209..T-213. Scheda: `docs/implementazione/accesso-https.md`.
+ * Fa partire anche il controllo del collegamento dalla pagina iniziale (T-233).
  *
  * @package TrasparenzaPa
  */
@@ -173,6 +174,8 @@ final class ControlloAccesso {
 			return;
 		}
 
+		// Il collegamento dalla pagina iniziale prima, e a se: non dipende dalla mappa ne dal tempo del controllo degli indirizzi.
+		PaginaIniziale::conserva( PaginaIniziale::controlla() );
 		self::conserva( self::controlla() );
 	}
 
@@ -223,9 +226,10 @@ final class ControlloAccesso {
 			);
 		}
 
-		$esito = self::controlla();
+		$iniziale = PaginaIniziale::conserva( PaginaIniziale::controlla() );
+		$esito    = self::controlla();
 
-		if ( ! self::conserva( $esito ) ) {
+		if ( ! self::conserva( $esito ) || ! $iniziale ) {
 			return array(
 				'codice'    => 'scrittura',
 				'messaggio' => __( 'Il controllo è stato fatto, ma il suo esito non si è potuto conservare nella banca dati: la schermata mostra ancora quello di prima.', 'trasparenza-pa' ),
