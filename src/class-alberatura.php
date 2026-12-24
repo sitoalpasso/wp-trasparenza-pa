@@ -40,6 +40,26 @@ final class Alberatura {
 	const NOME_SEZIONE = 'Amministrazione trasparente';
 
 	/**
+	 * Seconda grafia ammessa per il titolo della pagina e per il testo del
+	 * collegamento dalla pagina iniziale: quella della raccomandazione del PNA
+	 * 2025, parte speciale trasparenza, par. 2.5.3. Ogni altra variante resta
+	 * diversa dal nome; l'albero e il collegamento pronto usano NOME_SEZIONE.
+	 */
+	const NOME_SEZIONE_ANAC = 'Amministrazione Trasparente';
+
+	/**
+	 * Dice se un testo e una delle due grafie ammesse del nome della sezione.
+	 *
+	 * Il confronto e esatto: spazi, maiuscole e altre parole contano.
+	 *
+	 * @param string $testo Titolo o testo del collegamento.
+	 * @return bool
+	 */
+	public static function nome_ammesso( string $testo ): bool {
+		return self::NOME_SEZIONE === $testo || self::NOME_SEZIONE_ANAC === $testo;
+	}
+
+	/**
 	 * Diciture che il file deve fornire, una per stato che ne richiede una.
 	 */
 	const DICITURE = array( 'non_applicabile', 'sospeso' );

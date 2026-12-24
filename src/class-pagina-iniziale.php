@@ -153,7 +153,7 @@ final class PaginaIniziale {
 			$stato = 'non_aperta';
 		} elseif ( ! has_shortcode( $pagina->post_content, PaginaPubblica::CODICE_BREVE ) ) {
 			$stato = 'senza_codice';
-		} elseif ( Alberatura::NOME_SEZIONE !== $titolo ) {
+		} elseif ( ! Alberatura::nome_ammesso( $titolo ) ) {
 			$stato = 'altro_titolo';
 		} else {
 			$stato = 'buona';
@@ -322,7 +322,7 @@ final class PaginaIniziale {
 				continue;
 			}
 
-			if ( in_array( Alberatura::NOME_SEZIONE, $collegamento['testi'], true ) ) {
+			if ( array_filter( $collegamento['testi'], array( Alberatura::class, 'nome_ammesso' ) ) ) {
 				$esito['stato'] = 'presente';
 
 				return $esito;
@@ -590,8 +590,8 @@ final class PaginaIniziale {
 			case 'altro_titolo':
 				$avvisi[] = array(
 					'classe' => 'trasparenza-pagina-iniziale-titolo',
-					/* translators: 1: titolo trovato, 2: nome voluto. */
-					'testo'  => sprintf( __( 'La pagina della sezione si chiama "%1$s": la legge vuole esattamente "%2$s", con le stesse maiuscole (art. 9, c. 1, del d.lgs. 33/2013). Cambiare il titolo della pagina.', 'trasparenza-pa' ), $sezione['titolo'], Alberatura::NOME_SEZIONE ),
+					/* translators: 1: titolo trovato, 2: nome voluto dalla legge, 3: grafia dell'ANAC. */
+					'testo'  => sprintf( __( 'La pagina della sezione si chiama "%1$s": la legge vuole esattamente "%2$s" (art. 9, c. 1, del d.lgs. 33/2013), e l\'ANAC scrive anche "%3$s" (PNA 2025). Altre grafie no. Cambiare il titolo della pagina.', 'trasparenza-pa' ), $sezione['titolo'], Alberatura::NOME_SEZIONE, Alberatura::NOME_SEZIONE_ANAC ),
 				);
 				break;
 		}
@@ -649,8 +649,8 @@ final class PaginaIniziale {
 			case 'altro_testo':
 				return array(
 					'classe' => 'trasparenza-pagina-iniziale-altro-testo',
-					/* translators: 1: data e ora, 2: testo trovato, 3: nome della sezione, 4: rimedio. */
-					'testo'  => sprintf( __( 'Il controllo del %1$s ha trovato nella pagina iniziale un collegamento alla sezione con il testo "%2$s": la legge vuole esattamente "%3$s". Cambiare il testo del collegamento. %4$s', 'trasparenza-pa' ), $quando, (string) $esito['trovato'], Alberatura::NOME_SEZIONE, $rimedio ),
+					/* translators: 1: data e ora, 2: testo trovato, 3: nome della sezione, 4: grafia dell'ANAC, 5: rimedio. */
+					'testo'  => sprintf( __( 'Il controllo del %1$s ha trovato nella pagina iniziale un collegamento alla sezione con il testo "%2$s": la legge vuole esattamente "%3$s", e l\'ANAC scrive anche "%4$s". Cambiare il testo del collegamento. %5$s', 'trasparenza-pa' ), $quando, (string) $esito['trovato'], Alberatura::NOME_SEZIONE, Alberatura::NOME_SEZIONE_ANAC, $rimedio ),
 				);
 			case 'non_verificabile':
 				return array(

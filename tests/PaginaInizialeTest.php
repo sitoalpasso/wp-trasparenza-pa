@@ -314,8 +314,18 @@ class PaginaInizialeTest extends WP_UnitTestCase {
 			)
 		);
 
-		// Le maiuscole contano, come gli spazi in piu e le altre parole (decisione 1).
-		foreach ( array( 'Amministrazione Trasparente', 'Amministrazione  trasparente', 'Trasparenza', 'amministrazione trasparente' ) as $titolo ) {
+		// La grafia del PNA 2025, con la T maiuscola, e ammessa come quella della legge.
+		wp_update_post(
+			array(
+				'ID'         => $pagina,
+				'post_title' => 'Amministrazione Trasparente',
+			)
+		);
+		$this->assertSame( 'buona', PaginaIniziale::sezione()['stato'] );
+		$this->assertStringNotContainsString( 'trasparenza-pagina-iniziale-titolo', $this->avvisi() );
+
+		// Le altre maiuscole contano, come gli spazi in piu e le altre parole.
+		foreach ( array( 'AMMINISTRAZIONE TRASPARENTE', 'amministrazione Trasparente', 'Amministrazione  trasparente', 'Trasparenza', 'amministrazione trasparente' ) as $titolo ) {
 			wp_update_post(
 				array(
 					'ID'         => $pagina,
@@ -326,6 +336,7 @@ class PaginaInizialeTest extends WP_UnitTestCase {
 			$avvisi = $this->avvisi();
 			$this->assertStringContainsString( 'trasparenza-pagina-iniziale-titolo', $avvisi, $titolo );
 			$this->assertStringContainsString( esc_html( $titolo ), $avvisi );
+			$this->assertStringContainsString( 'Amministrazione Trasparente', $avvisi, 'L\'avviso dice tutte e due le grafie.' );
 		}
 
 		// Il titolo esce con escaping.
@@ -429,7 +440,7 @@ class PaginaInizialeTest extends WP_UnitTestCase {
 
 		foreach ( array(
 			'Trasparenza'                 => '<a href="' . $sezione . '">Trasparenza</a>',
-			'Amministrazione Trasparente' => '<a href="' . $sezione . '">Amministrazione Trasparente</a>',
+			'amministrazione Trasparente' => '<a href="' . $sezione . '">amministrazione Trasparente</a>',
 			'AMMINISTRAZIONE TRASPARENTE' => '<a href="' . $sezione . '">AMMINISTRAZIONE TRASPARENTE</a>',
 		) as $testo => $pezzo ) {
 			$this->casa = self::casa( $pezzo );
@@ -437,6 +448,9 @@ class PaginaInizialeTest extends WP_UnitTestCase {
 			$this->assertSame( 'altro_testo', $esito['stato'], $testo );
 			$this->assertSame( $testo, $esito['trovato'] );
 		}
+
+		// La grafia del PNA 2025 vale come quella della legge.
+		$this->assertSame( 'presente', $this->stato( '<a href="' . $sezione . '">Amministrazione Trasparente</a>' ) );
 
 		// In bacheca, con il rimedio.
 		$this->casa = self::casa( '<p>niente</p>' );

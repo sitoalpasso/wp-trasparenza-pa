@@ -170,6 +170,16 @@ Andrea, 23/12/2026, sulla scheda di decisione: tutte e tre le scelte come propos
 (maiuscole contate, codice breve invece di un blocco, stesso compito e pulsante del
 controllo dell'accesso con un esito separato).
 
+Andrea, 24/12/2026, sulla scheda di decisione: accettare anche «Amministrazione
+Trasparente», con la T maiuscola. Rileggendo le fonti per il passo successivo è emerso che
+il Piano nazionale anticorruzione 2025, parte speciale trasparenza (delibera ANAC 19 del
+28/01/2026), par. 2.5.3, scrive il nome così nella sua raccomandazione; è la fonte ANAC
+più recente, e fra fonti ANAC vale la più recente. Il PNA critica le abbreviazioni e i
+nomi diversi, non le maiuscole. Quindi il titolo della pagina e il testo del collegamento
+dalla pagina iniziale si accettano nelle due grafie, la legge e il PNA, e in nessun'altra.
+L'albero ufficiale e il collegamento pronto restano con la grafia della legge. La
+decisione 1 sopra resta per tutte le altre varianti. Prove: T-229 e T-231 aggiornate.
+
 ## 8. Com'è andata
 
 - **Dove sta.** Classe `PaginaIniziale`: stato della pagina della sezione, controllo del

@@ -30,8 +30,9 @@ I due fatti che decidono il progetto:
 
 ### La sezione e il suo accesso (TRASP-01, TRASP-02, TRASP-03, TRASP-24)
 
-La sezione si chiama esattamente "Amministrazione trasparente" ed è raggiungibile dalla
-home (TRASP-01). Tutto è consultabile da chiunque, senza registrazione né
+La sezione si chiama esattamente "Amministrazione trasparente", come scrive la legge, o
+"Amministrazione Trasparente", come scrive il PNA 2025, ed è raggiungibile dalla home
+(TRASP-01). Tutto è consultabile da chiunque, senza registrazione né
 identificazione (TRASP-02). Nessun noindex, nessun blocco nel robots, pagine in sitemap
 (TRASP-03). Tutto servito in HTTPS, senza filtri (TRASP-24).
 
@@ -143,7 +144,7 @@ test verde è la sola scorrettezza che rende inutile tutta la tabella.
 
 | ID | Stato | In una riga | Fonte principale |
 |---|---|---|---|
-| TRASP-01 | fatto | Denominazione esatta e link in home: titolo della pagina della sezione e collegamento dalla pagina iniziale controllati, codice breve pronto | d.lgs. 33/2013, art. 9, c. 1 (riletto su Normattiva il 23/12/2026) |
+| TRASP-01 | fatto | Denominazione esatta, nelle due grafie della legge e del PNA 2025, e link in home: titolo della pagina della sezione e collegamento dalla pagina iniziale controllati, codice breve pronto con la grafia della legge | d.lgs. 33/2013, art. 9, c. 1 (riletto su Normattiva il 23/12/2026); PNA 2025, parte speciale trasparenza (delibera ANAC 19 del 28/01/2026), par. 2.5.3 (riletto in PDF il 24/12/2026) |
 | TRASP-02 | in corso | Accesso senza autenticazione | art. 9 |
 | TRASP-03 | in corso | Indicizzazione consentita e non ostacolata | art. 9 |
 | TRASP-04 | fatto | Albero conforme all'Allegato A | Allegato A, delibera ANAC 1310/2016, d.lgs. 103/2024 |
