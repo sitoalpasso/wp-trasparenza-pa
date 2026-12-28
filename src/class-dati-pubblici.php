@@ -240,16 +240,13 @@ final class DatiPubblici {
 	 *
 	 * Conta l'ultimo passaggio a validato o provvisorio la cui firma coincide
 	 * con quella dello stato attuale, non l'ultimo passaggio qualsiasi. Una
-	 * lettura fallita del registro e un errore del componente comune; l'errore
-	 * della banca dati si guarda in piu, come seconda difesa.
+	 * lettura fallita del registro e un errore del componente comune.
 	 *
 	 * @param int    $voce  Voce.
 	 * @param string $firma Firma dello stato attuale.
 	 * @return int|null|WP_Error Secondi dall'epoca.
 	 */
 	private static function aggiornamento( int $voce, string $firma ) {
-		global $wpdb;
-
 		$righe = conformita_core_voci_registro(
 			array(
 				'sezione'    => SEZIONE,
@@ -260,7 +257,7 @@ final class DatiPubblici {
 			)
 		);
 
-		if ( is_wp_error( $righe ) || ! is_array( $righe ) || '' !== $wpdb->last_error ) {
+		if ( is_wp_error( $righe ) ) {
 			return self::errore();
 		}
 
@@ -289,8 +286,6 @@ final class DatiPubblici {
 	 * @return int|null|WP_Error
 	 */
 	private static function prima_pubblicazione( int $voce ) {
-		global $wpdb;
-
 		$righe = conformita_core_voci_registro(
 			array(
 				'sezione'    => SEZIONE,
@@ -302,7 +297,7 @@ final class DatiPubblici {
 			)
 		);
 
-		if ( is_wp_error( $righe ) || ! is_array( $righe ) || '' !== $wpdb->last_error ) {
+		if ( is_wp_error( $righe ) ) {
 			return self::errore();
 		}
 

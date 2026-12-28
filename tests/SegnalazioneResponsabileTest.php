@@ -483,6 +483,11 @@ class SegnalazioneResponsabileTest extends WP_UnitTestCase {
 		$this->assertSame( 'illeggibile', SegnalazioneResponsabile::elenco()[0]['posta'] );
 		remove_all_filters( 'query' );
 
+		// Si legge la segnalazione ma non il suo invio.
+		$this->guasta_lettura( 'SELECT', "'" . SegnalazioneResponsabile::AZIONE_INVIO . "'" );
+		$this->assertSame( 'illeggibile', SegnalazioneResponsabile::elenco()[0]['posta'] );
+		remove_all_filters( 'query' );
+
 		$this->assertSame( SegnalazioneResponsabile::CONSEGNATA, SegnalazioneResponsabile::elenco()[0]['posta'] );
 	}
 

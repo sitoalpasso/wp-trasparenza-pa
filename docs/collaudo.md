@@ -61,7 +61,7 @@ il comportamento non c'è ancora), **fatto** (scritto e verde in CI). Un requisi
 | TRASP-27 | fatto | Sottosezione dichiarata non applicabile (righe T-13..T-15, T-48) | stampa carattere per carattere la dicitura obbligata; lo stato sospeso esiste; la sottosezione vuota senza stato è segnalata |
 | TRASP-28 | fatto | Ruoli della redazione (righe T-173..T-176); quattro stati del dato con i passaggi nel registro (righe T-177..T-181); segnalazione al RPCT (righe T-182..T-186); pubblicazione delle sole voci validate o provvisorie (righe T-187..T-192) | ruoli separati dall'amministrazione della sezione, permesso di validare a chi valida; passaggi tracciati; nei due stati di difformità la segnalazione al RPCT è registrata |
 | TRASP-29 | fatto | Voce-rinvio verso una banca dati nazionale (righe T-92..T-98) | espone amministrazione titolare e destinatario dell'accesso civico; il caso senza banca dati non è configurabile come rinvio |
-| art. 31 | da fare | Ente senza organismo di valutazione; nessun rilievo degli organi di controllo | il dato valida comunque: il campo facoltativo si omette, l'elenco vuoto si emette vuoto |
+| art. 31 | fatto | Ente senza organismo di valutazione; nessun rilievo degli organi di controllo (righe T-252..T-255, scheda `implementazione/voci-senza-niente.md`) | il modulo non si compila, perché lo schema ufficiale rifiuta un elenco di rilievi vuoto: la voce è dichiarata non applicabile se l'obbligo non riguarda l'ente, altrimenti lo dice un contenuto scritto dall'ente |
 
 ## Avvio del componente (righe T-01..T-10)
 
@@ -732,3 +732,16 @@ Scheda: `docs/implementazione/funzioni-per-i-temi.md`.
 | T-249 | fatto | Plugin caricato, niente dichiarato | le due funzioni esistono e restituiscono una stringa vuota |
 | T-250 | fatto | Dichiarazione valida; in http, con uno script, forma sbagliata, non un elenco, senza riesame; [guasto] lettura fallita | l'indirizzo HTTPS solo quando il dato è valido; altrimenti vuota, mai un indirizzo vecchio |
 | T-251 | fatto | Pagina della sezione pubblicata; in bozza, privata, con password, senza la sezione, non una pagina, inesistente, scelta non valida; componente non avviato; componente comune assente (avvio separato) | l'indirizzo della pagina solo quando è pubblica e contiene la sezione; altrimenti vuota; senza componente comune nessun errore, la dichiarazione c'è e la sezione è vuota |
+
+## Voci dove non c'è niente da pubblicare (righe T-252..T-255)
+
+Scheda `implementazione/voci-senza-niente.md`. La pulizia delle letture del registro
+(`implementazione/letture-del-registro.md`) non ha righe nuove: T-185 e T-188 provano in più
+il guasto della sola lettura dell'invio e della sola lettura della prima pubblicazione.
+
+| Riga | Stato | Caso | Atteso |
+|---|---|---|---|
+| T-252 | fatto | Art. 31 con lo schema ufficiale: nessuno dei tre gruppi; gruppo dei rilievi con l'elenco vuoto; con i rilievi | i primi due difformi, il terzo conforme |
+| T-253 | fatto | Voce della Corte dei conti applicabile, senza modulo, con un testo dell'ente; voce dell'organismo di valutazione non applicabile | la prima mostra testo e data di aggiornamento, la seconda la frase prevista; nessun file di dati per nessuna delle due; nessuna delle due segnalata come vuota |
+| T-254 | fatto | Riquadro del modulo: rilievi lasciati vuoti e salvati; dato conforme; modulo mai compilato | la spiegazione una volta sola, sotto il messaggio, solo quando il dato non è conforme |
+| T-255 | fatto | Voci applicabili: vuota; con contenuto, rinvio, collegamento, responsabile, istruzioni per l'accesso civico, accessibilità; con sole bozze o contenuti scaduti; che contiene altre voci; del PIAO con la sola frase; assorbita dal PIAO; con il solo registro degli accessi; con un rinvio o un collegamento che non si vede; con il dato su modulo suo, di un altro organo, tornato in bozza dopo la pubblicazione; con il modulo sospeso; voce non applicabile, sospesa, senza stato; [guasto] ciascuna lettura, regole dei nomi dei file e corrispondenze dei modelli CSV illeggibili | nell'elenco della schermata "Stato delle voci" solo quelle senza niente di loro, con il motivo per il modulo sospeso e per il dato di un altro organo; con un guasto "non si è potuto controllare", mai un elenco |

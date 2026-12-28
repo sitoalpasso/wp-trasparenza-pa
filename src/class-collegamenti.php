@@ -523,6 +523,42 @@ final class Collegamenti {
 	}
 
 	/**
+	 * Le voci, fra quelle indicate, in cui un collegamento si vede sulla pagina.
+	 *
+	 * @param Alberatura         $albero Albero in vigore.
+	 * @param array<int, string> $voci   Voci.
+	 * @return array<int, string>|WP_Error Errore se anche un solo collegamento non si e potuto controllare.
+	 */
+	public static function visibili( Alberatura $albero, array $voci ) {
+		$conservati = self::conservati();
+		$domini     = self::domini();
+
+		if ( is_wp_error( $conservati ) || is_wp_error( $domini ) ) {
+			return new WP_Error( self::GUASTO, __( 'I collegamenti non si sono potuti leggere dalla banca dati.', 'trasparenza-pa' ) );
+		}
+
+		$visibili = array();
+
+		foreach ( $voci as $voce ) {
+			if ( ! isset( $conservati[ $voce ] ) ) {
+				continue;
+			}
+
+			$stato = self::stato_di( $albero, $voce, $conservati[ $voce ], $domini );
+
+			if ( 'guasto' === $stato['esito'] ) {
+				return new WP_Error( self::GUASTO, $stato['motivo'] );
+			}
+
+			if ( 'valido' === $stato['esito'] ) {
+				$visibili[] = $voce;
+			}
+		}
+
+		return $visibili;
+	}
+
+	/**
 	 * L'istante dell'ultimo cambio del collegamento valido di una voce, o nullo.
 	 *
 	 * @param array<string, mixed>|null $stato Esito di stato().

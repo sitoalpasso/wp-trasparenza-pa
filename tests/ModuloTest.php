@@ -618,6 +618,38 @@ class ModuloTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * T-254: rilievi lasciati vuoti, il riquadro dice cosa fare quando non c'e niente da pubblicare.
+	 */
+	public function test_t254_niente_da_pubblicare(): void {
+		$esempio = self::esempio( 'art.31-cc-YYYYMMDD-YYYYMMDD.v1.0.json' );
+		$ricerca = '//*[contains(@class, "trasparenza-niente-da-pubblicare")]';
+		$voce    = $this->voce();
+
+		$this->lega( $voce, 'art_31' );
+		$this->assertSame( 0, self::riquadro( $voce )->query( $ricerca )->length, 'Modulo mai compilato.' );
+
+		$campi = self::inviato( $esempio );
+		unset( $campi['$schema'] );
+
+		$vuoti = $campi;
+		$vuoti['attiOrganiDiControllo']['rilieviCorteDeiConti'] = array();
+
+		$this->salva( $voce, array( SchedaVoce::CAMPO_DATO => $vuoti ) );
+		$this->assertFalse( SchedaVoce::esito( $voce )['conforme'] );
+
+		$trovate = self::riquadro( $voce )->query( $ricerca );
+
+		$this->assertSame( 1, $trovate->length, 'Una volta sola, anche con tre difetti.' );
+		$this->assertStringContainsString( 'questo modulo non va compilato', $trovate->item( 0 )->textContent );
+		$this->assertStringContainsString( '"Non applicabile"', $trovate->item( 0 )->textContent );
+		$this->assertStringContainsString( 'per quale periodo', $trovate->item( 0 )->textContent );
+
+		$this->salva( $voce, array( SchedaVoce::CAMPO_DATO => $campi ) );
+		$this->assertTrue( SchedaVoce::esito( $voce )['conforme'] );
+		$this->assertSame( 0, self::riquadro( $voce )->query( $ricerca )->length, 'Dato conforme.' );
+	}
+
+	/**
 	 * T-44: la voce resta con la versione con cui e nata, e il modulo non la cambia.
 	 */
 	public function test_t44_versione_fissata_alla_raccolta(): void {

@@ -309,8 +309,6 @@ final class SegnalazioneResponsabile {
 	 * @return string
 	 */
 	private static function posta( int $voce, string $firma ): string {
-		global $wpdb;
-
 		$segnalazioni = conformita_core_voci_registro(
 			array(
 				'sezione'   => SEZIONE,
@@ -320,8 +318,7 @@ final class SegnalazioneResponsabile {
 			)
 		);
 
-		// Il componente comune restituisce un elenco vuoto anche quando la lettura fallisce: si guarda l'errore della banca dati.
-		if ( is_wp_error( $segnalazioni ) || '' !== $wpdb->last_error ) {
+		if ( is_wp_error( $segnalazioni ) ) {
 			return 'illeggibile';
 		}
 
@@ -355,7 +352,7 @@ final class SegnalazioneResponsabile {
 			)
 		);
 
-		if ( is_wp_error( $invii ) || '' !== $wpdb->last_error ) {
+		if ( is_wp_error( $invii ) ) {
 			return 'illeggibile';
 		}
 

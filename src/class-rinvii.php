@@ -158,6 +158,55 @@ final class Rinvii {
 	}
 
 	/**
+	 * Le voci in cui un rinvio si vede sulla pagina, lette dalla banca dati.
+	 *
+	 * @param Alberatura $albero Albero in vigore.
+	 * @return array<int, string>|WP_Error
+	 */
+	public static function visibili( Alberatura $albero ) {
+		$conservati = self::conservati();
+
+		if ( is_wp_error( $conservati ) ) {
+			return $conservati;
+		}
+
+		$voci = array();
+
+		foreach ( $conservati as $voce => $conservato ) {
+			if ( null !== self::da_mostrare( $albero, $voce, $conservato ) ) {
+				$voci[] = $voce;
+			}
+		}
+
+		return $voci;
+	}
+
+	/**
+	 * Un rinvio conservato con la sua banca dati e il suo giorno, o nullo se non si mostra.
+	 *
+	 * @param Alberatura            $albero     Albero in vigore.
+	 * @param string                $voce       Voce.
+	 * @param array<string, string> $conservato Rinvio conservato.
+	 * @return array{rinvio: array<string, string>, banca: array<string, mixed>, giorno: DateTimeImmutable}|null
+	 */
+	private static function da_mostrare( Alberatura $albero, string $voce, array $conservato ): ?array {
+		$rinvio = self::controlla( $albero, $voce, $conservato );
+
+		if ( is_wp_error( $rinvio ) || '' === $rinvio['banca'] ) {
+			return null;
+		}
+
+		$banca  = $albero->banca_dati( $rinvio['banca'] );
+		$giorno = DateTimeImmutable::createFromFormat( '!Y-m-d', $rinvio['data'], wp_timezone() );
+
+		return null === $banca || false === $giorno ? null : array(
+			'rinvio' => $rinvio,
+			'banca'  => $banca,
+			'giorno' => $giorno,
+		);
+	}
+
+	/**
 	 * Il riquadro pubblico del rinvio di una voce, o niente.
 	 *
 	 * Il rinvio conservato ripassa dal controllo con l'albero in vigore: uno
@@ -171,29 +220,16 @@ final class Rinvii {
 	 */
 	public static function html( Alberatura $albero, string $voce ): string {
 		$conservato = self::dati()[ $voce ] ?? null;
+		$mostrato   = null === $conservato ? null : self::da_mostrare( $albero, $voce, $conservato );
 
-		if ( null === $conservato ) {
+		if ( null === $mostrato ) {
 			return '';
 		}
 
-		$rinvio = self::controlla( $albero, $voce, $conservato );
-
-		if ( is_wp_error( $rinvio ) || '' === $rinvio['banca'] ) {
-			return '';
-		}
-
-		$banca = $albero->banca_dati( $rinvio['banca'] );
-
-		if ( null === $banca ) {
-			return '';
-		}
-
+		$rinvio   = $mostrato['rinvio'];
+		$banca    = $mostrato['banca'];
+		$giorno   = $mostrato['giorno'];
 		$titolare = $banca['titolare'] ?? null;
-		$giorno   = DateTimeImmutable::createFromFormat( '!Y-m-d', $rinvio['data'], wp_timezone() );
-
-		if ( false === $giorno ) {
-			return '';
-		}
 
 		$html  = '<div class="trasparenza-pa-rinvio">';
 		$html .= '<h3>' . esc_html__( 'Dati nella banca dati nazionale', 'trasparenza-pa' ) . '</h3>';

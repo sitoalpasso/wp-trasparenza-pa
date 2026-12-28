@@ -1,7 +1,8 @@
 <?php
 /**
  * Prove della pubblicazione dei dati su modulo, righe T-187..T-192, e della
- * versione dello schema riconosciuta dal contenuto, righe T-193..T-195.
+ * versione dello schema riconosciuta dal contenuto, righe T-193..T-195. Le voci
+ * vuote con un modulo, riga T-255.
  *
  * @package TrasparenzaPa
  */
@@ -19,14 +20,18 @@ use TrasparenzaPa\ContenutiPubblici;
 use TrasparenzaPa\DatiPubblici;
 use TrasparenzaPa\FilePubblici;
 use TrasparenzaPa\Installazione;
+use TrasparenzaPa\ModelliCsv;
+use TrasparenzaPa\NomiFile;
 use TrasparenzaPa\PaginaPubblica;
 use TrasparenzaPa\RuoliRedazione;
 use TrasparenzaPa\SchedaContenuto;
 use TrasparenzaPa\SchedaPubblicazione;
 use TrasparenzaPa\SchedaVoce;
+use TrasparenzaPa\StatiObbligo;
 use TrasparenzaPa\StatoDato;
 use TrasparenzaPa\TipoContenuto;
 use TrasparenzaPa\TipoVoce;
+use TrasparenzaPa\VociVuote;
 use WP_UnitTestCase;
 
 use const TrasparenzaPa\FILE_ALBERATURA;
@@ -108,6 +113,8 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 		$_POST = array();
 		Blocco::rilascia();
 		SchedaVoce::azzera();
+		NomiFile::azzera();
+		ModelliCsv::azzera();
 		\Conformita_Core_Scadenza::azzera_orologio();
 		set_current_screen( 'front' );
 		PaginaPubblica::fissa_file( __DIR__ . '/dati/albero-finto.json' );
@@ -850,6 +857,22 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'trasparenza-pa-indisponibile', $pagina );
 		$this->assertStringNotContainsString( 'trasparenza-pa-dato', $pagina );
+		remove_all_filters( 'query' );
+
+		// Si guasta la sola lettura dai primi passaggi, quella della prima pubblicazione.
+		add_filter(
+			'query',
+			static function ( $sql ) {
+				return 1 === preg_match( '/conformita_core_registro.* ORDER BY id ASC/is', (string) $sql ) ? 'SELECT 1 FROM tabella_inesistente' : $sql;
+			}
+		);
+
+		$this->assertNotWPError( DatiPubblici::esame( $voce ), 'Precondizione: le altre letture riescono.' );
+
+		$pagina = self::pagina( 'articolazione_uffici' );
+
+		$this->assertStringContainsString( 'trasparenza-pa-indisponibile', $pagina );
+		$this->assertStringNotContainsString( 'trasparenza-pa-dato', $pagina );
 	}
 
 	/**
@@ -1487,5 +1510,161 @@ class PubblicazioneVociTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10, testo del 2026-09-17.' ), $pagina, 'La versione di prima, con la data della Guida.' );
 		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10, testo preso il 2026-12-01.' ), $pagina, 'La gemella, con il giorno in cui il file e stato preso.' );
 		$this->assertStringContainsString( esc_html( 'versione 1.0 del 2026-06-10, testo del 2026-09-17.' ), SchedaVoce::riquadro( get_post( $voce ) ) );
+	}
+
+	/**
+	 * Una voce su modulo con un esempio ufficiale, validata e pubblicata.
+	 *
+	 * @param string $file File dell'esempio.
+	 * @return int
+	 */
+	private function pubblicata_da( string $file ): int {
+		$testo = (string) file_get_contents( __DIR__ . '/dati/esempi-anac/' . $file );
+		$dato  = json_decode( str_starts_with( $testo, "\xEF\xBB\xBF" ) ? substr( $testo, 3 ) : $testo, true );
+		$voce  = (int) self::factory()->post->create(
+			array(
+				'post_type'   => TIPO_VOCE,
+				'post_status' => 'draft',
+				'post_title'  => $file,
+			)
+		);
+
+		unset( $dato['$schema'] );
+
+		$this->invia( $voce, array( SchedaVoce::CAMPO_OBBLIGO => str_starts_with( $file, 'art.31' ) ? 'art_31' : 'art_13' ) );
+		$this->salva_dato( $voce, $dato );
+		$this->assertTrue( SchedaVoce::esito( $voce )['conforme'], (string) wp_json_encode( SchedaVoce::esito( $voce ) ) );
+		$this->porta( $voce, StatoDato::VALIDATO );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $voce, '2099-12-31' ) );
+		wp_publish_post( $voce );
+		$this->assertSame( 'publish', get_post_status( $voce ) );
+
+		return $voce;
+	}
+
+	/**
+	 * T-255: il dato su modulo riempie la sua voce, non quelle degli altri organi; una versione gia pubblicata conta.
+	 */
+	public function test_t255_voci_con_modulo(): void {
+		$albero = PaginaPubblica::albero();
+		$oiv    = 'nuclei_di_valutazione';
+		$conti  = 'corte_dei_conti';
+
+		update_option( StatiObbligo::OPZIONE, array_fill_keys( array( $oiv, $conti ), StatiObbligo::APPLICABILE ) );
+		$this->assertSame(
+			array(
+				$oiv   => '',
+				$conti => '',
+			),
+			VociVuote::elenco( $albero )
+		);
+
+		$atti = $this->pubblicata_da( 'art.31-oiv-YYYYMMDD-YYYYMMDD.v1.0.json' );
+
+		$this->assertStringContainsString( 'trasparenza-pa-dato', self::pagina( $conti ), 'Precondizione: la pagina mostra il dato intero in ogni voce del modulo.' );
+		$this->assertSame( array( $conti => VociVuote::DATO_DI_ALTRA_VOCE ), VociVuote::elenco( $albero ) );
+
+		// Senza le regole che dicono di quale voce e il dato non si puo controllare.
+		NomiFile::fissa_file( '/percorso/che/non/esiste.json' );
+		$this->assertWPError( VociVuote::elenco( $albero ), 'Regole dei nomi illeggibili.' );
+		NomiFile::azzera();
+		ModelliCsv::fissa_file( '/percorso/che/non/esiste.json' );
+		$this->assertWPError( VociVuote::elenco( $albero ), 'Corrispondenze dei modelli CSV illeggibili.' );
+		ModelliCsv::azzera();
+		$this->assertSame( array( $conti => VociVuote::DATO_DI_ALTRA_VOCE ), VociVuote::elenco( $albero ) );
+
+		$this->pubblicata_da( 'art.31-cc-YYYYMMDD-YYYYMMDD.v1.0.json' );
+		$this->assertSame( array(), VociVuote::elenco( $albero ) );
+
+		// Il dato torna in bozza: resta la versione gia pubblicata, che il cittadino vede.
+		$this->porta( $atti, StatoDato::BOZZA );
+		$this->assertNotSame( 'visibile', DatiPubblici::esame( $atti )['codice'], 'Precondizione.' );
+		$this->assertSame( array(), VociVuote::elenco( $albero ) );
+
+		wp_update_post(
+			array(
+				'ID'            => $atti,
+				'post_password' => 'segreta',
+			)
+		);
+		$this->assertSame( array( $oiv => VociVuote::DATO_DI_ALTRA_VOCE ), VociVuote::elenco( $albero ) );
+	}
+
+	/**
+	 * T-255: le voci di un modulo che ne copre piu di una, senza un modello proprio, valgono piene con il dato.
+	 */
+	public function test_t255_voce_senza_modello_proprio(): void {
+		$albero = PaginaPubblica::albero();
+		$voci   = array();
+
+		foreach ( $albero->identificativi() as $voce ) {
+			if ( 'art_13' === ( $albero->modulo( $voce )['obbligo'] ?? null ) && array() === $albero->figli( $voce ) ) {
+				$voci[] = $voce;
+			}
+		}
+
+		$this->assertGreaterThan( 1, count( $voci ), 'Precondizione.' );
+		update_option( StatiObbligo::OPZIONE, array_fill_keys( $voci, StatiObbligo::APPLICABILE ) );
+		$this->assertSame( $voci, array_keys( VociVuote::elenco( $albero ) ) );
+
+		// Il dato di una società non ha righe in nessuna tabella: non si sa di quale voce sia, e nel dubbio vale.
+		$this->pubblicata_da( 'art.13-se-YYYYMMDD-YYYYMMDD.v1.0.json' );
+		$this->assertSame( array(), VociVuote::elenco( $albero ) );
+	}
+
+	/**
+	 * T-255: modulo sospeso, la voce e vuota con il motivo; con un contenuto no. Modulo o versioni illeggibili: errore.
+	 */
+	public function test_t255_modulo_sospeso_e_guasti(): void {
+		global $wpdb;
+
+		$albero = PaginaPubblica::albero();
+		$voce   = 'articolazione_uffici';
+
+		update_option( StatiObbligo::OPZIONE, array( $voce => StatiObbligo::APPLICABILE ) );
+		$this->pubblicata();
+		$this->assertSame( array(), VociVuote::elenco( $albero ) );
+
+		foreach ( array( TIPO_VOCE, $wpdb->prefix . 'trasparenza_pa_copie' ) as $parte ) {
+			$wpdb->suppress_errors( true );
+			add_filter(
+				'query',
+				static function ( $sql ) use ( $parte ) {
+					$sql = (string) $sql;
+
+					return 0 === strpos( $sql, 'SELECT' ) && str_contains( $sql, $parte ) ? 'SELECT 1 FROM tabella_inesistente' : $sql;
+				}
+			);
+			$this->assertWPError( VociVuote::elenco( $albero ), $parte );
+			remove_all_filters( 'query' );
+			$wpdb->suppress_errors( false );
+		}
+
+		$this->usa_catalogo(
+			static function ( array $c ): array {
+				foreach ( $c['schemi'] as $indice => $schema ) {
+					if ( 'art_13' === $schema['obbligo'] ) {
+						$c['schemi'][ $indice ]['impronta'] = str_repeat( 'b', 64 );
+					}
+				}
+
+				return $c;
+			}
+		);
+		$this->assertSame( array( $voce => VociVuote::MODULO_SOSPESO ), VociVuote::elenco( $albero ) );
+
+		$contenuto = (int) self::factory()->post->create(
+			array(
+				'post_type'   => TIPO_CONTENUTO,
+				'post_status' => 'publish',
+			)
+		);
+		add_post_meta( $contenuto, SchedaContenuto::META_COLLOCAZIONE, $voce );
+		$this->assertTrue( conformita_core_imposta_fine_pubblicazione( $contenuto, '2099-12-31' ) );
+		$this->assertSame( array(), VociVuote::elenco( $albero ) );
+
+		wp_delete_post( $contenuto, true );
+		SchedaVoce::fissa_file( '/percorso/che/non/esiste.json' );
+		$this->assertWPError( VociVuote::elenco( $albero ), 'Catalogo illeggibile.' );
 	}
 }

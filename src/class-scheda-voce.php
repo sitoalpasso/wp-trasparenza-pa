@@ -662,9 +662,10 @@ final class SchedaVoce {
 		}
 
 		return sprintf(
-			'<div class="notice notice-error inline trasparenza-esito trasparenza-esito-difforme"><p>%1$s</p>%2$s</div>',
+			'<div class="notice notice-error inline trasparenza-esito trasparenza-esito-difforme"><p>%1$s</p>%2$s<p class="trasparenza-niente-da-pubblicare">%3$s</p></div>',
 			esc_html( '' === $esito['messaggio'] ? __( 'Il dato non rispetta lo schema.', 'trasparenza-pa' ) : $esito['messaggio'] ),
-			'' === $elenco ? '' : '<ul>' . $elenco . '</ul>'
+			'' === $elenco ? '' : '<ul>' . $elenco . '</ul>',
+			esc_html__( 'Se non c\'è niente da pubblicare, questo modulo non va compilato. Se l\'obbligo non riguarda l\'ente, dichiarare la voce della sezione "Non applicabile" in "Stato delle voci". Se riguarda l\'ente, scrivere un contenuto nella voce della sezione che dica perché non ci sono dati, e per quale periodo.', 'trasparenza-pa' )
 		);
 	}
 

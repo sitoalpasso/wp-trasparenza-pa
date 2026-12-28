@@ -351,6 +351,7 @@ final class SchermataStati {
 
 		self::spiegazione( $albero );
 		self::non_dichiarate( $albero );
+		self::vuote( $albero );
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::AZIONE ) . '">';
@@ -414,6 +415,41 @@ final class SchermataStati {
 		}
 
 		echo '</ul></div>';
+	}
+
+	/**
+	 * L'elenco delle voci applicabili che al cittadino appaiono vuote, con i due modi per rimediare.
+	 *
+	 * @param Alberatura $albero Albero di riferimento.
+	 */
+	private static function vuote( Alberatura $albero ): void {
+		$voci = VociVuote::elenco( $albero );
+
+		if ( is_wp_error( $voci ) ) {
+			echo '<div class="notice notice-error inline trasparenza-pa-voci-vuote"><p>' . esc_html__( 'Non si è potuto controllare quali voci applicabili sono vuote, perché una lettura non è riuscita. Ricaricare la schermata.', 'trasparenza-pa' ) . '</p></div>';
+
+			return;
+		}
+
+		if ( array() === $voci ) {
+			echo '<p class="trasparenza-pa-voci-vuote">' . esc_html__( 'Nessuna voce dichiarata applicabile risulta vuota.', 'trasparenza-pa' ) . '</p>';
+
+			return;
+		}
+
+		$motivi = array(
+			VociVuote::MODULO_SOSPESO     => __( 'il suo modulo è sospeso per un difetto del catalogo degli schemi, e il cittadino vede solo un avviso', 'trasparenza-pa' ),
+			VociVuote::DATO_DI_ALTRA_VOCE => __( 'mostra solo il dato di un\'altra voce dello stesso modulo', 'trasparenza-pa' ),
+		);
+
+		/* translators: %d: numero di voci. */
+		echo '<div class="notice notice-warning inline trasparenza-pa-voci-vuote"><p>' . esc_html( sprintf( _n( '%d voce applicabile ma vuota:', '%d voci applicabili ma vuote:', count( $voci ), 'trasparenza-pa' ), count( $voci ) ) ) . '</p><ul class="ul-disc">';
+
+		foreach ( $voci as $voce => $motivo ) {
+			echo '<li>' . esc_html( (string) ( $albero->voce( $voce )['nome'] ?? $voce ) . ( isset( $motivi[ $motivo ] ) ? ' (' . $motivi[ $motivo ] . ')' : '' ) ) . '</li>';
+		}
+
+		echo '</ul><p>' . esc_html__( 'Se ci sono dati, vanno pubblicati. Se nel periodo non c\'è niente da pubblicare, la voce deve dirlo: aggiungere un contenuto che ne spieghi il motivo e indichi il periodo, per esempio "Nel 2026 non sono stati conferiti incarichi" (ANAC, FAQ in materia di trasparenza, quesiti di natura generale, n. 9). Se l\'obbligo non riguarda l\'ente, lo stato giusto è "Non applicabile".', 'trasparenza-pa' ) . '</p></div>';
 	}
 
 	/**
