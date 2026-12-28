@@ -73,6 +73,23 @@ ciascuno, sara pubblicato in `docs/requisiti.md`.
   (art. 7-bis, c. 1; linee guida del Garante n. 243/2014, par. 8), non va pubblicato con
   questo componente.
 
+## Funzioni per i temi
+
+Un tema può mostrare i due collegamenti del piè di pagina senza leggere le opzioni interne
+del componente:
+
+- `trasparenza_pa_indirizzo_dichiarazione()`: l'indirizzo HTTPS della dichiarazione di
+  accessibilità indicato nella schermata Accessibilità. Il collegamento va nel piè di
+  pagina con la dicitura «Dichiarazione di accessibilità» (linee guida AgID
+  sull'accessibilità degli strumenti informatici, par. 4.1). L'indirizzo c'è anche se il
+  componente comune manca;
+- `trasparenza_pa_indirizzo_sezione()`: l'indirizzo della pagina della sezione, solo se
+  pubblicata, senza password e con il codice breve della sezione, e solo a componente
+  avviato. La dicitura è «Amministrazione trasparente» (d.lgs. 33/2013, art. 9, c. 1).
+
+Restituiscono sempre una stringa, vuota quando non c'è niente da mostrare. Si chiamano
+dietro `function_exists()`, e l'indirizzo si ripulisce in uscita con `esc_url()`.
+
 ## Requisiti tecnici
 
 - WordPress 6.5 o superiore

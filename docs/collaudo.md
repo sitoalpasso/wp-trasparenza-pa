@@ -722,3 +722,13 @@ Scheda: `docs/implementazione/lucchetti-comuni.md`.
 | Riga | Stato | Caso | Atteso |
 |---|---|---|---|
 | T-167 | fatto | Banca dati a blocco unico imitata: salvataggio con il blocco della sezione e, dentro, il lucchetto di un altro componente preso e lasciato; blocco preso da un'altra richiesta; presa e rilascio; interfaccia richiesta | dopo il lucchetto dell'altro componente il blocco resta chiuso per un'altra richiesta, e si apre solo al rilascio del salvataggio; con il blocco tenuto da un'altra richiesta la presa non riesce dopo l'attesa; la presa passa dal componente comune; interfaccia almeno `1.14.0` |
+
+## Gli indirizzi per i temi (righe T-249..T-251)
+
+Scheda: `docs/implementazione/funzioni-per-i-temi.md`.
+
+| Riga | Stato | Caso | Atteso |
+|---|---|---|---|
+| T-249 | fatto | Plugin caricato, niente dichiarato | le due funzioni esistono e restituiscono una stringa vuota |
+| T-250 | fatto | Dichiarazione valida; in http, con uno script, forma sbagliata, non un elenco, senza riesame; [guasto] lettura fallita | l'indirizzo HTTPS solo quando il dato è valido; altrimenti vuota, mai un indirizzo vecchio |
+| T-251 | fatto | Pagina della sezione pubblicata; in bozza, privata, con password, senza la sezione, non una pagina, inesistente, scelta non valida; componente non avviato; componente comune assente (avvio separato) | l'indirizzo della pagina solo quando è pubblica e contiene la sezione; altrimenti vuota; senza componente comune nessun errore, la dichiarazione c'è e la sezione è vuota |

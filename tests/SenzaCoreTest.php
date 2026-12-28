@@ -149,4 +149,38 @@ class SenzaCoreTest extends WP_UnitTestCase {
 		$this->assertTrue( current_user_can( 'delete_post', $suo ) );
 		$this->assertInstanceOf( \WP_Post::class, wp_delete_attachment( $suo, true ) );
 	}
+
+	/**
+	 * T-251: senza il componente comune le funzioni per i temi non fanno cadere il sito: la dichiarazione c'e, la sezione no.
+	 */
+	public function test_t251_funzioni_per_i_temi_senza_core(): void {
+		$this->assertFalse( Avvio::esegui() );
+		$this->assertTrue( function_exists( 'trasparenza_pa_indirizzo_dichiarazione' ) );
+		$this->assertTrue( function_exists( 'trasparenza_pa_indirizzo_sezione' ) );
+
+		update_option(
+			\TrasparenzaPa\Accessibilita::OPZIONE,
+			array(
+				'pubblica'      => \TrasparenzaPa\Accessibilita::SI,
+				'dichiarazione' => 'https://form.agid.gov.it/view/esempio',
+				'riesame'       => '2025-10-01',
+				'scadenza'      => 2025,
+				'obiettivi'     => '',
+				'millesimo'     => null,
+			)
+		);
+
+		$pagina = (int) self::factory()->post->create(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '[amministrazione_trasparente]',
+			)
+		);
+
+		update_option( \TrasparenzaPa\VecchiIndirizzi::OPZIONE_SEZIONE, (string) $pagina );
+
+		$this->assertSame( 'https://form.agid.gov.it/view/esempio', trasparenza_pa_indirizzo_dichiarazione() );
+		$this->assertSame( '', trasparenza_pa_indirizzo_sezione(), 'La sezione non funziona senza il componente comune.' );
+	}
 }
